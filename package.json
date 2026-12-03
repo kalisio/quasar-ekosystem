@@ -9,7 +9,6 @@
     "build:quasar-form": "pnpm --filter @kalisio/quasar-form build",
     "prebump": "changeset",
     "bump": "changeset version",
-    "clear": "pnpm -r exec rimraf node_modules dist coverage",
     "docs:prepare": "pnpm --filter './examples/*' build",
     "docs:build": "pnpm --filter docs run build",
     "docs:dev": "pnpm --filter docs run dev",
@@ -55,7 +54,6 @@
     "knip": "catalog:",
     "lcov-result-merger": "catalog:",
     "lint-staged": "catalog:",
-    "rimraf": "catalog:",
     "standard": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

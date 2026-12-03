@@ -1,5 +1,5 @@
 # meta-workspace version: 0.11.0
-# meta-workspace synced at: 2026-11-16T15:44:00.462Z
+# meta-workspace synced at: 2026-12-03T15:49:14.886Z
 
 packages:
   - packages/*
@@ -15,10 +15,10 @@ catalog:
   '@bull-board/api': 6.20.6
   '@bull-board/express': 6.20.6
   '@bull-board/ui': 6.20.6
-  '@casl/ability': 6.3.0
+  '@casl/ability': 7.1.3
   '@casl/mongoose': 7.1.0
   '@changesets/cli': 2.30.0
-  '@duckdb/node-api': 1.5.6-r.2
+  '@duckdb/node-api': 2.0.0-r.1
   '@eslint/js': 9.14.0
   '@feathersjs/adapter-commons': 5.0.50
   '@feathersjs/adapter-tests': 5.0.50
@@ -38,9 +38,11 @@ catalog:
   '@feathersjs/schema': 5.0.50
   '@feathersjs/socketio': 5.0.50
   '@feathersjs/socketio-client': 5.0.50
-  '@kalisio/common-core': 1.0.1
-  '@kalisio/common-geospatial': 1.0.1
-  '@kalisio/common-graphics': 1.0.1
+  '@kalisio/common-authorization': 1.2.0
+  '@kalisio/common-core': 1.2.0
+  '@kalisio/common-geospatial': 1.2.0
+  '@kalisio/common-graphics': 1.2.0
+  '@kalisio/common-time': 1.2.0
   '@kalisio/feathers-automerge': 0.4.0
   '@kalisio/feathers-automerge-server': 0.4.0
   '@kalisio/feathers-distributed': 3.1.0
@@ -94,11 +96,13 @@ catalog:
   '@turf/point-to-line-distance': 7.3.5
   '@turf/point-to-polygon-distance': 7.3.5
   '@turf/simplify': 7.3.5
+  '@turf/transform-translate': 7.3.5
   '@turf/truncate': 7.3.5
   '@turf/union': 7.3.5
+  '@ucast/mongo2js': 2.0.0
   '@vitejs/plugin-vue': 6.0.10
   '@vitest/coverage-v8': 5.1.0
-  '@vue/eslint-config-prettier': ^10.1.0
+  '@vue/eslint-config-prettier': 10.1.0
   '@vue/test-utils': 2.4.6
   '@weacast/core': 2.3.1
   '@xmldom/xmldom': 0.9.12
@@ -113,9 +117,9 @@ catalog:
   cac: 7.1.0
   chalk: 5.6.2
   chart.js: 3.7.1
-  chartjs-adapter-moment: 1.0.0
+  chartjs-adapter-moment: 1.0.1
   chartjs-chart-matrix: 1.1.1
-  chartjs-plugin-annotation: 1.4.0
+  chartjs-plugin-annotation: 2.2.1
   chartjs-plugin-datalabels: 2.0.0
   chartjs-plugin-zoom: 2.0.0
   chroma-js: 3.2.0
@@ -180,10 +184,10 @@ catalog:
   memory-blob-store: 5.0.1
   mermaid: 10.8.0
   minimatch: 10.2.5
-  moment: 2.30.1
-  moment-timezone: 0.6.0
+  moment: 2.31.0
+  moment-timezone: 0.6.6
   mongodb: 6.20.0
-  mubsub-es: 2.1.0
+  mubsub-es: 2.2.0
   nock: 14.0.13
   node-cron: 4.6.0
   node-plop: 0.32.3
@@ -213,6 +217,7 @@ catalog:
   sharp: 0.34.5
   showdown: 2.1.0
   shpjs: 6.2.0
+  shx: 0.4.0
   sift: 17.1.3
   socket.io-client: 4.8.2
   standard: 17.1.2
@@ -229,7 +234,7 @@ catalog:
   vitest: 5.1.0
   vue: 3.5.30
   vue-eslint-parser: 10.2.0
-  vue-i18n: 11.3.0
+  vue-i18n: 11.4.24
   vue-router: 5.0.3
   vue-router-mock: 2.0.2
   web-push: 3.6.5
