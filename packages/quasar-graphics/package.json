@@ -1,0 +1,83 @@
+{
+  "name": "@kalisio/quasar-graphics",
+  "description": "Graphical components, interactions and utilities for Quasar.",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "development": "./src/index.js",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "standard": {
+    "globals": [
+      "describe",
+      "it",
+      "test",
+      "expect",
+      "beforeAll",
+      "afterAll",
+      "beforeEach",
+      "afterEach",
+      "vi"
+    ],
+    "ignore": [
+      "dist/**"
+    ]
+  },
+  "scripts": {
+    "build": "vite build",
+    "postbuild": "publint",
+    "lint": "standard --fix",
+    "test": "vitest run --coverage"
+  },
+  "keywords": [
+    "quasar-graphics"
+  ],
+  "author": {
+    "name": "KALISIO",
+    "email": "contact@kalisio.com",
+    "url": "https://github.com/kalisio"
+  },
+  "contributors": [],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kalisio/quasar-ekosystem.git",
+    "directory": "packages/quasar-graphics"
+  },
+  "bugs": {
+    "url": "https://github.com/kalisio/quasar-ekosystem/issues"
+  },
+  "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/master/packages/quasar-graphics",
+  "dependencies": {},
+  "devDependencies": {
+    "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "@kalisio/common-core": "catalog:",
+    "@kalisio/common-graphics": "catalog:",
+    "quasar": "catalog:",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": "./dist/index.mjs",
+        "require": "./dist/index.cjs"
+      }
+    }
+  }
+}

@@ -5,6 +5,23 @@ packages:
   - packages/*
   - examples/*
   - docs/
+allowBuilds:
+  '@mapbox/vtquery': true
+  '@parcel/watcher': true
+  canvas: true
+  cbor-extract: true
+  core-js: true
+  cpu-features: true
+  ejs: true
+  esbuild: true
+  gdal-async: true
+  msgpackr-extract: false
+  protobufjs: true
+  puppeteer: true
+  sharp: true
+  sqlite3: true
+  ssh2: true
+  vue-demi: true
 catalog:
   '@automerge/automerge-repo': 2.4.0
   '@automerge/automerge-repo-network-websocket': 2.4.0
@@ -102,6 +119,7 @@ catalog:
   '@ucast/mongo2js': 2.0.0
   '@vitejs/plugin-vue': 6.0.10
   '@vitest/coverage-v8': 5.1.0
+  '@vitest/browser-playwright': 5.1.0
   '@vue/eslint-config-prettier': 10.1.0
   '@vue/test-utils': 2.4.6
   '@weacast/core': 2.3.1
@@ -198,6 +216,7 @@ catalog:
   password-validator: 4.0.0
   path-browserify: 1.0.1
   pg: 8.23.0
+  playwright: 1.65.2
   pinch-zoom-element: 1.1.1
   pixelmatch: 7.2.0
   pmtiles: 4.5.0
@@ -253,6 +272,7 @@ catalog:
   xml2js: 0.6.2
   zlib: 1.0.5
   zod: 4.4.3
+disallowWorkspaceCycles: true
 overrides:
   '@xmldom/xmldom@<0.8.4': '>=0.8.15 <0.9'
   brace-expansion@1.1.14: 1.1.18
@@ -265,21 +285,4 @@ overrides:
   socket.io-parser@4.2.6: 4.2.7
   undici@6.25.0: 6.27.0
   ws@8.18.3: 8.21.3
-allowBuilds:
-  '@mapbox/vtquery': true
-  canvas: true
-  cbor-extract: true
-  core-js: true
-  cpu-features: true
-  ejs: true
-  esbuild: true
-  gdal-async: true
-  msgpackr-extract: false
-  protobufjs: true
-  puppeteer: true
-  sharp: true
-  sqlite3: true
-  ssh2: true
-  vue-demi: true
-disallowWorkspaceCycles: true
 pmOnFail: error

@@ -1,30 +1,36 @@
-import { fileURLToPath } from 'node:url'
-import { dirname } from 'node:path'
 import { defineConfig, mergeConfig } from 'vitest/config'
-import vue from '@vitejs/plugin-vue'
-import { quasar, transformAssetUrls } from '@quasar/vite-plugin'
+import { playwright } from '@vitest/browser-playwright'
 import { baseConfig } from '../../vitest.base-config.js'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-
 export default mergeConfig(baseConfig, defineConfig({
-  plugins: [
-    vue({
-      template: {
-        transformAssetUrls
-      }
-    }),
-    quasar()
-  ],
-  root: __dirname,
+  root: import.meta.dirname,
   test: {
-    name: 'quasar-core',
-    environment: 'happy-dom',
+    name: 'quasar-graphics',
     setupFiles: ['./test/setup.js'],
-    server: {
-      deps: {
-        inline: ['quasar']
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          environment: 'happy-dom',
+          include: ['test/**/*.test.js'],
+          exclude: ['test/**/*.browser.test.js']
+        }
+      },
+      {
+        test: {
+          name: 'browser',
+          include: ['test/**/*.browser.test.js'],
+          browser: {
+            enabled: true,
+            headless: true,
+            ui: false,
+            provider: playwright(),
+            instances: [
+              { browser: 'chromium' }
+            ]
+          }
+        }
       }
-    }
+    ]
   }
 }))

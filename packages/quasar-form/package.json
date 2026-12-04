@@ -55,8 +55,6 @@
   },
   "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/main/packages/quasar-form#readme",
   "dependencies": {
-    "@kalisio/common-core": "catalog:",
-    "@logtape/logtape": "catalog:",
     "ajv": "catalog:",
     "ajv-formats": "catalog:",
     "ajv-keywords": "catalog:",
@@ -64,13 +62,12 @@
   },
   "devDependencies": {
     "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
-    "@quasar/vite-plugin": "catalog:",
-     "@vitejs/plugin-vue": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vue/test-utils": "catalog:",
-    "happy-dom": "catalog:",
-    "quasar": "catalog:"
+    "happy-dom": "catalog:"
   },
   "peerDependencies": {
+    "@kalisio/common-core": "catalog:",
     "@kalisio/quasar-core": "workspace:*",
     "quasar": "catalog:",
     "vue": "catalog:",

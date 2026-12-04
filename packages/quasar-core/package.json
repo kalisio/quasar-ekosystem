@@ -30,10 +30,10 @@
     ]
   },
   "scripts": {
-    "build": "vite build",
-    "postbuild": "publint",
+    "_build": "vite build",
+    "_postbuild": "publint",
     "lint": "standard --fix",
-    "test": "vitest run --coverage"
+    "_test": "vitest run --coverage"
   },
   "keywords": [
     "kalisio"
@@ -55,8 +55,6 @@
   },
   "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/main/packages/quasar-core",
   "dependencies": {
-    "@kalisio/common-core": "catalog:",
-    "@kalisio/common-graphics": "catalog:",
     "chroma-js": "catalog:",
     "js-yaml": "catalog:",
     "lodash-es": "catalog:",
@@ -67,8 +65,7 @@
   },
   "devDependencies": {
     "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
-    "@quasar/vite-plugin": "catalog:",
-    "@vitejs/plugin-vue": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vue/test-utils": "catalog:",
     "happy-dom": "catalog:",
     "sass": "^1.99.0",
@@ -76,6 +73,8 @@
     "vue-router-mock": "catalog:"
   },
   "peerDependencies": {
+    "@kalisio/common-core": "catalog:",
+    "@kalisio/common-graphics": "catalog:",
     "quasar": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:",

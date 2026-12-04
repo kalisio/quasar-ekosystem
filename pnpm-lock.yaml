@@ -30,6 +30,9 @@ catalogs:
     '@vitejs/plugin-vue':
       specifier: 6.0.10
       version: 6.0.10
+    '@vitest/browser-playwright':
+      specifier: 5.1.0
+      version: 5.1.0
     '@vitest/coverage-v8':
       specifier: 5.1.0
       version: 5.1.0
@@ -138,12 +141,15 @@ importers:
       '@changesets/cli':
         specifier: 'catalog:'
         version: 2.30.0(@types/node@25.3.3)
+      '@quasar/vite-plugin':
+        specifier: 'catalog:'
+        version: 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31))(quasar@2.35.2)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31)
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
-        version: 5.1.0(vitest@5.1.0)
+        version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
       husky:
         specifier: 'catalog:'
         version: 9.1.7
@@ -164,7 +170,7 @@ importers:
         version: 8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+        version: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
 
   docs:
     devDependencies:
@@ -291,7 +297,7 @@ importers:
     devDependencies:
       '@quasar/quasar-app-extension-testing-unit-vitest':
         specifier: 'catalog:'
-        version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
+        version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
       '@quasar/vite-plugin':
         specifier: 'catalog:'
         version: 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
@@ -346,7 +352,7 @@ importers:
     devDependencies:
       '@quasar/quasar-app-extension-testing-unit-vitest':
         specifier: 'catalog:'
-        version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
+        version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
       '@quasar/vite-plugin':
         specifier: 'catalog:'
         version: 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
@@ -362,6 +368,37 @@ importers:
       quasar:
         specifier: 'catalog:'
         version: 2.35.2
+
+  packages/quasar-graphics:
+    dependencies:
+      '@kalisio/common-core':
+        specifier: 'catalog:'
+        version: 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(sanitize-html@2.17.4)(sift@17.1.3)
+      '@kalisio/common-graphics':
+        specifier: 'catalog:'
+        version: 1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(sanitize-html@2.17.4)(sift@17.1.3))(sharp@0.34.5)
+      quasar:
+        specifier: 'catalog:'
+        version: 2.35.2
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.30
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 11.4.24(vue@3.5.30)
+    devDependencies:
+      '@quasar/quasar-app-extension-testing-unit-vitest':
+        specifier: 'catalog:'
+        version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vue/test-utils':
+        specifier: 'catalog:'
+        version: 2.4.6
+      happy-dom:
+        specifier: 'catalog:'
+        version: 20.9.0
 
 packages:
 
@@ -486,6 +523,9 @@ packages:
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
+
+  '@blazediff/core@1.10.0':
+    resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
   '@braintree/sanitize-url@6.0.4':
     resolution: {integrity: sha512-s3jaWicZd0pkP0jf5ysyHUI/RE7MHos6qlToFcGWXVp+ykHOy77OUMrfbgJ9it2C5bow7OIQwYYaHjk9XlBQ2A==}
@@ -1621,6 +1661,9 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
 
+  '@polka/url@1.0.0-next.29':
+    resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
+
   '@quasar/app-vite@3.10.3':
     resolution: {integrity: sha512-9MgKUzplGcez88r5aEgCu/xgCc1ZSGXNELkVhnGiOBLJ+0TBbMl+W7sCBy3kkxrhMgGk1az25EU/JYBHVHGqYQ==}
     engines: {node: ^30 || ^28 || ^26 || ^24 || ^22.22.0}
@@ -2063,6 +2106,17 @@ packages:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
       vue: ^3.2.25 || ^3.6.0-rc.10
 
+  '@vitest/browser-playwright@5.1.0':
+    resolution: {integrity: sha512-3PbVvX/KNeUEzUeTTXw5bQDyfJS+WqU/UJ8RNWIojHb0mE6d/IBjuLmt+i7OpJ00tjNWv0O6XBm5ler/tEf3eg==}
+    peerDependencies:
+      playwright: '*'
+      vitest: 5.1.0
+
+  '@vitest/browser@5.1.0':
+    resolution: {integrity: sha512-2sjGVAC/Rs8Jwv+xxBgklNG2g1LGyNgcFMBw71AcfBstLz25UGv1+fVvvZ+z8IfSuNg3nipERijnFtoEIdRDEA==}
+    peerDependencies:
+      vitest: 5.1.0
+
   '@vitest/coverage-v8@5.1.0':
     resolution: {integrity: sha512-OY9aShBQG5KOIw2zCo9fDoCHI9RHliNHJ//nM7m6jGg41Hyke9JOGWmeMlK74xYErsxMoK8mIB3gAeEyFVA7LA==}
     peerDependencies:
@@ -2091,8 +2145,19 @@ packages:
       vite:
         optional: true
 
+  '@vitest/pretty-format@5.1.0':
+    resolution: {integrity: sha512-IRx5mc30CrFzyMNni6SZKQ1r53kv049Mcvvk0WbWcD6PUz/bFjG4zYv0KosQAeonPpGp5WxqYBMqdSOfJfvVWw==}
+
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
+
+  '@vitest/ui@5.1.0':
+    resolution: {integrity: sha512-00S3x4NRmqIBUiTVWF9/xLaA9EP9KeKv0+1sBO7e2Y4luBISlW+2ttnhlk/zjbTqEvVhJWCCo7MXzu6zNbefqQ==}
+    peerDependencies:
+      vitest: 5.1.0
+
+  '@vitest/utils@5.1.0':
+    resolution: {integrity: sha512-V+qgCwkvVw+s1t1S5TaoBHsLi5Sz/YmohCMoOu0mZ8ZQst2bKhRYARAQucWpVg8D0mv0x5MHcWXY5QdOsoiGBQ==}
 
   '@vue-macros/common@3.1.2':
     resolution: {integrity: sha512-h9t4ArDdniO9ekYHAD95t9AZcAbb19lEGK+26iAjUODOIJKmObDNBSe4+6ELQAA3vtYiFPPBtHh7+cQCKi3Dng==}
@@ -2558,6 +2623,9 @@ packages:
 
   config-chain@1.1.13:
     resolution: {integrity: sha512-qj+f8APARXHrM0hraqXYb2/bOVSV4PvJQlNZ/DVj0QrmNM2q2euizkeuVckQ57J+W0mRH6Hvi+k50M4Jul2VRQ==}
+
+  convert-source-map@2.0.0:
+    resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
   copy-anything@4.0.5:
     resolution: {integrity: sha512-7Vv6asjS4gMOuILabD3l739tsaxFQmC+a7pLZm02zyvs8p977bL3zEgq3yDk5rn9B0PbYgIv++jmHcuUab4RhA==}
@@ -3214,6 +3282,9 @@ packages:
 
   flatted@3.3.4:
     resolution: {integrity: sha512-3+mMldrTAPdta5kjX2G2J7iX4zxtnwpdA8Tr2ZSjkyPSanvbZAcy6flmtnXbEybHrDcU9641lxrMfFuUxVz9vA==}
+
+  flatted@3.5.1:
+    resolution: {integrity: sha512-qzp88St5qssOkS6hnWEvsFqE6SGoQtamMc6ghNo2s2idGn3rvHl/mdmLKQr5egZeVcqHfVCXtPoY+DP0flzPTg==}
 
   focus-trap@7.8.0:
     resolution: {integrity: sha512-/yNdlIkpWbM0ptxno3ONTuf+2g318kh2ez3KSeZN5dZ8YC6AAmgeWz+GasYYiBJPFaYcSAPeu4GfhUaChzIJXA==}
@@ -4053,6 +4124,10 @@ packages:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
     engines: {node: '>=4'}
 
+  mrmime@2.0.1:
+    resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
+    engines: {node: '>=10'}
+
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
@@ -4287,6 +4362,20 @@ packages:
   pkijs@3.4.3:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
+
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  pngjs@7.0.0:
+    resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
+    engines: {node: '>=14.19.0'}
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -4713,6 +4802,10 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  sirv@3.0.2:
+    resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
+    engines: {node: '>=18'}
+
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
 
@@ -4930,6 +5023,10 @@ packages:
   toidentifier@1.0.1:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
+
+  totalist@3.0.1:
+    resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
+    engines: {node: '>=6'}
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -5387,6 +5484,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   wsl-utils@1.0.1:
     resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
     engines: {node: '>=20'}
@@ -5573,6 +5682,8 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.7
 
   '@bcoe/v8-coverage@1.0.2': {}
+
+  '@blazediff/core@1.10.0': {}
 
   '@braintree/sanitize-url@6.0.4': {}
 
@@ -6169,6 +6280,13 @@ snapshots:
       sanitize-html: 2.17.4
       sift: 17.1.3
 
+  '@kalisio/common-graphics@1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(sanitize-html@2.17.4)(sift@17.1.3))(sharp@0.34.5)':
+    dependencies:
+      '@kalisio/common-core': 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.30.1)(sanitize-html@2.17.4)(sift@17.1.3)
+      chroma-js: 3.2.0
+    optionalDependencies:
+      sharp: 0.34.5
+
   '@kalisio/common-graphics@1.2.0(@kalisio/common-core@1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(sanitize-html@2.17.4)(sift@17.1.3))(sharp@0.34.5)':
     dependencies:
       '@kalisio/common-core': 1.2.0(ajv-formats@3.0.1(ajv@8.20.0))(ajv-keywords@5.1.0(ajv@8.20.0))(ajv@8.20.0)(js-yaml@5.4.3)(lodash-es@4.18.1)(mathjs@15.2.0)(moment@2.31.0)(sanitize-html@2.17.4)(sift@17.1.3)
@@ -6531,6 +6649,8 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
+  '@polka/url@1.0.0-next.29': {}
+
   '@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2)':
     dependencies:
       '@clack/prompts': 1.8.1
@@ -6633,7 +6753,7 @@ snapshots:
 
   '@quasar/art@1.0.0': {}
 
-  '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)':
+  '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)':
     dependencies:
       '@clack/prompts': 1.8.1
       '@quasar/app-vite': 3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2)
@@ -6641,13 +6761,15 @@ snapshots:
       es-toolkit: 1.53.0
       happy-dom: 20.14.6
       quasar: 2.35.2
-      vitest: 5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
       vue: 3.5.30
+    optionalDependencies:
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)':
+  '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)':
     dependencies:
       '@clack/prompts': 1.8.1
       '@quasar/app-vite': 3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2)
@@ -6655,8 +6777,10 @@ snapshots:
       es-toolkit: 1.53.0
       happy-dom: 20.14.6
       quasar: 2.35.2
-      vitest: 5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
       vue: 3.5.30
+    optionalDependencies:
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -6669,6 +6793,13 @@ snapshots:
     dependencies:
       fs-extra: 11.4.1
       selfsigned: 5.5.0
+
+  '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31))(quasar@2.35.2)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31)':
+    dependencies:
+      '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31)
+      quasar: 2.35.2
+      vite: 8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)
+      vue: 3.5.31
 
   '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)':
     dependencies:
@@ -6970,7 +7101,104 @@ snapshots:
       vite: 8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)
       vue: 3.5.30
 
-  '@vitest/coverage-v8@5.1.0(vitest@5.1.0)':
+  '@vitest/browser-playwright@5.1.0(playwright@1.65.2)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@vitest/browser': 5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/mocker': 5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      playwright: 1.65.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
+  '@vitest/browser-playwright@5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@vitest/browser': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      playwright: 1.65.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
+  '@vitest/browser-playwright@5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@vitest/browser': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
+      playwright: 1.65.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
+  '@vitest/browser@5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
+      '@vitest/utils': 5.1.0
+      magic-string: 1.4.5
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
+  '@vitest/browser@5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
+      '@vitest/utils': 5.1.0
+      magic-string: 1.4.5
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
+  '@vitest/browser@5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
+      '@vitest/utils': 5.1.0
+      magic-string: 1.4.5
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
+  '@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/istanbul-lib-coverage': 2.1.0
@@ -6980,7 +7208,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+    optionalDependencies:
+      '@vitest/browser': 5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
 
   '@vitest/istanbul-lib-coverage@2.1.0': {}
 
@@ -7015,7 +7245,27 @@ snapshots:
     optionalDependencies:
       vite: 8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)
 
+  '@vitest/pretty-format@5.1.0':
+    dependencies:
+      tinyrainbow: 3.2.0
+
   '@vitest/spy@5.1.0': {}
+
+  '@vitest/ui@5.1.0(vitest@5.1.0)':
+    dependencies:
+      '@vitest/utils': 5.1.0
+      fflate: 0.8.3
+      flatted: 3.5.1
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
+
+  '@vitest/utils@5.1.0':
+    dependencies:
+      '@vitest/pretty-format': 5.1.0
+      convert-source-map: 2.0.0
+      tinyrainbow: 3.2.0
 
   '@vue-macros/common@3.1.2(vue@3.5.30)':
     dependencies:
@@ -7029,7 +7279,7 @@ snapshots:
 
   '@vue/compiler-core@3.5.30':
     dependencies:
-      '@babel/parser': 7.29.2
+      '@babel/parser': 7.29.13
       '@vue/shared': 3.5.30
       entities: 7.0.1
       estree-walker: 2.0.2
@@ -7055,7 +7305,7 @@ snapshots:
 
   '@vue/compiler-sfc@3.5.30':
     dependencies:
-      '@babel/parser': 7.29.2
+      '@babel/parser': 7.29.13
       '@vue/compiler-core': 3.5.30
       '@vue/compiler-dom': 3.5.30
       '@vue/compiler-ssr': 3.5.30
@@ -7550,6 +7800,8 @@ snapshots:
       ini: 1.3.8
       proto-list: 1.2.4
 
+  convert-source-map@2.0.0: {}
+
   copy-anything@4.0.5:
     dependencies:
       is-what: 5.5.0
@@ -7897,7 +8149,7 @@ snapshots:
       '@one-ini/wasm': 0.1.1
       commander: 10.0.1
       minimatch: 9.0.9
-      semver: 7.7.4
+      semver: 7.8.5
 
   ee-first@1.1.1: {}
 
@@ -8375,6 +8627,8 @@ snapshots:
   flat@5.0.2: {}
 
   flatted@3.3.4: {}
+
+  flatted@3.5.1: {}
 
   focus-trap@7.8.0:
     dependencies:
@@ -9361,6 +9615,8 @@ snapshots:
 
   mri@1.2.0: {}
 
+  mrmime@2.0.1: {}
+
   ms@2.1.3: {}
 
   muggle-string@0.4.1: {}
@@ -9646,6 +9902,14 @@ snapshots:
       pvtsutils: 1.3.6
       pvutils: 1.2.0
       tslib: 2.8.1
+
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
+
+  pngjs@7.0.0: {}
 
   possible-typed-array-names@1.1.0: {}
 
@@ -10155,6 +10419,12 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
+  sirv@3.0.2:
+    dependencies:
+      '@polka/url': 1.0.0-next.29
+      mrmime: 2.0.1
+      totalist: 3.0.1
+
   sisteransi@1.0.5: {}
 
   slash@3.0.0: {}
@@ -10383,6 +10653,8 @@ snapshots:
       is-number: 7.0.0
 
   toidentifier@1.0.1: {}
+
+  totalist@3.0.1: {}
 
   trim-lines@3.0.1: {}
 
@@ -10667,7 +10939,7 @@ snapshots:
       - typescript
       - universal-cookie
 
-  vitest@5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)):
+  vitest@5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.14.6)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
@@ -10685,12 +10957,14 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 25.3.3
-      '@vitest/coverage-v8': 5.1.0(vitest@5.1.0)
+      '@vitest/browser-playwright': 5.1.0(playwright@1.65.2)(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/coverage-v8': 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
       happy-dom: 20.14.6
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)):
+  vitest@5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))
@@ -10708,12 +10982,14 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 25.3.3
-      '@vitest/coverage-v8': 5.1.0(vitest@5.1.0)
+      '@vitest/browser-playwright': 5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/coverage-v8': 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
       happy-dom: 20.9.0
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.0(@types/node@25.3.3)(@vitest/coverage-v8@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)):
+  vitest@5.1.0(@types/node@25.3.3)(@vitest/browser-playwright@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@20.9.0)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.0(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))
@@ -10731,7 +11007,9 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 25.3.3
-      '@vitest/coverage-v8': 5.1.0(vitest@5.1.0)
+      '@vitest/browser-playwright': 5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
+      '@vitest/coverage-v8': 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
+      '@vitest/ui': 5.1.0(vitest@5.1.0)
       happy-dom: 20.9.0
     transitivePeerDependencies:
       - msw
@@ -10880,6 +11158,8 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.21.3: {}
+
+  ws@8.23.1: {}
 
   wsl-utils@1.0.1:
     dependencies:

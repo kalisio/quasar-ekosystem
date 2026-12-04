@@ -5,10 +5,6 @@ import { plugin as QuasarForm } from '../../src/plugin.js'
 import KForm from '../../src/components/KForm.vue'
 import { schemaRegistry } from '../../src/utils/index.js'
 
-vi.mock('@logtape/logtape', () => ({
-  getLogger: () => ({ debug: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn() })
-}))
-
 // Quasar component stubs — render slots so child fields mount properly
 const quasarStubs = {
   'q-form': { template: '<form @submit.prevent="$emit(\'submit\', $event)"><slot /></form>', emits: ['submit'] },

@@ -46,4 +46,6 @@ done
 ## Run tests
 ##
 
+pnpm test:install --with-deps
+
 run_lib_tests "$ROOT_DIR" "$RUN_SONAR" "$NODE_VER" "$MONGO_VER" "true"

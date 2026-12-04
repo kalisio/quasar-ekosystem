@@ -1,0 +1,11 @@
+.bg-qe-color {
+  background: var(--qe-color) !important;
+}
+
+.text-qe-color {
+  color: var(--qe-color) !important;
+}
+
+.text-qe-text-color {
+  color: var(--qe-text-color) !important;
+}

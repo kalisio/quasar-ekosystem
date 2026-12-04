@@ -73,11 +73,12 @@
 
 <script setup>
 import { clone, find, forEach, forOwn, get, has, includes, isEmpty, mapValues } from 'lodash-es'
-import { getLogger } from '@logtape/logtape'
-
-const logger = getLogger(['quasar-form', 'KForm'])
+import { getLogger } from '@kalisio/common-core/runtime'
 import { ref, watch, computed, onMounted } from 'vue'
 import { useSchema } from '../composables/index.js'
+
+// Data
+const logger = getLogger(['quasar-form', 'KForm'])
 
 // Props
 const props = defineProps({

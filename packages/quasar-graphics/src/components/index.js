@@ -1,0 +1,6 @@
+export { default as QeColorScale } from './QeColorScale.vue'
+export { default as QeColorScaleSelect } from './QeColorScaleSelect.vue'
+export { default as QeIcon } from './QeIcon.vue'
+export { default as QeImage } from './QeImage.vue'
+export { default as QeRibbon } from './QeRibbon.vue'
+export { default as QeShape } from './QeShape.vue'
