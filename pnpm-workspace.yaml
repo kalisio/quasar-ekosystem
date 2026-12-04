@@ -1,5 +1,5 @@
 # meta-workspace version: 0.11.0
-# meta-workspace synced at: 2026-12-03T15:49:14.886Z
+# meta-workspace synced at: 2026-12-04T13:36:15.867Z
 
 packages:
   - packages/*
@@ -118,8 +118,8 @@ catalog:
   '@turf/union': 7.3.5
   '@ucast/mongo2js': 2.0.0
   '@vitejs/plugin-vue': 6.0.10
-  '@vitest/coverage-v8': 5.1.0
   '@vitest/browser-playwright': 5.1.0
+  '@vitest/coverage-v8': 5.1.0
   '@vue/eslint-config-prettier': 10.1.0
   '@vue/test-utils': 2.4.6
   '@weacast/core': 2.3.1
@@ -216,9 +216,9 @@ catalog:
   password-validator: 4.0.0
   path-browserify: 1.0.1
   pg: 8.23.0
-  playwright: 1.65.2
   pinch-zoom-element: 1.1.1
   pixelmatch: 7.2.0
+  playwright: 1.65.2
   pmtiles: 4.5.0
   pngjs: 7.0.0
   portfinder: 1.0.38

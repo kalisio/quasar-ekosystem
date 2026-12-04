@@ -18,9 +18,6 @@ catalogs:
     '@kalisio/vitepress-theme':
       specifier: 2.2.1
       version: 2.2.1
-    '@logtape/logtape':
-      specifier: 0.7.0
-      version: 0.7.0
     '@quasar/quasar-app-extension-testing-unit-vitest':
       specifier: 3.0.0
       version: 3.0.0
@@ -81,6 +78,9 @@ catalogs:
     moment:
       specifier: 2.31.0
       version: 2.31.0
+    playwright:
+      specifier: 1.65.2
+      version: 1.65.2
     quasar:
       specifier: 2.35.2
       version: 2.35.2
@@ -162,6 +162,9 @@ importers:
       lint-staged:
         specifier: 'catalog:'
         version: 16.4.0
+      playwright:
+        specifier: 'catalog:'
+        version: 1.65.2
       standard:
         specifier: 'catalog:'
         version: 17.1.2
@@ -298,12 +301,9 @@ importers:
       '@quasar/quasar-app-extension-testing-unit-vitest':
         specifier: 'catalog:'
         version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.99.0)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
-      '@quasar/vite-plugin':
+      '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
-      '@vitejs/plugin-vue':
-        specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
+        version: 5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
       '@vue/test-utils':
         specifier: 'catalog:'
         version: 2.4.6
@@ -328,9 +328,6 @@ importers:
       '@kalisio/quasar-core':
         specifier: workspace:*
         version: link:../quasar-core
-      '@logtape/logtape':
-        specifier: 'catalog:'
-        version: 0.7.0
       ajv:
         specifier: 'catalog:'
         version: 8.20.0
@@ -343,6 +340,9 @@ importers:
       lodash-es:
         specifier: 'catalog:'
         version: 4.18.1
+      quasar:
+        specifier: 'catalog:'
+        version: 2.35.2
       vue:
         specifier: 'catalog:'
         version: 3.5.30
@@ -353,21 +353,15 @@ importers:
       '@quasar/quasar-app-extension-testing-unit-vitest':
         specifier: 'catalog:'
         version: 3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)
-      '@quasar/vite-plugin':
+      '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
-      '@vitejs/plugin-vue':
-        specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
+        version: 5.1.0(playwright@1.65.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)
       '@vue/test-utils':
         specifier: 'catalog:'
         version: 2.4.6
       happy-dom:
         specifier: 'catalog:'
         version: 20.9.0
-      quasar:
-        specifier: 'catalog:'
-        version: 2.35.2
 
   packages/quasar-graphics:
     dependencies:
@@ -1243,9 +1237,6 @@ packages:
       quasar: ^2.16.0
       vitepress: ^1.6.0
       vue: ^3.5.0
-
-  '@logtape/logtape@0.7.0':
-    resolution: {integrity: sha512-MyFdj8d+8UwS18ZK65uyVuk/+vB19OVjK8XS9lViygoaRXWZFLuuNe/keHXum0Ym1vN10Gr5nolWFx5Gk+nqEw==}
 
   '@manypkg/find-root@1.1.0':
     resolution: {integrity: sha512-mki5uBvhHzO8kYYix/WRy2WX8S3B5wdVSc9D6KcU5lQNglP2yt58/VfLuAK49glRXChosY8ap2oJ1qgma3GUVA==}
@@ -6306,8 +6297,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
 
-  '@logtape/logtape@0.7.0': {}
-
   '@manypkg/find-root@1.1.0':
     dependencies:
       '@babel/runtime': 7.28.6
@@ -6707,7 +6696,7 @@ snapshots:
       '@quasar/art': 1.0.0
       '@quasar/render-ssr-error': 2.2.6
       '@quasar/ssl-certificate': 2.1.0
-      '@quasar/vite-plugin': 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
+      '@quasar/vite-plugin': 2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
       '@types/chrome': 0.3.7
       '@types/cordova': 11.0.3
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
@@ -6801,18 +6790,18 @@ snapshots:
       vite: 8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)
       vue: 3.5.31
 
+  '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)':
+    dependencies:
+      '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.31)
+      quasar: 2.35.2
+      vite: 8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)
+      vue: 3.5.30
+
   '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)':
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
       quasar: 2.35.2
       vite: 8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2)
-      vue: 3.5.30
-
-  '@quasar/vite-plugin@2.0.2(@vitejs/plugin-vue@6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30))(quasar@2.35.2)(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)':
-    dependencies:
-      '@vitejs/plugin-vue': 6.0.10(vite@8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
-      quasar: 2.35.2
-      vite: 8.3.6(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.99.0)(terser@5.51.2)(yaml@2.8.2)
       vue: 3.5.30
 
   '@rolldown/binding-android-arm-eabi@1.2.16':
@@ -7140,7 +7129,6 @@ snapshots:
       - msw
       - utf-8-validate
       - vite
-    optional: true
 
   '@vitest/browser@5.1.0(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vitest@5.1.0)':
     dependencies:
@@ -7196,7 +7184,6 @@ snapshots:
       - msw
       - utf-8-validate
       - vite
-    optional: true
 
   '@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)':
     dependencies:
