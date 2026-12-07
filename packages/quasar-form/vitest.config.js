@@ -6,19 +6,27 @@ export default mergeConfig(baseConfig, defineConfig({
   root: import.meta.dirname,
   test: {
     name: 'quasar-graphics',
-    setupFiles: ['./test/setup.js'],
     projects: [
       {
         test: {
+          name: 'schema-utilities',
+          environment: 'node',
+          include: ['test/utilities/schema.test.js']
+        }
+      },
+      {
+        test: {
           name: 'unit',
+          setupFiles: ['./test/setup.js'],
           environment: 'happy-dom',
           include: ['test/**/*.test.js'],
-          exclude: ['test/**/*.browser.test.js']
+          exclude: ['test/**/*.browser.test.js', 'test/utilities/schema.test.js']
         }
       },
       {
         test: {
           name: 'browser',
+          setupFiles: ['./test/setup.js'],
           include: ['test/**/*.browser.test.js'],
           browser: {
             enabled: true,

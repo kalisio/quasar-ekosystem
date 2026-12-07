@@ -54,12 +54,7 @@
     "url": "https://github.com/kalisio/quasar-ekosystem/issues"
   },
   "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/main/packages/quasar-form#readme",
-  "dependencies": {
-    "ajv": "catalog:",
-    "ajv-formats": "catalog:",
-    "ajv-keywords": "catalog:",
-    "lodash-es": "catalog:"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
     "@vitest/browser-playwright": "catalog:",

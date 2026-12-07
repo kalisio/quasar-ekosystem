@@ -13,7 +13,7 @@ _JSON Schema-driven form builder for Quasar_
 
 It is organized around 3 modules:
 
-- [components](#components) — `KForm` and a library of 26 field types
+- [components](#components) — `KForm`, `QeForm`, and a library of 26 field types
 - [composables](#composables) — `useSchema` and `useField` for reusable field logic
 - [utilities](#utilities) — schema registry and field helpers
 
@@ -59,6 +59,10 @@ The `field.component` property in each schema property selects which field compo
 | `clear()` | — | Resets all fields to their empty value |
 | `getField(name)` | field ref | Returns the ref of a named field |
 
+#### QeForm
+
+[`QeForm`](./API/components/qeform.md) renders explicitly declared Vue field components with grouped layouts, reactive schema patches, and asynchronous validation.
+
 #### Field components
 
 The following field components are available:
@@ -99,7 +103,8 @@ All field components are automatically registered into the `@kalisio/quasar-core
 | Composable | Description |
 |---|---|
 | `useSchema()` | Compiles a JSON Schema with AJV and returns a `validate` function and a reactive `schema` ref |
-| `useField()` | Provides common field behaviour: value binding, validation state, label and tooltip resolution |
+| [`useField()`](./API/composables/use-field.md) | Derives reactive field error state. The same page covers the field composable exported for KForm. |
+| [`useForm()`](./API/composables/use-form.md) | Manages the complete reactive model, field selection, and explicit schema validation. |
 
 ### Utilities
 

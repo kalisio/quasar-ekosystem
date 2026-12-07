@@ -1,13 +1,29 @@
 ---
 title: useField
-description: Composable that provides common field behaviour for form field components.
+description: Derive reactive field error state from validation errors.
 ---
 
 # useField
 
-Composable that provides reactive state and methods shared by all field components: value binding, validation, label resolution and helper slot data.
+The field error composable in `src/composables/use-field.js` takes props with an optional `errors` array. It returns two computed refs.
 
-## Usage
+| Ref | Behavior |
+|---|---|
+| `hasError` | True when the errors array has at least one entry. |
+| `errorMessage` | The first error's message, or an empty string when the first error has no message or there are no errors. |
+
+Pass reactive props to keep both refs up to date as errors change. For errors from a projected form, see [useForm](./use-form.md).
+
+```js
+const props = defineProps({ errors: Array })
+const { hasError, errorMessage } = useField(props)
+```
+
+## KForm field composable
+
+The package entry point exports the field composable used by KForm.
+
+Composable that provides reactive state and methods shared by all field components: value binding, validation, label resolution and helper slot data.
 
 ### Signature
 
