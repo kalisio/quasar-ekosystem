@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { AssertionError } from '@kalisio/common-core/predicates'
 import { validate } from '@kalisio/common-core/operators/validate'
-import { getFields, getGroups, getFieldErrors, omitMetadata, projectValues } from '../../src/utilities/schema.js'
+import { getFields, getGroups, getFieldErrors, omitMetadata, projectValues } from '../../src/utilities/index.js'
 
 function text (label) {
   return { component: 'QInput', props: { label } }

@@ -10,6 +10,6 @@ pnpm dev
 
 Licensed under the [MIT license](LICENSE).
 
-Copyright (c) 2026-present [KALISIO &lt;contact@kalisio.com&gt;](https://github.com/kalisio)
+Copyright (c) 2026-present [KALISIO](https://github.com/kalisio)
 
-[<img src="" alt="KALISIO &lt;contact@kalisio.com&gt;" height="96">](https://github.com/kalisio)
+[<img src="https://kalisio.github.io/kalisioscope/kalisio/kalisio-logo-light.svg" alt="KALISIO" height="96">](https://github.com/kalisio)

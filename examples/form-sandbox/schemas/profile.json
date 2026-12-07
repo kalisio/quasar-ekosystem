@@ -1,0 +1,146 @@
+{
+  "type": "object",
+  "properties": {
+    "personal": {
+      "type": "object",
+      "default": {},
+      "required": ["firstName", "lastName", "email"],
+      "properties": {
+        "firstName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "field": {
+            "component": "QInput",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "First name",
+              "outlined": true
+            }
+          }
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "field": {
+            "component": "QInput",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "Last name",
+              "outlined": true
+            }
+          }
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "field": {
+            "component": "QInput",
+            "class": "col-12",
+            "props": {
+              "label": "Email",
+              "type": "email",
+              "outlined": true
+            }
+          }
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "default": {},
+      "required": ["country", "city"],
+      "properties": {
+        "country": {
+          "type": "string",
+          "enum": ["FR", "DE", "ES", "IT"],
+          "field": {
+            "component": "QSelect",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "Country",
+              "outlined": true,
+              "emitValue": true,
+              "mapOptions": true,
+              "options": [
+                { "label": "France", "value": "FR" },
+                { "label": "Germany", "value": "DE" },
+                { "label": "Spain", "value": "ES" },
+                { "label": "Italy", "value": "IT" }
+              ]
+            }
+          }
+        },
+        "city": {
+          "type": "string",
+          "field": {
+            "component": "QSelect",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "City",
+              "outlined": true,
+              "options": [],
+              "disable": true,
+              "hint": "Select a country first"
+            }
+          }
+        }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": ["en", "fr", "de", "es"],
+          "default": "en",
+          "field": {
+            "component": "QSelect",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "Language",
+              "outlined": true,
+              "emitValue": true,
+              "mapOptions": true,
+              "options": [
+                { "label": "English", "value": "en" },
+                { "label": "French", "value": "fr" },
+                { "label": "German", "value": "de" },
+                { "label": "Spanish", "value": "es" }
+              ]
+            }
+          }
+        },
+        "newsletter": {
+          "type": "boolean",
+          "default": false,
+          "field": {
+            "component": "QToggle",
+            "class": "col-12 col-sm-6 flex items-center",
+            "props": {
+              "label": "Subscribe to the newsletter"
+            }
+          }
+        }
+      }
+    }
+  },
+  "groups": [
+    {
+      "label": "Personal information",
+      "icon": "person",
+      "fields": ["/personal/firstName", "/personal/lastName", "/personal/email"]
+    },
+    {
+      "label": "Location",
+      "icon": "place",
+      "fields": ["/location/country", "/location/city"]
+    },
+    {
+      "label": "Preferences",
+      "icon": "tune",
+      "fields": ["/preferences/language", "/preferences/newsletter"]
+    }
+  ]
+}

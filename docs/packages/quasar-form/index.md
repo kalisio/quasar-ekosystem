@@ -1,123 +1,15 @@
 ---
 title: quasar-form
-description: JSON Schema-driven form builder for Quasar
+description: Build validated Quasar forms from enriched JSON Schema.
 ---
 
 # quasar-form
 
-_JSON Schema-driven form builder for Quasar_
-
-## Overview
-
-**quasar-form** generates Quasar forms automatically from a [JSON Schema](https://json-schema.org). Given a schema, `KForm` introspects each property, selects the appropriate field component, enforces validation rules, and exposes a simple API to fill, read and validate the form values.
-
-It is organized around 3 modules:
-
-- [components](#components) — `KForm`, `QeForm`, and a library of 26 field types
-- [composables](#composables) — `useSchema` and `useField` for reusable field logic
-- [utilities](#utilities) — schema registry and field helpers
-
-### Components
-
-#### KForm
-
-`KForm` is the main component. It takes a JSON Schema as input and renders all declared properties as the appropriate field components:
-
-```vue
-<KForm :schema="userSchema" ref="form" />
-```
-
-```js
-const userSchema = {
-  $id: 'user',
-  type: 'object',
-  properties: {
-    name: { type: 'string', field: { component: 'KTextField' } },
-    age:  { type: 'integer', minimum: 0 }
-  },
-  required: ['name']
-}
-```
-
-The `field.component` property in each schema property selects which field component to render. When omitted, **quasar-form** picks a default based on the JSON Schema type:
-
-| JSON Schema type | Default component |
-|---|---|
-| `string` | `KTextField` |
-| `integer` / `number` | `KNumberField` |
-| `boolean` | `KToggleField` |
-
-`KForm` exposes the following methods:
-
-| Method | Returns | Description |
-|---|---|---|
-| `fill(values)` | — | Distributes values to matching fields |
-| `values()` | `object` | Returns the current field values |
-| `validate()` | `{ isValid, values }` | Validates against the schema; invalidates fields on error |
-| `apply(object)` | — | Writes current values into a target object |
-| `submitted(object)` | — | Calls each field's post-submit hook |
-| `clear()` | — | Resets all fields to their empty value |
-| `getField(name)` | field ref | Returns the ref of a named field |
-
-#### QeForm
-
-[`QeForm`](./API/components/qeform.md) renders explicitly declared Vue field components with grouped layouts, reactive schema patches, and asynchronous validation.
-
-#### Field components
-
-The following field components are available:
-
-| Component | Description |
-|---|---|
-| `KTextField` | Single-line text input |
-| `KTextareaField` | Multi-line text input |
-| `KNumberField` | Numeric input with optional unit |
-| `KPasswordField` | Password input with visibility toggle |
-| `KEmailField` | Email address input |
-| `KPhoneField` | Phone number input |
-| `KUrlField` | URL input |
-| `KDateField` | Date picker |
-| `KDatetimeField` | Date and time picker |
-| `KDateTimeRangeField` | Date and time range picker |
-| `KColorField` | Color picker |
-| `KColorScaleField` | Color scale picker |
-| `KToggleField` | Boolean toggle |
-| `KSliderField` | Numeric slider |
-| `KSelectField` | Single-value select |
-| `KOptionsField` | Multi-value option selector |
-| `KIconField` | Icon picker |
-| `KFileField` | File upload |
-| `KChipsField` | Free-form chip list |
-| `KTagField` | Tag selector |
-| `KTokenField` | Token input |
-| `KItemField` | Item selector backed by a service |
-| `KPropertyItemField` | Key/value property editor |
-| `KRoleField` | Role selector |
-| `KResolutionField` | Resolution selector |
-| `KUnitField` | Value with unit selector |
-
-All field components are automatically registered into the `@kalisio/quasar-core` registry when the package is imported.
-
-### Composables
-
-| Composable | Description |
-|---|---|
-| `useSchema()` | Compiles a JSON Schema with AJV and returns a `validate` function and a reactive `schema` ref |
-| [`useField()`](./API/composables/use-field.md) | Derives reactive field error state. The same page covers the field composable exported for KForm. |
-| [`useForm()`](./API/composables/use-form.md) | Manages the complete reactive model, field selection, and explicit schema validation. |
-
-### Utilities
-
-| Export | Description |
-|---|---|
-| `schemaRegistry` | AJV-based registry for compiling and caching JSON Schema validators |
-| `fieldProps` | Shared prop definitions reused across all field components |
-| `makeDiacriticPattern(str, options?)` | Builds a regex pattern that matches a string regardless of diacritics |
-| `getIconName(icon, field?)` | Resolves an icon descriptor to a string icon name |
+_Build validated Quasar forms from enriched JSON Schema._
 
 ## Installation
 
-Install with your preferred package manager:
+The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar.
 
 ::: code-group
 
@@ -134,3 +26,60 @@ yarn add @kalisio/quasar-form
 ```
 
 :::
+
+## Getting started
+
+Import `QeForm` in the component that renders the form. Register each field component by the name used in the schema. This example adapts Quasar’s `QInput` to display the first validation error.
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { QInput } from 'quasar'
+import { FieldRegistry, QeForm, fieldAdapter } from '@kalisio/quasar-form'
+
+const registry = new FieldRegistry()
+registry.register('QInput', QInput, fieldAdapter({
+  props: ({ errors }) => ({
+    error: errors.length > 0,
+    errorMessage: errors[0]?.message
+  })
+}))
+
+const schema = {
+  type: 'object',
+  required: ['name'],
+  properties: {
+    name: {
+      type: 'string',
+      minLength: 2,
+      field: {
+        component: 'QInput',
+        props: { label: 'Name', outlined: true }
+      }
+    }
+  }
+}
+
+const form = ref()
+</script>
+
+<template>
+  <QeForm ref="form" :schema="schema" :registry="registry" />
+  <button type="button" @click="form.validate()">Validate</button>
+  <button type="button" @click="form.reset()">Reset</button>
+</template>
+```
+
+From the repository root, run `pnpm --filter form-sandbox dev` to try the profile form with adapted Quasar inputs, collapsible groups and asynchronous city options.
+
+## Form architecture
+
+| Part | Responsibility |
+| --- | --- |
+| [Enriched JSON Schema](./schema.md) | Defines values, defaults and validation constraints, plus field and group metadata for rendering. |
+| [QeForm](./components/qe-form.md) | Renders fields and groups, connects field events to the model and manages automatic revalidation after an invalid result. |
+| [useForm()](./composables/use-form.md) | Owns the form state, validation, schema patches and change cascades. It can also be used independently of QeForm. |
+| [FieldRegistry](./models/field-registry.md) | Resolves schema component names to explicitly registered Vue components. |
+| [fieldAdapter()](./utilities/field-adapter.md) | Connects an existing Vue component to the form’s field contract. |
+| [Field contract and useField()](./composables/use-field.md) | Defines how field components receive values and errors, emit updates and derive error display state. |
+| [Form schema utilities](./utilities/form-schema.md) | Discover and group fields, strip UI metadata, match errors and project values. |

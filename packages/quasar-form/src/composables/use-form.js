@@ -3,7 +3,7 @@ import { AssertionError, assert, ensure, is } from '@kalisio/common-core/predica
 import { object, path, schema } from '@kalisio/common-core/utilities'
 import { validate as createValidator } from '@kalisio/common-core/operators/validate'
 import { execute } from '@kalisio/common-core/operators/execute'
-import { getFields, getGroups, getFieldErrors, omitMetadata, projectValues } from '../utilities/schema.js'
+import { getFields, getGroups, getFieldErrors, omitMetadata, projectValues } from '../utilities/form-schema.js'
 
 // Copy of the value at a path, recording whether it exists, so that later changes cannot affect it
 function snapshot (source, valuePath) {
