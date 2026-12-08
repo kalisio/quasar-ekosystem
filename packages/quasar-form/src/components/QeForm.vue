@@ -21,7 +21,7 @@
             v-for="(group, index) in form.groups"
             :key="index"
             :name="index"
-            :label="group.label"
+            :label="is.nonEmptyString(group.label) ? tie(group.label) : group.label"
             :icon="group.icon"
             :class="invalidGroups[index] ? 'text-negative' : undefined"
             :alert="invalidGroups[index] ? 'negative' : false"
@@ -57,7 +57,7 @@
         <q-expansion-item
           v-if="layout === 'collapsible'"
           class="qe-form__group"
-          :label="group.label"
+          :label="is.nonEmptyString(group.label) ? tie(group.label) : group.label"
           :icon="group.icon"
           :header-class="invalidGroups[index] ? 'text-negative' : undefined"
           default-opened
@@ -77,7 +77,7 @@
             v-if="group.label !== undefined"
             class="qe-form__title text-subtitle1 q-mb-sm"
           >
-            {{ group.label }}
+            {{ is.nonEmptyString(group.label) ? tie(group.label) : group.label }}
           </div>
           <qe-field-group
             :form="form"
@@ -92,6 +92,8 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, shallowReactive, toRaw, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { is } from '@kalisio/common-core/predicates'
 import { QExpansionItem, QSeparator, QTab, QTabPanel, QTabPanels, QTabs } from 'quasar'
 import { useForm } from '../composables/use-form.js'
 import QeFieldGroup from './QeFieldGroup.vue'
@@ -121,6 +123,8 @@ const props = defineProps({
     validator: value => ['flat', 'collapsible', 'tabs'].includes(value)
   }
 })
+
+const { t, tie = t } = useI18n({ useScope: 'global' })
 
 const form = useForm(toRaw(props.schema), toRaw(props.values), {
   fields: toRaw(props.fields),

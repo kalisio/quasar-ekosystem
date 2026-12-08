@@ -7,7 +7,7 @@
     >
       <component
         :is="resolveField(field)"
-        v-bind="field.props"
+        v-bind="resolveFieldProps(field.props)"
         :model-value="form.getValue(field.path)"
         :error="form.getErrors(field.path).length > 0"
         :error-message="form.getErrors(field.path)[0]?.message"
@@ -33,8 +33,8 @@
 
 <script setup>
 import { resolveComponent } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { assert, ensure, is } from '@kalisio/common-core/predicates'
-
 
 // Props
 const props = defineProps({
@@ -52,7 +52,16 @@ const props = defineProps({
 // Emits
 const emit = defineEmits(['loading'])
 
+const { t, tie = t } = useI18n({ useScope: 'global' })
+
 // Functions
+function resolveFieldProps (props) {
+  const resolved = { ...props }
+  for (const key of ['label', 'hint', 'placeholder']) {
+    if (is.nonEmptyString(resolved[key])) resolved[key] = tie(resolved[key])
+  }
+  return resolved
+}
 function resolve (name, location) {
   const component = resolveComponent(name)
   ensure.that(component, value => !is.string(value), `No component '${name}' registered for ${location}`)

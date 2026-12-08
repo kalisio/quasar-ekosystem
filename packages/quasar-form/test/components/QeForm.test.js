@@ -6,6 +6,7 @@ import { validate as createValidator } from '@kalisio/common-core/operators/vali
 import QeForm from '../../src/components/QeForm.vue'
 import QeFieldGroup from '../../src/components/QeFieldGroup.vue'
 import { field } from '../../src/utilities/field.js'
+import { i18n } from '../setup.js'
 
 // The real validator, observed so that it can be replaced by a controlled one
 vi.mock('@kalisio/common-core/operators/validate', async importOriginal => {
@@ -134,6 +135,72 @@ beforeEach(async () => {
   const actual = await vi.importActual('@kalisio/common-core/operators/validate')
   createValidator.mockReset()
   createValidator.mockImplementation(actual.validate)
+})
+
+describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer => {
+  beforeEach(() => {
+    i18n.global.locale.value = 'fr'
+    i18n.global.fallbackLocale.value = 'en'
+    i18n.global.setLocaleMessage('fr', {
+      form: { name: 'Nom', location: 'Lieu', fullName: 'Nom complet' }
+    })
+    i18n.global.setLocaleMessage('en', {
+      form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name' }
+    })
+    if (composer === 'extended') {
+      i18n.global.tie = vi.fn(key => i18n.global.t(key))
+    }
+  })
+
+  it.each(['flat', 'collapsible', 'tabs'])('translates group labels in the %s layout', layout => {
+    const schema = createSchema()
+    schema.groups[0].label = 'form.location'
+    const wrapper = mountForm({ layout, schema })
+    const label = layout === 'flat'
+      ? wrapper.get('.qe-form__title').text()
+      : wrapper.getComponent(layout === 'tabs' ? QTab : QExpansionItem).props('label')
+    expect(label).toBe('Lieu')
+    if (composer === 'extended') expect(i18n.global.tie).toHaveBeenCalledWith('form.location')
+  })
+
+  it('translates field props while preserving literal text, unknown keys and schema values', async () => {
+    const schema = createSchema()
+    const fieldProps = {
+      label: 'form.name',
+      hint: 'form.hint',
+      placeholder: 'form.placeholder',
+      maxlength: 30,
+      title: 'form.name'
+    }
+    schema.properties.name.field.props = { ...fieldProps }
+    schema.properties.note.field.props = {
+      label: 'Literal text',
+      hint: 'form.unknown',
+      placeholder: ''
+    }
+    const originalSchema = structuredClone(schema)
+    const wrapper = mountForm({ schema })
+    const name = getField(wrapper, 'Nom')
+    expect(name.vm.$attrs).toEqual({ hint: 'Use your legal name', placeholder: 'Enter your name', maxlength: 30, title: 'form.name' })
+    expect(getField(wrapper, 'Literal text').vm.$attrs).toEqual({ hint: 'form.unknown', placeholder: '' })
+    expect(wrapper.vm.getSchema('/name').field.props).toEqual(fieldProps)
+    if (composer === 'extended') {
+      for (const key of [fieldProps.label, fieldProps.hint, fieldProps.placeholder]) {
+        expect(i18n.global.tie).toHaveBeenCalledWith(key)
+      }
+    }
+
+    i18n.global.locale.value = 'en'
+    await nextTick()
+    expect(getField(wrapper, 'Name')).toBeDefined()
+
+    i18n.global.locale.value = 'fr'
+    await wrapper.vm.patchSchema('/name', { field: { props: { label: 'form.fullName', hint: null, placeholder: 'Updated placeholder' } } })
+    await nextTick()
+    expect(getField(wrapper, 'Nom complet').vm.$attrs).toEqual({ hint: null, placeholder: 'Updated placeholder', maxlength: 30, title: 'form.name' })
+    expect(wrapper.vm.getSchema('/name').field.props).toEqual({ ...fieldProps, label: 'form.fullName', hint: null, placeholder: 'Updated placeholder' })
+    expect(schema).toEqual(originalSchema)
+  })
 })
 
 describe('QeForm rendering', () => {
