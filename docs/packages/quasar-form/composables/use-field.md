@@ -20,7 +20,7 @@ description: Implement the field contract and derive error display state.
 | `update:modelValue` | Sends a new value through the form’s queued `setValue()` operation. |
 | `update:loading` | Optionally reports a Boolean loading state. QeForm clears that field’s loading state when its component unmounts. |
 
-Implement this contract in a custom component, or use [fieldAdapter()](../utilities/field-adapter.md) to wrap an existing component.
+Implement this contract in a custom component, or use [field.adapt()](../utilities/field.md) to wrap an existing component.
 
 ## Error display
 

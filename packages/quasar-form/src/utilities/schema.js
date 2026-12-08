@@ -1,7 +1,7 @@
 import { assert, is } from '@kalisio/common-core/predicates'
 import { object, path } from '@kalisio/common-core/utilities'
 
-export function getFields (source) {
+function getFields (source) {
   const fields = []
 
   function visit (source, segments) {
@@ -28,7 +28,7 @@ export function getFields (source) {
   return fields
 }
 
-export function getGroups (source, fields) {
+function getGroups (source, fields) {
   const remaining = new Map(fields.map(field => [field.path, field]))
   const groups = []
 
@@ -54,7 +54,7 @@ export function getGroups (source, fields) {
   }
 }
 
-export function getFieldErrors (errors, fieldPath) {
+function getFieldErrors (errors, fieldPath) {
   return errors.filter(error => {
     const segments = path.parse(error.instancePath)
     if (error.keyword === 'required') {
@@ -65,7 +65,7 @@ export function getFieldErrors (errors, fieldPath) {
 }
 
 // Validators reject the field and groups keywords, which only describe the user interface
-export function omitMetadata (source) {
+function omitMetadata (source) {
   const result = object.clone(source)
 
   function visit (subschema) {
@@ -83,7 +83,7 @@ export function omitMetadata (source) {
 
 // Copies the values at the given paths. Missing properties stay missing, and the first value on the way that is
 // not a plain object is copied as is, so that validation reports it instead of a rebuilt valid structure.
-export function projectValues (source, paths) {
+function projectValues (source, paths) {
   const result = {}
   for (const fieldPath of paths) {
     const segments = path.parse(fieldPath)
@@ -101,4 +101,12 @@ export function projectValues (source, paths) {
     }
   }
   return result
+}
+
+export const schema = {
+  getFields,
+  getGroups,
+  getFieldErrors,
+  omitMetadata,
+  projectValues
 }

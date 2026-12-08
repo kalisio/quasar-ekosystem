@@ -9,8 +9,8 @@
         :is="resolveField(field)"
         v-bind="field.props"
         :model-value="form.getValue(field.path)"
-        :values="form.values"
-        :errors="form.getErrors(field.path)"
+        :error="form.getErrors(field.path).length > 0"
+        :error-message="form.getErrors(field.path)[0]?.message"
         @update:model-value="form.setValue(field.path, $event)"
         @update:loading="emit('loading', field.path, $event)"
         @vue:before-unmount="emit('loading', field.path, false)"
@@ -32,20 +32,15 @@
 </template>
 
 <script setup>
+import { resolveComponent } from 'vue'
 import { assert, ensure, is } from '@kalisio/common-core/predicates'
-import { ComponentRegistry } from '../models/component-registry.js'
 
-// Renders fields through the field contract, for every presentation of QeForm. Private to QeForm, which is the only
-// component that imports it.
+
+// Props
 const props = defineProps({
   // The useForm() instance of QeForm, so that the fields share its state
   form: {
     type: Object,
-    required: true
-  },
-  // Components of the fields and of their slots, by the names used in the schema
-  registry: {
-    type: ComponentRegistry,
     required: true
   },
   fields: {
@@ -54,16 +49,18 @@ const props = defineProps({
   }
 })
 
-// Loading state reported by a field, with its path
+// Emits
 const emit = defineEmits(['loading'])
 
-function resolveField (field) {
-  const component = props.registry.get(field.component)
-  // Active in production, since a field without component cannot be edited
-  ensure.that(component, is.defined, `No component '${field.component}' in the '${props.registry.name}' registry for the field '${field.path}'`)
+// Functions
+function resolve (name, location) {
+  const component = resolveComponent(name)
+  ensure.that(component, value => !is.string(value), `No component '${name}' registered for ${location}`)
   return component
 }
-
+function resolveField (field) {
+  return resolve(field.component, `the field '${field.path}'`)
+}
 // Components injected into the slots of a field, by slot name and in their declaration order. Resolved during
 // rendering, so that they follow the schema patches.
 function resolveSlots (field) {
@@ -76,13 +73,9 @@ function resolveSlots (field) {
   }
   return slots
 }
-
 function resolveInjected (field, slotName, descriptor) {
   const location = `the '${slotName}' slot of the field '${field.path}'`
   assert.that(descriptor, value => is.plainObject(value) && is.nonEmptyString(value.component) && (value.props === undefined || is.plainObject(value.props)), `Invalid component descriptor in ${location}`)
-  const component = props.registry.get(descriptor.component)
-  // Active in production, like the resolution of the field components
-  ensure.that(component, is.defined, `No component '${descriptor.component}' in the '${props.registry.name}' registry for ${location}`)
-  return { component, props: descriptor.props }
+  return { component: resolve(descriptor.component, location), props: descriptor.props }
 }
 </script>

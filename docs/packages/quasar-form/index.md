@@ -29,21 +29,18 @@ yarn add @kalisio/quasar-form
 
 ## Getting started
 
-Import `QeForm` in the component that renders the form. Register each field component by the name used in the schema. This example adapts Quasar’s `QInput` to display the first validation error.
+Import `QeForm` in the component that renders the form. Register each field component by the name used in the schema. This example registers Quasar’s `QInput`, which already implements the field contract.
+
+```js
+import { QInput } from 'quasar'
+
+app.component('QInput', QInput)
+```
 
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { QInput } from 'quasar'
-import { FieldRegistry, QeForm, fieldAdapter } from '@kalisio/quasar-form'
-
-const registry = new FieldRegistry()
-registry.register('QInput', QInput, fieldAdapter({
-  props: ({ errors }) => ({
-    error: errors.length > 0,
-    errorMessage: errors[0]?.message
-  })
-}))
+import { QeForm } from '@kalisio/quasar-form'
 
 const schema = {
   type: 'object',
@@ -64,7 +61,7 @@ const form = ref()
 </script>
 
 <template>
-  <QeForm ref="form" :schema="schema" :registry="registry" />
+  <QeForm ref="form" :schema="schema" />
   <button type="button" @click="form.validate()">Validate</button>
   <button type="button" @click="form.reset()">Reset</button>
 </template>
@@ -79,7 +76,6 @@ From the repository root, run `pnpm --filter form-sandbox dev` to try the profil
 | [Enriched JSON Schema](./schema.md) | Defines values, defaults and validation constraints, plus field and group metadata for rendering. |
 | [QeForm](./components/qe-form.md) | Renders fields and groups, connects field events to the model and manages automatic revalidation after an invalid result. |
 | [useForm()](./composables/use-form.md) | Owns the form state, validation, schema patches and change cascades. It can also be used independently of QeForm. |
-| [FieldRegistry](./models/field-registry.md) | Resolves schema component names to explicitly registered Vue components. |
-| [fieldAdapter()](./utilities/field-adapter.md) | Connects an existing Vue component to the form’s field contract. |
+| [field.adapt()](./utilities/field.md) | Connects an existing Vue component to the form’s field contract. |
 | [Field contract and useField()](./composables/use-field.md) | Defines how field components receive values and errors, emit updates and derive error display state. |
-| [Form schema utilities](./utilities/form-schema.md) | Discover and group fields, strip UI metadata, match errors and project values. |
+| [Form schema utilities](./utilities/schema.md) | Discover and group fields, strip UI metadata, match errors and project values. |

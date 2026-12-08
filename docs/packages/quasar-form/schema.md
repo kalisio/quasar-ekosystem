@@ -50,7 +50,7 @@ Use JSON Schema keywords such as `type`, `required`, `enum` and `default` to des
 
 | Key | Behavior |
 | --- | --- |
-| `component` | Required string matching a key in the [FieldRegistry](./models/field-registry.md). |
+| `component` | Required string matching a Vue component name registered with `app.component()`. |
 | `props` | Bindings passed to the field component. Defaults to `{}`. QeForm supplies the model, values and errors through the [field contract](./composables/use-field.md). |
 | `class` | Vue class binding for the field wrapper. Defaults to `col-12`. Use Quasar grid classes such as `col-12 col-sm-6` for a full-width field on extra-small screens and a half-width field from the small breakpoint. |
 | `path` | Added by the form from the property’s location. Any path supplied in the field definition is replaced. |

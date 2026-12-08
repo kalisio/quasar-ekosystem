@@ -1,9 +1,9 @@
 import { computed, reactive, readonly, ref, shallowRef, toRaw } from 'vue'
 import { AssertionError, assert, ensure, is } from '@kalisio/common-core/predicates'
-import { object, path, schema } from '@kalisio/common-core/utilities'
+import { object, path, schema as commonSchema } from '@kalisio/common-core/utilities'
 import { validate as createValidator } from '@kalisio/common-core/operators/validate'
 import { execute } from '@kalisio/common-core/operators/execute'
-import { getFields, getGroups, getFieldErrors, omitMetadata, projectValues } from '../utilities/form-schema.js'
+import { schema as quasarFormSchema } from '../utilities/schema.js'
 
 // Copy of the value at a path, recording whether it exists, so that later changes cannot affect it
 function snapshot (source, valuePath) {
@@ -56,11 +56,11 @@ export function useForm (source, initialValues, options = {}) {
   // getSchema(). Derived structures are computed from the raw copy, which creates no reactive dependency.
   const formSchema = reactive(object.clone(source))
   const rawSchema = toRaw(formSchema)
-  // Without UI metadata, the schema is accepted by validators, schema.pick() and schema.defaults()
-  const validationSchema = omitMetadata(rawSchema)
+  // Without UI metadata, the schema is accepted by validators, commonSchema.pick() and commonSchema.defaults()
+  const validationSchema = quasarFormSchema.omitMetadata(rawSchema)
   // The field objects of the schema, completed with their path and default props, so that the schema remains the single
-  // source of truth and field patches reach their readers. getFields() validates them and lists their paths.
-  const declaredFields = getFields(rawSchema).map(({ path: fieldPath }) => {
+  // source of truth and field patches reach their readers. Field discovery validates them and lists their paths.
+  const declaredFields = quasarFormSchema.getFields(rawSchema).map(({ path: fieldPath }) => {
     const field = getSchemaNode(rawSchema, fieldPath).field
     field.path = fieldPath
     field.props ??= {}
@@ -88,13 +88,13 @@ export function useForm (source, initialValues, options = {}) {
     { value: handlerPath, validator: value => path.toPointer(value) === value, message: `The change handler path '${handlerPath}' must be a JSON Pointer` },
     { value: handler, validator: is.function, message: `The change handler for '${handlerPath}' must be a function` }
   ]))
-  // A field is selected by its own path or by the path of a parent property, as in schema.pick()
+  // A field is selected by its own path or by the path of a parent property, as in commonSchema.pick()
   // Read-only, since only patchSchema() may change them
   const fields = (selection === undefined
     ? declaredFields
     : declaredFields.filter(field => selection.some(selected => path.isWithin(field.path, selected)))).map(field => readonly(field))
   const fieldPaths = fields.map(field => field.path)
-  const { groups, ungrouped } = getGroups(rawSchema, fields)
+  const { groups, ungrouped } = quasarFormSchema.getGroups(rawSchema, fields)
   // Effective validation schema and the validator compiled from it, both replaced when a schema patch changes the
   // effective schema. The schema is never modified in place, so that each version can be exposed as an immutable
   // snapshot, and so that the initial ones can be restored without recompilation.
@@ -102,10 +102,10 @@ export function useForm (source, initialValues, options = {}) {
   const initialValidator = createValidator(initialEffectiveSchema)
   const effective = shallowRef(initialEffectiveSchema)
   let validator = initialValidator
-  // Defaults come from the full schema, since schema.pick() discards the defaults of the objects it changes.
-  // schema.defaults() returns a new value. It treats null as a value, so missing values are passed as undefined,
+  // Defaults come from the full schema, since commonSchema.pick() discards the defaults of the objects it changes.
+  // commonSchema.defaults() returns a new value. It treats null as a value, so missing values are passed as undefined,
   // and it returns undefined without values or defaults.
-  const initial = schema.defaults(validationSchema, initialValues ?? undefined) ?? {}
+  const initial = commonSchema.defaults(validationSchema, initialValues ?? undefined) ?? {}
   assert.that(initial, is.plainObject, 'The form values must be a plain object')
   const model = reactive(object.clone(initial))
   const values = readonly(model)
@@ -125,7 +125,7 @@ export function useForm (source, initialValues, options = {}) {
   // Picked from the selected field paths, so that properties without fields under a selected parent are
   // not validated. An empty selection keeps no property instead of falling back to the full schema.
   function getEffectiveSchema (validationSchema) {
-    return selection === undefined ? validationSchema : schema.pick(validationSchema, fieldPaths)
+    return selection === undefined ? validationSchema : commonSchema.pick(validationSchema, fieldPaths)
   }
 
   function resetValidation () {
@@ -226,7 +226,7 @@ export function useForm (source, initialValues, options = {}) {
     }
     // Derived as at initialization, which may throw for a schema that cannot be projected. UI metadata is omitted, so
     // that UI-only patches and changes to unselected properties keep the validator.
-    const candidateEffective = getEffectiveSchema(omitMetadata(candidate))
+    const candidateEffective = getEffectiveSchema(quasarFormSchema.omitMetadata(candidate))
     const changed = !object.isEqual(candidateEffective, effective.value)
     // The validator is compiled from the candidate effective schema, only when it changed, and before anything changes,
     // so that a compilation failure rejects the whole patch
@@ -312,7 +312,7 @@ export function useForm (source, initialValues, options = {}) {
     // belongs to a stable model. A copy, so that the validator never reads or modifies the model itself. With a field
     // selection, only the selected values are kept, as in the effective schema.
     const raw = toRaw(model)
-    const data = selection === undefined ? object.clone(raw) : projectValues(raw, fieldPaths)
+    const data = selection === undefined ? object.clone(raw) : quasarFormSchema.projectValues(raw, fieldPaths)
     const id = ++sequence
     // A result is current while no newer validation or effective change happened and no external operation is
     // queued. Synchronous effects of each state change may start operations or validations, so it is checked again
@@ -332,7 +332,7 @@ export function useForm (source, initialValues, options = {}) {
   }
 
   function getErrors (path) {
-    return readonly(getFieldErrors(errors.value, path))
+    return readonly(quasarFormSchema.getFieldErrors(errors.value, path))
   }
 
   return {

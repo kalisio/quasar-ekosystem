@@ -2,7 +2,6 @@ import { computed, defineComponent, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { QeForm } from '@kalisio/quasar-form'
 import schema from '../schemas/profile.json'
-import { registry } from '../registry.js'
 import { handlers } from '../handlers/profile.js'
 import FormState from './form-state.js'
 
@@ -37,7 +36,7 @@ export default defineComponent({
       return form.value.reset()
     }
 
-    return { LAYOUTS, schema, registry, handlers, form, layout, currentSchema, validate, reset }
+    return { LAYOUTS, schema, handlers, form, layout, currentSchema, validate, reset }
   },
   template: `
     <div class="row q-col-gutter-lg">
@@ -52,7 +51,6 @@ export default defineComponent({
           <q-card-section>
             <qe-form
               ref="form"
-              :registry="registry"
               :schema="schema"
               :handlers="handlers"
               :layout="layout"

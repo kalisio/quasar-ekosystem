@@ -126,10 +126,51 @@
           "type": "boolean",
           "default": false,
           "field": {
-            "component": "QToggle",
-            "class": "col-12 col-sm-6 flex items-center",
+            "component": "QToggleField",
+            "class": "col-12 col-sm-6",
             "props": {
-              "label": "Subscribe to the newsletter"
+              "label": "Newsletter",
+              "stackLabel": true,
+              "outlined": true,
+              "controlProps": { "label": "Subscribe to the newsletter" }
+            }
+          }
+        },
+        "frequency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7,
+          "default": 1,
+          "field": {
+            "component": "QSliderField",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "Newsletters per week",
+              "stackLabel": true,
+              "outlined": true,
+              "disable": true,
+              "controlProps": { "min": 1, "max": 7, "markers": true, "label": true }
+            },
+            "slots": {
+              "append": { "component": "InfoButton", "props": { "tooltip": "Available once subscribed to the newsletter" } }
+            }
+          }
+        },
+        "terms": {
+          "type": "boolean",
+          "const": true,
+          "default": false,
+          "field": {
+            "component": "QToggleField",
+            "class": "col-12 col-sm-6",
+            "props": {
+              "label": "Terms of use",
+              "stackLabel": true,
+              "outlined": true,
+              "controlProps": { "label": "I accept the terms of use" }
+            },
+            "slots": {
+              "prepend": { "component": "QIcon", "props": { "name": "gavel" } }
             }
           }
         }
@@ -150,7 +191,7 @@
     {
       "label": "Preferences",
       "icon": "tune",
-      "fields": ["/preferences/language", "/preferences/newsletter"]
+      "fields": ["/preferences/language", "/preferences/newsletter", "/preferences/frequency", "/preferences/terms"]
     }
   ]
 }

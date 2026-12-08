@@ -14,5 +14,9 @@ export const handlers = {
       enum: cities,
       field: { props: { options: cities, disable: false, loading: false, hint: `${cities.length} cities available` } }
     })
+  },
+  // The frequency only applies to the subscribers of the newsletter
+  async '/preferences/newsletter' ({ value, patchSchema }) {
+    await patchSchema('/preferences/frequency', { field: { props: { disable: !value } } })
   }
 }

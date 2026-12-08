@@ -1,12 +1,11 @@
 import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, watch } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
-import { QExpansionItem, QTab, QTabPanels, QTabs } from 'quasar'
+import { QExpansionItem, QFile, QInput, QSelect, QTab, QTabPanels, QTabs } from 'quasar'
 import { AssertionError } from '@kalisio/common-core/predicates'
 import { validate as createValidator } from '@kalisio/common-core/operators/validate'
 import QeForm from '../../src/components/QeForm.vue'
 import QeFieldGroup from '../../src/components/QeFieldGroup.vue'
-import { ComponentRegistry } from '../../src/models/component-registry.js'
-import { fieldAdapter } from '../../src/utilities/field-adapter.js'
+import { field } from '../../src/utilities/field.js'
 
 // The real validator, observed so that it can be replaced by a controlled one
 vi.mock('@kalisio/common-core/operators/validate', async importOriginal => {
@@ -17,20 +16,20 @@ vi.mock('@kalisio/common-core/operators/validate', async importOriginal => {
 const INVALID = { valid: false, errors: [{ instancePath: '/name', keyword: 'minLength', params: {}, message: 'too short' }] }
 const VALID = { valid: true, errors: [] }
 
-// A field following the field contract, which displays its label, value and number of errors
+// A field following the Quasar field contract, which displays its label, its value and 1 when it is in error
 const TestField = defineComponent({
   name: 'TestField',
   props: {
     modelValue: { type: null, default: undefined },
-    values: { type: Object, default: undefined },
-    errors: { type: Array, default: () => [] },
+    error: { type: Boolean, default: false },
+    errorMessage: { type: String, default: undefined },
     label: { type: String, default: undefined },
     loadingOnSetup: { type: Boolean, default: false }
   },
   emits: ['update:modelValue', 'update:loading'],
   setup (props, { emit }) {
     if (props.loadingOnSetup) emit('update:loading', true)
-    return () => h('div', { class: 'test-field' }, `${props.label}=${props.modelValue ?? ''}[${props.errors.length}]`)
+    return () => h('div', { class: 'test-field' }, `${props.label}=${props.modelValue ?? ''}[${props.error ? 1 : 0}]`)
   }
 })
 
@@ -51,15 +50,16 @@ const Badge = defineComponent({
   setup: props => () => h('b', props.text)
 })
 
-function createRegistry () {
-  const registry = new ComponentRegistry()
-  registry.register('TestField', TestField)
-  registry.register('OtherField', OtherField)
-  registry.register('SlotField', SlotField)
-  registry.register('AdaptedSlotField', SlotField, fieldAdapter())
-  registry.register('Badge', Badge)
-  return registry
-}
+// A control without the Quasar field contract, which displays its value
+const Control = defineComponent({
+  name: 'Control',
+  props: { modelValue: { type: null, default: undefined } },
+  emits: ['update:modelValue'],
+  setup: props => () => h('span', { class: 'control' }, String(props.modelValue ?? ''))
+})
+
+// Registered in the application of each test, as applications register their components
+const COMPONENTS = { TestField, OtherField, SlotField, Badge, ControlField: field.adapt(Control) }
 
 function createSchema () {
   return {
@@ -75,8 +75,8 @@ function createSchema () {
   }
 }
 
-function mountForm (props = {}, config = {}) {
-  return mount(QeForm, { props: { registry: createRegistry(), schema: createSchema(), ...props }, global: { config } })
+function mountForm (props = {}, config = {}, components = {}) {
+  return mount(QeForm, { props: { schema: createSchema(), ...props }, global: { components: { ...COMPONENTS, ...components }, config } })
 }
 
 // Two groups, displayed as two tabs after the ungrouped note
@@ -144,16 +144,21 @@ describe('QeForm rendering', () => {
     expect(wrapper.find('section.qe-form__group .qe-form__title').text()).toBe('Location')
     expect(wrapper.findAllComponents(QeFieldGroup)).toHaveLength(2)
   })
-  it('binds the field contract', async () => {
+  it('binds the Quasar field contract', async () => {
     const wrapper = mountForm({ initialValues: { name: 'A', country: 'FR' } })
     await wrapper.vm.validate()
     await nextTick()
     const name = getField(wrapper, 'name')
-    expect(name.props('modelValue')).toBe('A')
-    expect(name.props('values')).toEqual({ name: 'A', country: 'FR' })
-    expect(isReadonly(name.props('values'))).toBe(true)
-    expect(name.props('errors').map(error => error.keyword)).toEqual(['minLength'])
-    expect(getField(wrapper, 'country').props('errors')).toEqual([])
+    expect([name.props('modelValue'), name.props('error'), name.props('errorMessage')]).toEqual(['A', true, 'must NOT have fewer than 2 characters'])
+    expect(name.vm.$attrs).toEqual({})
+    const country = getField(wrapper, 'country')
+    expect([country.props('modelValue'), country.props('error'), country.props('errorMessage')]).toEqual(['FR', false, undefined])
+  })
+  it('keeps the complete validation errors in the form', async () => {
+    const wrapper = mountForm({ initialValues: { name: 'A' } })
+    await wrapper.vm.validate()
+    expect(wrapper.vm.errors.map(error => [error.instancePath, error.keyword])).toEqual([['', 'required'], ['/name', 'minLength']])
+    expect(isReadonly(wrapper.vm.errors)).toBe(true)
   })
   it('writes the field updates through the form', async () => {
     const wrapper = mountForm({ initialValues: { name: 'Alice' } })
@@ -175,34 +180,31 @@ describe('QeForm rendering', () => {
     expect(wrapper.findAll('.qe-form__fields > div').map(container => container.classes())).toEqual([['col-12'], ['col-12'], ['col-6'], ['col-12']])
     expect(getField(wrapper, 'note').vm.$options.name).toBe('OtherField')
   })
-  it('requires a component registry', () => {
-    expect(QeForm.props.registry).toEqual({ type: ComponentRegistry, required: true })
-    expect(QeFieldGroup.props.registry).toEqual({ type: ComponentRegistry, required: true })
+  it('resolves the components by their names like Vue templates', async () => {
+    const wrapper = mountForm()
+    await wrapper.vm.patchSchema('/note', { field: { component: 'other-field' } })
+    await nextTick()
+    expect(getField(wrapper, 'note').vm.$options.name).toBe('OtherField')
   })
   it('reports the unregistered field components', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const schema = createSchema()
     schema.properties.note.field.component = 'MissingField'
-    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingField' in the 'components' registry for the field '/note'")
+    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingField' registered for the field '/note'")
     warn.mockRestore()
   })
   it('renders asynchronous and adapted field components', async () => {
-    const registry = createRegistry()
-    registry.register('AsyncField', defineAsyncComponent(() => Promise.resolve(TestField)))
-    registry.register('AdaptedField', TestField, component => defineComponent({
-      props: component.props,
-      emits: component.emits,
-      setup: (props, { emit }) => () => h(component, { ...props, label: `adapted ${props.label}`, 'onUpdate:modelValue': value => emit('update:modelValue', value) })
-    }))
     const schema = createSchema()
     schema.properties.name.field.component = 'AsyncField'
-    schema.properties.note.field.component = 'AdaptedField'
-    const wrapper = mountForm({ registry, schema, initialValues: { name: 'Alice' } })
+    schema.properties.note.field.component = 'ControlField'
+    const wrapper = mountForm({ schema, initialValues: { name: 'Alice', note: 'Remark' } }, {}, { AsyncField: defineAsyncComponent(() => Promise.resolve(TestField)) })
     await flushPromises()
-    expect(getTexts(wrapper).slice(0, 2)).toEqual(['name=Alice[0]', 'adapted note=[0]'])
-    getField(wrapper, 'adapted note').vm.$emit('update:modelValue', 'Remark')
+    expect(getTexts(wrapper)[0]).toBe('name=Alice[0]')
+    expect(wrapper.find('.q-field .control').text()).toBe('Remark')
+    getField(wrapper, 'name').vm.$emit('update:modelValue', 'Bob')
+    wrapper.findComponent(Control).vm.$emit('update:modelValue', 'Other remark')
     await flushPromises()
-    expect(wrapper.vm.values.note).toBe('Remark')
+    expect(wrapper.vm.values).toEqual({ name: 'Bob', note: 'Other remark' })
   })
   it('exposes the form API', () => {
     const wrapper = mountForm()
@@ -355,15 +357,14 @@ describe('QeForm field slots', () => {
     expect(getSlotTexts(wrapper)).toEqual(['-[name]-'])
     expect(wrapper.findAllComponents(Badge)).toHaveLength(0)
   })
-  it('forwards the injected components through the adapted field components', () => {
-    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } }, append: [{ component: 'Badge', props: { text: 'b' } }, { component: 'Badge', props: { text: 'c' } }] }, 'AdaptedSlotField') })
-    expect(wrapper.findComponent({ name: 'FieldAdapter' }).exists()).toBe(true)
-    expect(getSlotTexts(wrapper)).toEqual(['a[name]bc'])
+  it('renders the injected components in the native slots of the adapted fields', () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } }, append: [{ component: 'Badge', props: { text: 'b' } }, { component: 'Badge', props: { text: 'c' } }] }, 'ControlField') })
+    expect([wrapper.find('.q-field__prepend').text(), wrapper.find('.q-field__append').text()]).toEqual(['a', 'bc'])
   })
   it('reports the unregistered injected components', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const schema = createSlotSchema({ append: [{ component: 'Badge' }, { component: 'MissingBadge' }] })
-    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingBadge' in the 'components' registry for the 'append' slot of the field '/name'")
+    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingBadge' registered for the 'append' slot of the field '/name'")
     warn.mockRestore()
   })
   it.each([
@@ -403,6 +404,35 @@ describe('QeForm field slots', () => {
     await nextTick()
     expect(getSlotTexts(wrapper)).toEqual(['a[name]-'])
     expect(wrapper.vm.getSchema('/name').field.slots).toEqual({ prepend: { component: 'Badge', props: { text: 'a' } } })
+  })
+})
+
+describe('QeForm with Quasar fields', () => {
+  it('renders QInput, QSelect and QFile without adaptation', async () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        name: { type: 'string', minLength: 3, field: { component: 'QInput', props: { label: 'Name' } } },
+        country: { type: 'string', enum: ['FR', 'DE'], field: { component: 'QSelect', props: { label: 'Country', options: ['FR', 'DE'] } } },
+        photo: { type: 'object', field: { component: 'QFile', props: { label: 'Photo' } } }
+      },
+      required: ['name', 'country', 'photo']
+    }
+    const wrapper = mountForm({ schema, initialValues: { name: 'A' } }, {}, { QInput, QSelect, QFile })
+    const messages = () => wrapper.findAll('.q-field').map(field => field.classes().includes('q-field--error') ? field.find('.q-field__messages').text() : '')
+    expect(messages()).toEqual(['', '', ''])
+    await wrapper.vm.validate()
+    await nextTick()
+    expect(messages()).toEqual(['must NOT have fewer than 3 characters', "must have required property 'country'", "must have required property 'photo'"])
+    await wrapper.find('input').setValue('Alice')
+    wrapper.findComponent(QSelect).vm.$emit('update:modelValue', 'FR')
+    const photo = new File(['photo'], 'photo.png')
+    wrapper.findComponent(QFile).vm.$emit('update:modelValue', photo)
+    await flushPromises()
+    expect(wrapper.vm.values).toEqual({ name: 'Alice', country: 'FR', photo })
+    expect(wrapper.vm.valid).toBe(true)
+    expect(messages()).toEqual(['', '', ''])
+    expect([wrapper.findComponent(QSelect).props('modelValue'), wrapper.findComponent(QFile).props('modelValue')]).toEqual(['FR', photo])
   })
 })
 

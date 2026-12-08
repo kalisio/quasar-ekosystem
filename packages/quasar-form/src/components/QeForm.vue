@@ -3,7 +3,6 @@
     <qe-field-group
       v-if="form.ungrouped.length > 0"
       :form="form"
-      :registry="registry"
       :fields="form.ungrouped"
       @loading="setFieldLoading"
     />
@@ -29,8 +28,8 @@
           />
         </q-tabs>
         <q-separator />
-        <!-- Selected through the tabs only, and kept alive so that the field components of the other groups are not
-        mounted again -->
+        <!-- Selected through the tabs only, and kept alive so that the field components 
+         of the other groups are not mounted again -->
         <q-tab-panels
           :model-value="tab"
           keep-alive
@@ -43,7 +42,6 @@
           >
             <qe-field-group
               :form="form"
-              :registry="registry"
               :fields="group.fields"
               @loading="setFieldLoading"
             />
@@ -67,7 +65,6 @@
           <qe-field-group
             class="q-pt-sm"
             :form="form"
-            :registry="registry"
             :fields="group.fields"
             @loading="setFieldLoading"
           />
@@ -84,7 +81,6 @@
           </div>
           <qe-field-group
             :form="form"
-            :registry="registry"
             :fields="group.fields"
             @loading="setFieldLoading"
           />
@@ -98,15 +94,10 @@
 import { computed, onBeforeUnmount, ref, shallowReactive, toRaw, watch } from 'vue'
 import { QExpansionItem, QSeparator, QTab, QTabPanel, QTabPanels, QTabs } from 'quasar'
 import { useForm } from '../composables/use-form.js'
-import { ComponentRegistry } from '../models/component-registry.js'
 import QeFieldGroup from './QeFieldGroup.vue'
 
 // Props,
 const props = defineProps({
-  registry: {
-    type: ComponentRegistry,
-    required: true
-  },
   schema: {
     type: Object,
     required: true
@@ -155,7 +146,6 @@ function setFieldLoading (fieldPath, value) {
   if (value) loadingFields.add(fieldPath)
   else loadingFields.delete(fieldPath)
 }
-
 async function whenIdle (cancelled) {
   let stop
   const idle = new Promise(resolve => {
@@ -167,7 +157,6 @@ async function whenIdle (cancelled) {
     stop()
   }
 }
-
 function validate () {
   if (unmounted) return Promise.resolve()
   if (validation) return validation.promise
@@ -176,7 +165,6 @@ function validate () {
   const request = { cancel, promise: runValidation() }
   validation = request
   return request.promise
-
   async function runValidation () {
     // Let synchronous observers of validation state join the request.
     await Promise.resolve()
@@ -198,13 +186,11 @@ function validate () {
     }
   }
 }
-
 function cancelValidation () {
   revalidating = false
   validation?.cancel()
   validation = undefined
 }
-
 function reset () {
   cancelValidation()
   return form.reset()

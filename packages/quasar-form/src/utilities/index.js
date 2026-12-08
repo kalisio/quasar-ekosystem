@@ -1,2 +1,2 @@
-export * from './field-adapter.js'
-export * from './form-schema.js'
+export * from './field.js'
+export * from './schema.js'

@@ -28,28 +28,40 @@
       import { createApp } from 'vue'
       import {
         Quasar, Notify,
-        QLayout, QHeader, QBanner, QIcon, QPageContainer, QPage,
+        QLayout, QHeader, QBanner, QPageContainer, QPage,
         QCard, QCardSection, QCardActions, QSeparator, QSpace, QBtn, QBtnToggle,
-        QChip, QBadge, QTooltip, QList, QItem, QItemSection, QItemLabel,
-        QTabs, QTab, QTabPanels, QTabPanel, QScrollArea
+        QChip, QTooltip, QList, QItem, QItemSection, QItemLabel,
+        QTabs, QTab, QTabPanels, QTabPanel, QScrollArea,
+        QInput, QSelect, QToggle, QSlider, QIcon, QBadge
       } from 'quasar'
+      import { field } from '@kalisio/quasar-form'
       import 'quasar/dist/quasar.css'
       import ProfilePage from './components/profile-page.js'
+      import InfoButton from './components/info-button.js'
 
       const app = createApp({
         components: { ProfilePage }
       })
 
-      // The field components are not registered here: the forms resolve them through their field registry
       app.use(Quasar, {
         plugins: { Notify },
         components: {
-          QLayout, QHeader, QBanner, QIcon, QPageContainer, QPage,
+          QLayout, QHeader, QBanner, QPageContainer, QPage,
           QCard, QCardSection, QCardActions, QSeparator, QSpace, QBtn, QBtnToggle,
-          QChip, QBadge, QTooltip, QList, QItem, QItemSection, QItemLabel,
+          QChip, QTooltip, QList, QItem, QItemSection, QItemLabel,
           QTabs, QTab, QTabPanels, QTabPanel, QScrollArea
         }
       })
+
+      // Components of the forms, resolved by the names that the schemas give them: Quasar fields, controls adapted into
+      // fields, and components injected into the slots of the fields
+      app.component('QInput', QInput)
+      app.component('QSelect', QSelect)
+      app.component('QToggleField', field.adapt(QToggle))
+      app.component('QSliderField', field.adapt(QSlider))
+      app.component('QIcon', QIcon)
+      app.component('QBadge', QBadge)
+      app.component('InfoButton', InfoButton)
 
       app.mount('#q-app')
     </script>

@@ -5,11 +5,10 @@ description: Render a schema-driven form and manage its validation lifecycle.
 
 # QeForm
 
-Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md) and a [field registry](../models/field-registry.md). QeForm renders a container for the fields. The parent provides actions such as validation and submission.
+Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md). Register the components named by the schema with `app.component()`. QeForm renders a container for the fields. The parent provides actions such as validation and submission.
 
 | Prop | Type | Default | Behavior |
 | --- | --- | --- | --- |
-| `registry` | FieldRegistry | Required | Resolves the component names used by fields. |
 | `schema` | Object | Required | Enriched JSON Schema. |
 | `initialValues` | Object | `undefined` | Starting values, completed with schema defaults. |
 | `fields` | Array | `undefined` | JSON Pointers selecting fields or their parent properties. |
