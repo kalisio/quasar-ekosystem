@@ -310,7 +310,9 @@ export function useForm (source, initialValues, options = {}) {
     }
     // Taken right after the check, with no asynchronous boundary or reactive change in between, so that the snapshot
     // belongs to a stable model. A copy, so that the validator never reads or modifies the model itself. With a field
-    // selection, only the selected values are kept, as in the effective schema.
+    // selection, only the selected values are kept, as in the effective schema. Returned with the result as the
+    // validated values: the very data the validator received, including any change that Ajv options such as useDefaults
+    // or coerceTypes would make, and independent of the model, which may change afterwards.
     const raw = toRaw(model)
     const data = selection === undefined ? object.clone(raw) : quasarFormSchema.projectValues(raw, fieldPaths)
     const id = ++sequence
@@ -324,7 +326,7 @@ export function useForm (source, initialValues, options = {}) {
       if (!current()) return undefined
       validation.value = { errors: result.errors, valid: result.valid, validating: false }
       // Not returned when an effect of the publication made it obsolete, so that callers cannot rely on it
-      return current() ? result : undefined
+      return current() ? { ...result, values: data } : undefined
     } finally {
       // Also restores the state after a failure. An obsolete validation leaves it to the newer one or to the change.
       if (id === sequence && validation.value.validating) validation.value = { ...validation.value, validating: false }

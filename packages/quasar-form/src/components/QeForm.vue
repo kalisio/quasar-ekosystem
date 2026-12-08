@@ -102,7 +102,8 @@ const props = defineProps({
     type: Object,
     required: true
   },
-  initialValues: {
+  // Initial values, read once and copied: the form edits its own values, exposed as values
+  values: {
     type: Object,
     default: undefined
   },
@@ -121,7 +122,7 @@ const props = defineProps({
   }
 })
 
-const form = useForm(toRaw(props.schema), toRaw(props.initialValues), {
+const form = useForm(toRaw(props.schema), toRaw(props.values), {
   fields: toRaw(props.fields),
   handlers: toRaw(props.handlers)
 })

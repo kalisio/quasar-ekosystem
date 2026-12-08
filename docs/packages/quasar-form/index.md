@@ -13,7 +13,7 @@ _Build validated Quasar forms from enriched JSON Schema._
 
 - [QeForm](./components/qe-form.md) renders fields and groups and manages revalidation.
 - [useForm](./composables/use-form.md) manages the reactive model, validation, change handlers and schema patches.
-- [useField](./composables/use-field.md) derives display state from an errors prop in a custom component.
+- [useSubmit](./composables/use-submit.md) submits the values validated by a form.
 - [field](./utilities/field.md) adapts Vue controls to the Quasar field contract.
 - [schema](./utilities/schema.md) discovers and groups fields and prepares schemas and values for validation.
 
@@ -77,4 +77,4 @@ const form = ref()
 </template>
 ```
 
-From the repository root, run `pnpm --filter form-sandbox dev` to try the profile form with adapted Quasar inputs, collapsible groups and asynchronous city options.
+From the repository root, run `pnpm --filter form-sandbox dev` to try the profile form with adapted Quasar inputs, collapsible groups, asynchronous city options and saving with `useSubmit()`.

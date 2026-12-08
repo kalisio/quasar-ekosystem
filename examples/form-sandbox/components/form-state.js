@@ -4,7 +4,8 @@ import { copyToClipboard, useQuasar } from 'quasar'
 const TABS = [
   { name: 'values', label: 'Values' },
   { name: 'errors', label: 'Errors' },
-  { name: 'schema', label: 'Schema' }
+  { name: 'schema', label: 'Schema' },
+  { name: 'submitted', label: 'Submitted' }
 ]
 
 function stringify (value) {
@@ -21,7 +22,10 @@ export default defineComponent({
     schema: { type: Object, default: undefined },
     valid: { type: Boolean, default: undefined },
     validating: { type: Boolean, default: false },
-    loading: { type: Boolean, default: false }
+    loading: { type: Boolean, default: false },
+    submitting: { type: Boolean, default: false },
+    // The save requests, the requests sent to the service and the last submitted payload, with its response
+    submission: { type: Object, default: undefined }
   },
   setup (props) {
     const $q = useQuasar()
@@ -30,7 +34,8 @@ export default defineComponent({
     const json = {
       values: computed(() => stringify(props.values)),
       errors: computed(() => stringify(props.errors)),
-      schema: computed(() => stringify(props.schema))
+      schema: computed(() => stringify(props.schema)),
+      submitted: computed(() => stringify(props.submission?.payload))
     }
     const validity = computed(() => {
       if (props.valid === undefined) return { label: 'Not validated', color: 'grey-6', icon: 'help_outline' }
@@ -49,7 +54,7 @@ export default defineComponent({
       }
     }
 
-    return { TABS, tab, valuesJson: json.values, schemaJson: json.schema, validity, copy }
+    return { TABS, tab, valuesJson: json.values, schemaJson: json.schema, submittedJson: json.submitted, validity, copy }
   },
   template: `
     <q-card flat bordered class="bg-grey-1">
@@ -67,6 +72,9 @@ export default defineComponent({
         </q-chip>
         <q-chip square dense :outline="!loading" color="orange-8" :text-color="loading ? 'white' : undefined" icon="hourglass_empty">
           Loading
+        </q-chip>
+        <q-chip square dense :outline="!submitting" color="teal" :text-color="submitting ? 'white' : undefined" icon="save">
+          Submitting
         </q-chip>
       </q-card-section>
       <q-separator />
@@ -103,6 +111,15 @@ export default defineComponent({
         <q-tab-panel name="schema" class="q-pa-none">
           <q-scroll-area style="height: 440px">
             <pre class="q-ma-none q-pa-md text-caption">{{ schemaJson }}</pre>
+          </q-scroll-area>
+        </q-tab-panel>
+        <q-tab-panel name="submitted" class="q-pa-none">
+          <div class="q-px-md q-pt-md text-caption text-grey-7">
+            Save requests: {{ submission?.requested ?? 0 }} · Sent to the service: {{ submission?.sent ?? 0 }}
+            <span v-if="submission?.response"> · Saved as #{{ submission.response.id }}</span>
+          </div>
+          <q-scroll-area style="height: 410px">
+            <pre class="q-ma-none q-pa-md text-caption">{{ submittedJson }}</pre>
           </q-scroll-area>
         </q-tab-panel>
       </q-tab-panels>

@@ -1,4 +1,4 @@
-import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, watch } from 'vue'
+import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, ref, watch } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { QExpansionItem, QFile, QInput, QSelect, QTab, QTabPanels, QTabs } from 'quasar'
 import { AssertionError } from '@kalisio/common-core/predicates'
@@ -138,14 +138,14 @@ beforeEach(async () => {
 
 describe('QeForm rendering', () => {
   it('renders the ungrouped fields before the groups', () => {
-    const wrapper = mountForm({ initialValues: { name: 'Alice', country: 'FR' } })
+    const wrapper = mountForm({ values: { name: 'Alice', country: 'FR' } })
     expect(getTexts(wrapper)).toEqual(['name=Alice[0]', 'note=[0]', 'country=FR[0]', 'city=[0]'])
     expect(wrapper.findAll('.qe-form__fields > div').map(container => container.classes())).toEqual([['col-12'], ['col-12'], ['col-6'], ['col-6']])
     expect(wrapper.find('section.qe-form__group .qe-form__title').text()).toBe('Location')
     expect(wrapper.findAllComponents(QeFieldGroup)).toHaveLength(2)
   })
   it('binds the Quasar field contract', async () => {
-    const wrapper = mountForm({ initialValues: { name: 'A', country: 'FR' } })
+    const wrapper = mountForm({ values: { name: 'A', country: 'FR' } })
     await wrapper.vm.validate()
     await nextTick()
     const name = getField(wrapper, 'name')
@@ -155,13 +155,13 @@ describe('QeForm rendering', () => {
     expect([country.props('modelValue'), country.props('error'), country.props('errorMessage')]).toEqual(['FR', false, undefined])
   })
   it('keeps the complete validation errors in the form', async () => {
-    const wrapper = mountForm({ initialValues: { name: 'A' } })
+    const wrapper = mountForm({ values: { name: 'A' } })
     await wrapper.vm.validate()
     expect(wrapper.vm.errors.map(error => [error.instancePath, error.keyword])).toEqual([['', 'required'], ['/name', 'minLength']])
     expect(isReadonly(wrapper.vm.errors)).toBe(true)
   })
   it('writes the field updates through the form', async () => {
-    const wrapper = mountForm({ initialValues: { name: 'Alice' } })
+    const wrapper = mountForm({ values: { name: 'Alice' } })
     getField(wrapper, 'city').vm.$emit('update:modelValue', 'Paris')
     await flushPromises()
     expect(wrapper.vm.values).toEqual({ name: 'Alice', city: 'Paris' })
@@ -172,7 +172,7 @@ describe('QeForm rendering', () => {
     expect(getTexts(wrapper)).toEqual(['name=[0]', 'city=[0]'])
   })
   it('reflects the schema patches', async () => {
-    const wrapper = mountForm({ initialValues: { city: 'Lyon' } })
+    const wrapper = mountForm({ values: { city: 'Lyon' } })
     await wrapper.vm.patchSchema('/city', { field: { class: 'col-12', props: { label: 'town' } } })
     await wrapper.vm.patchSchema('/note', { field: { component: 'OtherField' } })
     await nextTick()
@@ -197,7 +197,7 @@ describe('QeForm rendering', () => {
     const schema = createSchema()
     schema.properties.name.field.component = 'AsyncField'
     schema.properties.note.field.component = 'ControlField'
-    const wrapper = mountForm({ schema, initialValues: { name: 'Alice', note: 'Remark' } }, {}, { AsyncField: defineAsyncComponent(() => Promise.resolve(TestField)) })
+    const wrapper = mountForm({ schema, values: { name: 'Alice', note: 'Remark' } }, {}, { AsyncField: defineAsyncComponent(() => Promise.resolve(TestField)) })
     await flushPromises()
     expect(getTexts(wrapper)[0]).toBe('name=Alice[0]')
     expect(wrapper.find('.q-field .control').text()).toBe('Remark')
@@ -209,6 +209,54 @@ describe('QeForm rendering', () => {
   it('exposes the form API', () => {
     const wrapper = mountForm()
     expect(Object.keys(wrapper.vm.$.exposed)).toEqual(['values', 'errors', 'valid', 'validating', 'loading', 'getValue', 'setValue', 'getSchema', 'patchSchema', 'validate', 'reset'])
+  })
+})
+
+describe('QeForm values', () => {
+  it('starts from the supplied values, completed with the schema defaults', () => {
+    const schema = createSchema()
+    schema.properties.note.default = 'None'
+    const wrapper = mountForm({ schema, values: { name: 'Alice' } })
+    expect(wrapper.vm.values).toEqual({ name: 'Alice', note: 'None' })
+    expect(getTexts(wrapper)).toEqual(['name=Alice[0]', 'note=None[0]', 'country=[0]', 'city=[0]'])
+  })
+  it('edits a copy of the supplied values and restores them on reset', async () => {
+    const values = Object.freeze({ name: 'Alice', city: 'Lyon' })
+    const wrapper = mountForm({ values })
+    getField(wrapper, 'name').vm.$emit('update:modelValue', 'Bob')
+    await flushPromises()
+    expect([wrapper.vm.values, values]).toEqual([{ name: 'Bob', city: 'Lyon' }, { name: 'Alice', city: 'Lyon' }])
+    await wrapper.vm.reset()
+    expect(wrapper.vm.values).toEqual({ name: 'Alice', city: 'Lyon' })
+  })
+  it('reads the supplied values once', async () => {
+    const values = { name: 'Alice' }
+    const wrapper = mountForm({ values })
+    values.name = 'Bob'
+    await wrapper.setProps({ values: { name: 'Carol' } })
+    expect([wrapper.vm.values, getTexts(wrapper)[0]]).toEqual([{ name: 'Alice' }, 'name=Alice[0]'])
+    getField(wrapper, 'city').vm.$emit('update:modelValue', 'Paris')
+    await flushPromises()
+    await wrapper.vm.reset()
+    expect(wrapper.vm.values).toEqual({ name: 'Alice' })
+  })
+  it('exposes the values of the form rather than the values prop', async () => {
+    const supplied = { name: 'Alice' }
+    const Parent = defineComponent({
+      setup (props, { expose }) {
+        const form = ref()
+        expose({ form })
+        return () => h(QeForm, { ref: form, schema: createSchema(), values: supplied })
+      }
+    })
+    const wrapper = mount(Parent, { global: { components: COMPONENTS } })
+    const form = wrapper.vm.form
+    expect(form.values).not.toBe(supplied)
+    expect(isReadonly(form.values)).toBe(true)
+    getField(wrapper, 'name').vm.$emit('update:modelValue', 'Bob')
+    await flushPromises()
+    expect([form.values.name, wrapper.findComponent(QeForm).vm.values.name, supplied.name]).toEqual(['Bob', 'Bob', 'Alice'])
+    expect(wrapper.findComponent(QeForm).props('values')).toBe(supplied)
   })
 })
 
@@ -228,7 +276,7 @@ describe('QeForm layouts', () => {
     expect(getTexts(wrapper).slice(0, 2)).toEqual(['name=[0]', 'note=[0]'])
   })
   it('highlights the collapsible groups with errors', async () => {
-    const wrapper = mountForm({ layout: 'collapsible', initialValues: { name: 'Alice' } })
+    const wrapper = mountForm({ layout: 'collapsible', values: { name: 'Alice' } })
     const header = () => wrapper.find('.q-expansion-item .q-item')
     expect(header().classes()).not.toContain('text-negative')
     await wrapper.vm.validate()
@@ -240,7 +288,7 @@ describe('QeForm layouts', () => {
     expect(header().classes()).not.toContain('text-negative')
   })
   it('switches between layouts without losing the values, the errors or the selected tab', async () => {
-    const wrapper = mountForm({ schema: createTabsSchema(), initialValues: { name: 'Alice' } })
+    const wrapper = mountForm({ schema: createTabsSchema(), values: { name: 'Alice' } })
     getField(wrapper, 'country').vm.$emit('update:modelValue', 'FR')
     await flushPromises()
     await wrapper.vm.validate()
@@ -278,7 +326,7 @@ describe('QeForm tabs layout', () => {
     expect(getTexts(wrapper)).toEqual(['note=[0]', 'name=[0]'])
   })
   it('displays the fields of the selected group', async () => {
-    const wrapper = mountTabs({ initialValues: { name: 'Alice', country: 'FR' } })
+    const wrapper = mountTabs({ values: { name: 'Alice', country: 'FR' } })
     await selectTab(wrapper, 'Location')
     expect(wrapper.findComponent(QTabs).props('modelValue')).toBe(1)
     expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=FR[0]', 'city=[0]'])
@@ -308,7 +356,7 @@ describe('QeForm tabs layout', () => {
     expect(wrapper.vm.loading).toBe(false)
   })
   it('validates the fields of every tab and highlights the tabs with errors', async () => {
-    const wrapper = mountTabs({ initialValues: { name: 'Alice' } })
+    const wrapper = mountTabs({ values: { name: 'Alice' } })
     expect(getTabs(wrapper)).toEqual([['Identity', false], ['Location', false]])
     const result = await wrapper.vm.validate()
     await nextTick()
@@ -418,7 +466,7 @@ describe('QeForm with Quasar fields', () => {
       },
       required: ['name', 'country', 'photo']
     }
-    const wrapper = mountForm({ schema, initialValues: { name: 'A' } }, {}, { QInput, QSelect, QFile })
+    const wrapper = mountForm({ schema, values: { name: 'A' } }, {}, { QInput, QSelect, QFile })
     const messages = () => wrapper.findAll('.q-field').map(field => field.classes().includes('q-field--error') ? field.find('.q-field__messages').text() : '')
     expect(messages()).toEqual(['', '', ''])
     await wrapper.vm.validate()
@@ -479,7 +527,7 @@ describe('QeForm validation', () => {
     expect(getTexts(wrapper)).toEqual(['name=A[0]', 'note=[0]', 'country=[0]', 'city=[0]'])
   })
   it('validates the changes after a failed validation until the form is valid', async () => {
-    const wrapper = mountForm({ initialValues: { name: 'A' } })
+    const wrapper = mountForm({ values: { name: 'A' } })
     expect((await wrapper.vm.validate()).valid).toBe(false)
     getField(wrapper, 'name').vm.$emit('update:modelValue', 'Alice')
     await flushPromises()
@@ -495,7 +543,7 @@ describe('QeForm validation', () => {
   })
   it('waits for the asynchronous cascades before validating again', async () => {
     const gate = Promise.withResolvers()
-    const wrapper = mountForm({ initialValues: { name: 'Alice' }, handlers: { '/country': async ({ setValue }) => { await gate.promise; await setValue('/city', 'Paris') } } })
+    const wrapper = mountForm({ values: { name: 'Alice' }, handlers: { '/country': async ({ setValue }) => { await gate.promise; await setValue('/city', 'Paris') } } })
     await wrapper.vm.validate()
     getField(wrapper, 'country').vm.$emit('update:modelValue', 'FR')
     await flushPromises()
@@ -539,7 +587,7 @@ describe('QeForm validation', () => {
     expect(pending).toHaveLength(2)
     expect(pending[1].data).toEqual({ name: 'ab' })
     pending[1].resolve(INVALID)
-    expect(await joined).toEqual(INVALID)
+    expect(await joined).toEqual({ ...INVALID, values: { name: 'ab' } })
     expect(pending).toHaveLength(2)
   })
   it('joins the requests made by synchronous effects of the validation state', async () => {
@@ -553,7 +601,7 @@ describe('QeForm validation', () => {
     expect(pending).toHaveLength(1)
     expect(requests[1]).toBe(requests[0])
     pending[0].resolve(INVALID)
-    expect(await Promise.all(requests)).toEqual([INVALID, INVALID])
+    expect(await Promise.all(requests)).toEqual([{ ...INVALID, values: {} }, { ...INVALID, values: {} }])
   })
   it('retries a validation made obsolete by a later change', async () => {
     const pending = controlValidators()
@@ -567,7 +615,7 @@ describe('QeForm validation', () => {
     expect(pending).toHaveLength(2)
     expect(pending[1].data).toEqual({ name: 'abc' })
     pending[1].resolve(INVALID)
-    expect(await validation).toEqual(INVALID)
+    expect(await validation).toEqual({ ...INVALID, values: { name: 'abc' } })
   })
   it('leaves the form unvalidated when reset during a pending validation', async () => {
     const pending = controlValidators()
@@ -616,7 +664,7 @@ describe('QeForm validation', () => {
     expect(await before).toBeUndefined()
     expect(pending).toHaveLength(1)
     pending[0].resolve(INVALID)
-    expect(await after).toEqual(INVALID)
+    expect(await after).toEqual({ ...INVALID, values: {} })
   })
   it('cancels a pending validation when unmounted', async () => {
     const pending = controlValidators()
@@ -669,7 +717,7 @@ describe('QeForm validation', () => {
   })
   it('validates the model left by a failed cascade', async () => {
     const errorHandler = vi.fn()
-    const wrapper = mountForm({ initialValues: { name: 'A', city: 'Lyon' }, handlers: { '/country': async ({ setValue }) => { await setValue('/name', 'Alice'); throw new Error('Cascade failure') } } }, { errorHandler })
+    const wrapper = mountForm({ values: { name: 'A', city: 'Lyon' }, handlers: { '/country': async ({ setValue }) => { await setValue('/name', 'Alice'); throw new Error('Cascade failure') } } }, { errorHandler })
     await wrapper.vm.validate()
     getField(wrapper, 'country').vm.$emit('update:modelValue', 'FR')
     await flushPromises()

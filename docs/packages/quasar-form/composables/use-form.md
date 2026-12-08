@@ -48,7 +48,7 @@ The form object exposes the following state and methods. Read `effectiveSchema` 
 | `setValue(path, value)` | Queues a write and runs the change cascade. |
 | `getSchema(path)` | Reads a live, read-only enriched schema node, or a Boolean for a boolean subschema. |
 | `patchSchema(path, patch)` | Queues a patch to a schema node. |
-| `validate()` | Validates after queued operations settle and returns the validator result or `undefined` if it becomes obsolete. |
+| `validate()` | Validates after queued operations settle and returns the [validation result](#validation), with the validated values, or `undefined` if it becomes obsolete. |
 | `getErrors(path)` | Returns a read-only array of errors associated with the field path. |
 | `resetValidation()` | Clears validation results and makes running validations obsolete immediately. |
 | `reset()` | Queues restoration of the initial values, schema and validation state. |
@@ -76,7 +76,7 @@ if (result?.valid) {
 
 ## Validation
 
-The initial state is `valid.value === undefined`, with an empty error list and `validating.value === false`. Call `validate()` to validate a copy of the current values against the effective schema. With field selection, validation uses only the projected values. A current result has the shape `{ valid, errors }`, with structured Ajv errors. A superseded validation resolves to `undefined`. The `validating` ref tracks the validator itself. While waiting for the queue, check `loading`.
+The initial state is `valid.value === undefined`, with an empty error list and `validating.value === false`. Call `validate()` to validate a copy of the current values against the effective schema. With field selection, validation uses only the projected values. A current result has the shape `{ valid, errors, values }`, with structured Ajv errors. `values` holds the data the validator received: the complete values, or only the projected values with field selection. It is a plain copy, independent of the reactive model, so later changes to the form leave it unchanged. A superseded validation resolves to `undefined`. The `validating` ref tracks the validator itself. While waiting for the queue, check `loading`.
 
 A value change or a patch that changes the effective schema clears validation state. With standalone `useForm()`, call `validate()` again when needed. The [QeForm validation lifecycle](../components/qe-form.md#validation-and-revalidation) adds automatic revalidation after an invalid result.
 

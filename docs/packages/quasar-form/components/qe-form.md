@@ -12,12 +12,12 @@ Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../sch
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `schema` | Object | Required | Enriched JSON Schema. |
-| `initialValues` | Object | `undefined` | Starting values. |
+| `values` | Object | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
 | `fields` | Array | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
 | `handlers` | Object | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
 | `layout` | string | `'flat'` | Group presentation. |
 
-The form reads `schema`, `initialValues`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
+The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
 
 ## Layout
 
@@ -48,7 +48,7 @@ Value updates are queued through `setValue()`. QeForm clears a field's loading s
 
 ## Exposed state and methods
 
-Access the following members on a QeForm template ref. Vue unwraps the exposed refs on the component instance. The exposed `values` property is the read-only reactive model created from a copy of `initialValues` and the schema defaults. Read it to inspect current data and use `setValue()` to update it.
+Access the following members on a QeForm template ref. Vue unwraps the exposed refs on the component instance. The exposed `values` property is the read-only reactive model created from a copy of the `values` prop and the schema defaults. It is edited by the form, unlike the prop, which is only read during setup. Read it to inspect current data and use `setValue()` to update it.
 
 | Name | Description |
 | --- | --- |
@@ -61,18 +61,18 @@ Access the following members on a QeForm template ref. Vue unwraps the exposed r
 | `setValue(path, value)` | Queues a write and resolves when its change cascade finishes. |
 | `getSchema(path)` | Reads a live, read-only node of the enriched schema. |
 | `patchSchema(path, patch)` | Queues a [schema patch](../composables/use-form.md#dynamic-schema). |
-| `validate()` | Resolves with the current validation result, or `undefined` if cancelled by reset or unmount. |
+| `validate()` | Resolves with the current [validation result](../composables/use-form.md#validation), including the validated `values`, or `undefined` if cancelled by reset or unmount. |
 | `reset()` | Cancels the component’s validation request and queues restoration of the initial schema, values and validation state. |
 
 ## Validation and revalidation
 
 The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a result obsolete. It waits on the operation queue independently of field-reported loading.
 
-After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation.
+After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. A submission action that has already started continues. [useSubmit](../composables/use-submit.md)
 
 ## Examples
 
-Save the [form schema example](../schema.md) as `profile-schema.json` and register its named field components. Seed a field and read the validated model through a template ref.
+Save the [form schema example](../schema.md) as `profile-schema.json` and register its named field components. Seed a field and read the validated values from the validation result.
 
 ```vue
 <script setup>
@@ -81,16 +81,16 @@ import { QeForm } from '@kalisio/quasar-form'
 import schema from './profile-schema.json'
 
 const form = ref()
-const initialValues = { personal: { firstName: 'Ada' } }
+const values = { personal: { firstName: 'Ada' } }
 
 async function submit () {
   const result = await form.value.validate()
-  if (result?.valid) console.log(form.value.values.personal.firstName)
+  if (result?.valid) console.log(result.values.personal.firstName)
 }
 </script>
 
 <template>
-  <QeForm ref="form" :schema="schema" :initial-values="initialValues" layout="tabs" />
+  <QeForm ref="form" :schema="schema" :values="values" layout="tabs" />
   <button type="button" @click="submit">Submit</button>
 </template>
 ```

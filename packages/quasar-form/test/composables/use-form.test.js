@@ -201,7 +201,7 @@ describe('useForm validation', () => {
     const source = createSchema()
     source.properties.address.additionalProperties = false
     const form = useForm(source, { name: 'A', address: { street: 'Main street', postcode: 1, other: true } }, { fields: ['/address/street'] })
-    expect(await form.validate()).toEqual(VALID)
+    expect(await form.validate()).toEqual({ ...VALID, values: { address: { street: 'Main street' } } })
   })
   it('invalidates the results when a value changes', async () => {
     const form = useForm(createSchema(), { name: 'A' })
@@ -217,7 +217,7 @@ describe('useForm validation', () => {
     await flushPromises()
     expect(form.validating.value).toBe(false)
     gate.resolve()
-    expect(await validation).toEqual(VALID)
+    expect(await validation).toEqual({ ...VALID, values: { name: 'Alice', country: 'FR', quantity: 1 } })
     expect(form.values).toEqual({ name: 'Alice', country: 'FR', quantity: 1 })
   })
   it('takes the snapshot synchronously when no operation is queued', () => {
@@ -226,6 +226,31 @@ describe('useForm validation', () => {
     form.validate()
     form.setValue('/name', 'Alice')
     expect(pending[0].data).toEqual({ name: 'A', quantity: 1 })
+  })
+  it('returns the values received by the validator with the result', async () => {
+    const pending = controlValidators()
+    const form = useForm(createSchema(), { name: 'Alice', address: { street: 'Main street' } })
+    const validation = form.validate()
+    pending[0].resolve(VALID)
+    const result = await validation
+    expect(result).toEqual({ ...VALID, values: { name: 'Alice', address: { street: 'Main street' }, quantity: 1 } })
+    expect(result.values).toBe(pending[0].data)
+  })
+  it('returns validated values independent of the model', async () => {
+    const form = useForm(createSchema(), { name: 'Alice', address: { street: 'Main street' } })
+    const { values } = await form.validate()
+    expect(isProxy(values)).toBe(false)
+    await form.setValue('/address/street', 'Other street')
+    expect(values.address.street).toBe('Main street')
+    values.name = 'Bob'
+    values.address.postcode = '31000'
+    expect(form.values).toEqual({ name: 'Alice', address: { street: 'Other street' }, quantity: 1 })
+  })
+  it('returns the projected values with a field selection', async () => {
+    const form = useForm(createSchema(), { name: 'Alice', country: 'FR', address: { street: 'Main street', postcode: '31000' } }, { fields: ['/name', '/address/postcode'] })
+    const result = await form.validate()
+    expect(result.values).toEqual({ name: 'Alice', address: { postcode: '31000' } })
+    expect(result.values).not.toHaveProperty('quantity')
   })
   it('returns undefined for a validation made obsolete by a change', async () => {
     const pending = controlValidators()
@@ -711,7 +736,7 @@ describe('useForm validation schema patches', () => {
     expect(await validation).toBeUndefined()
     const next = form.validate()
     pending[1].resolve(VALID)
-    expect(await next).toEqual(VALID)
+    expect(await next).toEqual({ ...VALID, values: { quantity: 1 } })
     expect(createValidator.mock.calls[1][0].properties.name.maxLength).toBe(3)
   })
   it.each([
