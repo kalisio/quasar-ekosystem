@@ -2,7 +2,7 @@ import { defineAsyncComponent, defineComponent, h, isProxy, reactive, ref } from
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
 import { AssertionError } from '@kalisio/common-core/predicates'
 import { Registry } from '@kalisio/common-core/structures'
-import { FieldRegistry } from '../../src/models/field-registry.js'
+import { ComponentRegistry } from '../../src/models/index.js'
 
 enableAutoUnmount(afterEach)
 
@@ -25,28 +25,28 @@ function bracket (component) {
   })
 }
 
-describe('FieldRegistry', () => {
+describe('ComponentRegistry', () => {
   it('specializes Registry with its own default name', () => {
-    expect(new FieldRegistry()).toBeInstanceOf(Registry)
-    expect(new FieldRegistry().name).toBe('fields')
-    expect(new FieldRegistry('inputs').name).toBe('inputs')
+    expect(new ComponentRegistry()).toBeInstanceOf(Registry)
+    expect(new ComponentRegistry().name).toBe('components')
+    expect(new ComponentRegistry('inputs').name).toBe('inputs')
   })
   it('keeps independent instances', () => {
-    const first = new FieldRegistry()
+    const first = new ComponentRegistry()
     first.register('TextField', TextField)
-    expect(new FieldRegistry().has('TextField')).toBe(false)
+    expect(new ComponentRegistry().has('TextField')).toBe(false)
   })
   it.each([
     ['an object component', TextField],
     ['an asynchronous component', defineAsyncComponent(() => Promise.resolve(TextField))],
     ['a functional component', FunctionalField]
   ])('registers %s and returns it as is', (_, component) => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     expect(registry.register('Field', component)).toBe(component)
     expect(registry.get('Field')).toBe(component)
   })
   it('stores components that never become reactive', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
     const state = reactive({ component: registry.get('TextField') })
     const holder = ref({ component: registry.get('TextField') })
@@ -55,20 +55,20 @@ describe('FieldRegistry', () => {
     expect(holder.value.component).toBe(TextField)
   })
   it('stores the original of a reactive component', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     const original = defineComponent({ name: 'Original', setup: () => () => h('b') })
     registry.register('Original', reactive(original))
     expect(registry.get('Original')).toBe(original)
   })
   it('never becomes reactive itself', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
     const state = reactive({ registry })
     expect(state.registry).toBe(registry)
     expect(state.registry.get('TextField')).toBe(TextField)
   })
   it('applies the adapter once, when registering', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     const adapter = vi.fn(bracket)
     const adapted = registry.register('TextField', TextField, adapter)
     registry.get('TextField')
@@ -79,13 +79,13 @@ describe('FieldRegistry', () => {
     expect(adapted.name).toBe('BracketedTextField')
   })
   it('gives the original of a reactive component to the adapter', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     const adapter = vi.fn(bracket)
     registry.register('TextField', reactive(TextField), adapter)
     expect(adapter.mock.calls[0][0]).toBe(TextField)
   })
   it('applies the adapter when replacing', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
     const adapted = registry.replace('TextField', TextField, bracket)
     expect(registry.get('TextField')).toBe(adapted)
@@ -99,7 +99,7 @@ describe('FieldRegistry', () => {
     [null, 'value must be defined'],
     [undefined, 'value must be defined']
   ])('rejects the component %j', (component, message) => {
-    expect(() => new FieldRegistry().register('Field', component)).toThrow(new AssertionError(message))
+    expect(() => new ComponentRegistry().register('Field', component)).toThrow(new AssertionError(message))
   })
   it.each([
     [TextField, 'adapter', 'adapter must be a function'],
@@ -107,22 +107,22 @@ describe('FieldRegistry', () => {
     [TextField, () => 'QInput', 'component must be a Vue component'],
     ['QInput', bracket, 'component must be a Vue component']
   ])('rejects the adaptation of %j by %s', (component, adapter, message) => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     expect(() => registry.register('Field', component, adapter)).toThrow(new AssertionError(message))
     expect(registry.has('Field')).toBe(false)
   })
   it('rejects invalid keys', () => {
-    expect(() => new FieldRegistry().register('', TextField)).toThrow(new AssertionError('key must be a non-empty string'))
+    expect(() => new ComponentRegistry().register('', TextField)).toThrow(new AssertionError('key must be a non-empty string'))
   })
   it('inherits the duplicate and missing entry checks', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
-    expect(() => registry.register('TextField', TextField)).toThrow('[fields] entry already registered: TextField')
-    expect(() => registry.replace('Missing', TextField)).toThrow('[fields] entry not registered: Missing')
+    expect(() => registry.register('TextField', TextField)).toThrow('[components] entry already registered: TextField')
+    expect(() => registry.replace('Missing', TextField)).toThrow('[components] entry not registered: Missing')
     expect(registry.get('TextField')).toBe(TextField)
   })
   it('inherits lookup and removal', () => {
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
     registry.register('FunctionalField', FunctionalField)
     expect([registry.size, registry.has('TextField'), registry.get('Missing')]).toEqual([2, true, undefined])
@@ -135,7 +135,7 @@ describe('FieldRegistry', () => {
   })
   it('renders object, asynchronous, functional and adapted components', async () => {
     const loader = vi.fn(() => Promise.resolve(TextField))
-    const registry = new FieldRegistry()
+    const registry = new ComponentRegistry()
     registry.register('TextField', TextField)
     registry.register('AsyncField', defineAsyncComponent(loader))
     registry.register('FunctionalField', FunctionalField)

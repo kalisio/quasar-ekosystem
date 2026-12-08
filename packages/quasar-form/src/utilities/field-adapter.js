@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 
-// Returns an adapter, for FieldRegistry, that turns a component into a field. The field consumes errors and values,
+// Returns an adapter, for ComponentRegistry, that turns a component into a field. The field consumes errors and values,
 // forwards the model, the loading state, its attributes and its slots, and passes the props computed by the optional
 // props function, which receives the model value, the errors and the form values.
 export function fieldAdapter (options = {}) {

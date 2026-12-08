@@ -1,10 +1,10 @@
 import { defineAsyncComponent, defineComponent, h, nextTick } from 'vue'
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
-import { QInput } from 'quasar'
+import { QIcon, QInput } from 'quasar'
 import { AssertionError } from '@kalisio/common-core/predicates'
 import QeForm from '../../src/components/QeForm.vue'
-import { FieldRegistry } from '../../src/models/index.js'
-import { fieldAdapter } from '../../src/utilites/index.js'
+import { ComponentRegistry } from '../../src/models/component-registry.js'
+import { fieldAdapter } from '../../src/index.js'
 
 enableAutoUnmount(afterEach)
 
@@ -35,8 +35,8 @@ describe('fieldAdapter', () => {
   ])('rejects the options %j', (options, message) => {
     expect(() => fieldAdapter(options)).toThrow(new AssertionError(message))
   })
-  it('returns an adapter for FieldRegistry', () => {
-    const registry = new FieldRegistry()
+  it('returns an adapter for ComponentRegistry', () => {
+    const registry = new ComponentRegistry()
     const adapted = registry.register('Input', Input, fieldAdapter())
     expect(adapted).not.toBe(Input)
     expect(registry.get('Input')).toBe(adapted)
@@ -136,8 +136,8 @@ describe('fieldAdapter', () => {
 })
 
 describe('fieldAdapter with QeForm', () => {
-  it('renders a QInput as a field through FieldRegistry', async () => {
-    const registry = new FieldRegistry()
+  it('renders a QInput as a field through ComponentRegistry', async () => {
+    const registry = new ComponentRegistry()
     registry.register('QInput', QInput, fieldAdapter({ props: ({ errors }) => ({ error: errors.length > 0, errorMessage: errors[0]?.message }) }))
     const schema = { type: 'object', properties: { name: { type: 'string', minLength: 3, field: { component: 'QInput', props: { label: 'Name', dense: true } } } }, required: ['name'] }
     const wrapper = mount(QeForm, { props: { registry, schema, initialValues: { name: 'A' } } })
@@ -153,5 +153,23 @@ describe('fieldAdapter with QeForm', () => {
     await flushPromises()
     expect(wrapper.vm.values).toEqual({ name: 'Alice' })
     expect([wrapper.vm.valid, input.props('modelValue'), input.props('error'), input.props('errorMessage')]).toEqual([true, 'Alice', false, undefined])
+  })
+  it('renders the components injected into the slots of a QInput', async () => {
+    const registry = new ComponentRegistry()
+    registry.register('QInput', QInput, fieldAdapter({ props: ({ errors }) => ({ error: errors.length > 0 }) }))
+    registry.register('QIcon', QIcon)
+    const slots = { prepend: { component: 'QIcon', props: { name: 'person' } }, append: [{ component: 'QIcon', props: { name: 'info' } }, { component: 'QIcon', props: { name: 'help' } }] }
+    const schema = { type: 'object', properties: { name: { type: 'string', minLength: 3, field: { component: 'QInput', props: { label: 'Name' }, slots } } } }
+    const wrapper = mount(QeForm, { props: { registry, schema, initialValues: { name: 'A' } } })
+    const icons = selector => wrapper.findAll(`${selector} .q-icon`).map(icon => icon.text())
+    expect([icons('.q-field__prepend'), icons('.q-field__append')]).toEqual([['person'], ['info', 'help']])
+    await wrapper.vm.validate()
+    await nextTick()
+    expect(wrapper.findComponent(QInput).classes()).toContain('q-field--error')
+    // Next to the error icon of QInput
+    expect([icons('.q-field__prepend'), icons('.q-field__append')]).toEqual([['person'], ['error', 'info', 'help']])
+    await wrapper.vm.patchSchema('/name', { field: { slots: { prepend: { props: { name: 'badge' } } } } })
+    await nextTick()
+    expect(icons('.q-field__prepend')).toEqual(['badge'])
   })
 })

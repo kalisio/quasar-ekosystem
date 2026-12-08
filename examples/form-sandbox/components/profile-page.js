@@ -6,13 +6,20 @@ import { registry } from '../registry.js'
 import { handlers } from '../handlers/profile.js'
 import FormState from './form-state.js'
 
+// Presentations of the groups supported by QeForm
+const LAYOUTS = [
+  { label: 'Flat', value: 'flat' },
+  { label: 'Collapsible', value: 'collapsible' },
+  { label: 'Tabs', value: 'tabs' }
+]
+
 export default defineComponent({
   name: 'ProfilePage',
   components: { QeForm, FormState },
   setup () {
     const $q = useQuasar()
     const form = ref()
-    const collapsible = ref(true)
+    const layout = ref('tabs')
     // The schema managed by the form, which schema patches and resets change in place, unlike the imported one
     const currentSchema = computed(() => form.value?.getSchema(''))
 
@@ -30,16 +37,16 @@ export default defineComponent({
       return form.value.reset()
     }
 
-    return { schema, registry, handlers, form, collapsible, currentSchema, validate, reset }
+    return { LAYOUTS, schema, registry, handlers, form, layout, currentSchema, validate, reset }
   },
   template: `
     <div class="row q-col-gutter-lg">
       <div class="col-12 col-md-7">
         <q-card flat bordered>
-          <q-card-section class="row items-center">
+          <q-card-section class="row items-center q-gutter-y-sm">
             <div class="text-h6">User profile</div>
             <q-space />
-            <q-toggle v-model="collapsible" label="Collapsible groups" left-label />
+            <q-btn-toggle v-model="layout" :options="LAYOUTS" no-caps unelevated dense toggle-color="primary" class="q-px-xs" />
           </q-card-section>
           <q-separator />
           <q-card-section>
@@ -48,7 +55,7 @@ export default defineComponent({
               :registry="registry"
               :schema="schema"
               :handlers="handlers"
-              :collapsible="collapsible"
+              :layout="layout"
             />
           </q-card-section>
           <q-separator />

@@ -7,59 +7,104 @@
       :fields="form.ungrouped"
       @loading="setFieldLoading"
     />
-    <template
-      v-for="(group, index) in form.groups"
-      :key="index"
-    >
-      <q-expansion-item
-        v-if="collapsible"
-        class="qe-form__group"
-        :label="group.label"
-        :icon="group.icon"
-        :header-class="hasErrors(group) ? 'text-negative' : undefined"
-        default-opened
+    <template v-if="layout === 'tabs'">
+      <div
+        v-if="form.groups.length > 0"
+        class="qe-form__tabs"
       >
-        <qe-field-group
-          class="q-pt-sm"
-          :form="form"
-          :registry="registry"
-          :fields="group.fields"
-          @loading="setFieldLoading"
-        />
-      </q-expansion-item>
-      <section
-        v-else
-        class="qe-form__group"
-      >
-        <div
-          v-if="group.label !== undefined"
-          class="qe-form__title text-subtitle1 q-mb-sm"
+        <q-tabs
+          v-model="tab"
+          align="left"
+          inline-label
+          no-caps
         >
-          {{ group.label }}
-        </div>
-        <qe-field-group
-          :form="form"
-          :registry="registry"
-          :fields="group.fields"
-          @loading="setFieldLoading"
-        />
-      </section>
+          <q-tab
+            v-for="(group, index) in form.groups"
+            :key="index"
+            :name="index"
+            :label="group.label"
+            :icon="group.icon"
+            :class="invalidGroups[index] ? 'text-negative' : undefined"
+            :alert="invalidGroups[index] ? 'negative' : false"
+          />
+        </q-tabs>
+        <q-separator />
+        <!-- Selected through the tabs only, and kept alive so that the field components of the other groups are not
+        mounted again -->
+        <q-tab-panels
+          :model-value="tab"
+          keep-alive
+        >
+          <q-tab-panel
+            v-for="(group, index) in form.groups"
+            :key="index"
+            :name="index"
+            class="q-px-none"
+          >
+            <qe-field-group
+              :form="form"
+              :registry="registry"
+              :fields="group.fields"
+              @loading="setFieldLoading"
+            />
+          </q-tab-panel>
+        </q-tab-panels>
+      </div>
+    </template>
+    <template v-else>
+      <template
+        v-for="(group, index) in form.groups"
+        :key="index"
+      >
+        <q-expansion-item
+          v-if="layout === 'collapsible'"
+          class="qe-form__group"
+          :label="group.label"
+          :icon="group.icon"
+          :header-class="invalidGroups[index] ? 'text-negative' : undefined"
+          default-opened
+        >
+          <qe-field-group
+            class="q-pt-sm"
+            :form="form"
+            :registry="registry"
+            :fields="group.fields"
+            @loading="setFieldLoading"
+          />
+        </q-expansion-item>
+        <section
+          v-else
+          class="qe-form__group"
+        >
+          <div
+            v-if="group.label !== undefined"
+            class="qe-form__title text-subtitle1 q-mb-sm"
+          >
+            {{ group.label }}
+          </div>
+          <qe-field-group
+            :form="form"
+            :registry="registry"
+            :fields="group.fields"
+            @loading="setFieldLoading"
+          />
+        </section>
+      </template>
     </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, shallowReactive, toRaw, watch } from 'vue'
-import { QExpansionItem } from 'quasar'
+import { computed, onBeforeUnmount, ref, shallowReactive, toRaw, watch } from 'vue'
+import { QExpansionItem, QSeparator, QTab, QTabPanel, QTabPanels, QTabs } from 'quasar'
 import { useForm } from '../composables/use-form.js'
-import { FieldRegistry } from '../models/field-registry.js'
+import { ComponentRegistry } from '../models/component-registry.js'
 import QeFieldGroup from './QeFieldGroup.vue'
 
 // Props,
 const props = defineProps({
-  // Components of the fields, by the names used in the schema
   registry: {
-    type: FieldRegistry,
+    type: ComponentRegistry,
     required: true
   },
   schema: {
@@ -78,10 +123,10 @@ const props = defineProps({
     type: Object,
     default: undefined
   },
-  // Renders the groups as collapsible sections, initially opened. The fields that belong to no group stay visible.
-  collapsible: {
-    type: Boolean,
-    default: false
+  layout: {
+    type: String,
+    default: 'flat',
+    validator: value => ['flat', 'collapsible', 'tabs'].includes(value)
   }
 })
 
@@ -93,6 +138,10 @@ const form = useForm(toRaw(props.schema), toRaw(props.initialValues), {
 // Paths of the fields that report a loading state, cleared when their component is unmounted
 const loadingFields = shallowReactive(new Set())
 const loading = computed(() => form.loading.value || loadingFields.size > 0)
+// Groups with errors, highlighted since their fields may be hidden by the layout
+const invalidGroups = computed(() => form.groups.map(group => group.fields.some(field => form.getErrors(field.path).length > 0)))
+// Group selected in the tabs layout, kept when the layout changes
+const tab = ref(0)
 
 // Set by a failed validation, so that the form is validated again whenever its results are invalidated, until it is
 // valid. Cleared by a successful validation or a reset.
@@ -102,11 +151,6 @@ let validation
 let unmounted = false
 
 // Functions
-// Highlights a group with errors, which may be collapsed
-function hasErrors (group) {
-  return group.fields.some(field => form.getErrors(field.path).length > 0)
-}
-
 function setFieldLoading (fieldPath, value) {
   if (value) loadingFields.add(fieldPath)
   else loadingFields.delete(fieldPath)

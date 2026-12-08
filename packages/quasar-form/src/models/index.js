@@ -1,1 +1,1 @@
-export * from './field-registry.js'
+export * from './component-registry.js'

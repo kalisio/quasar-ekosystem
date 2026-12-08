@@ -16,6 +16,9 @@
             "props": {
               "label": "First name",
               "outlined": true
+            },
+            "slots": {
+              "prepend": { "component": "QIcon", "props": { "name": "person" } }
             }
           }
         },
@@ -42,6 +45,13 @@
               "label": "Email",
               "type": "email",
               "outlined": true
+            },
+            "slots": {
+              "prepend": { "component": "QIcon", "props": { "name": "mail" } },
+              "append": [
+                { "component": "QBadge", "props": { "label": "Private", "color": "grey-6" } },
+                { "component": "InfoButton", "props": { "tooltip": "Only used to send the newsletter" } }
+              ]
             }
           }
         }

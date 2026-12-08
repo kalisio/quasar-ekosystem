@@ -1,10 +1,12 @@
 import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, watch } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
-import { QExpansionItem } from 'quasar'
+import { QExpansionItem, QTab, QTabPanels, QTabs } from 'quasar'
+import { AssertionError } from '@kalisio/common-core/predicates'
 import { validate as createValidator } from '@kalisio/common-core/operators/validate'
 import QeForm from '../../src/components/QeForm.vue'
 import QeFieldGroup from '../../src/components/QeFieldGroup.vue'
-import { FieldRegistry } from '../../src/models/field-registry.js'
+import { ComponentRegistry } from '../../src/models/component-registry.js'
+import { fieldAdapter } from '../../src/utilities/field-adapter.js'
 
 // The real validator, observed so that it can be replaced by a controlled one
 vi.mock('@kalisio/common-core/operators/validate', async importOriginal => {
@@ -34,10 +36,28 @@ const TestField = defineComponent({
 
 const OtherField = defineComponent({ ...TestField, name: 'OtherField' })
 
+// A field that renders its prepend and append slots around its label, or a dash for a slot that is not provided
+const SlotField = defineComponent({
+  name: 'SlotField',
+  props: TestField.props,
+  emits: TestField.emits,
+  setup: (props, { slots }) => () => h('div', { class: 'slot-field' }, [slots.prepend?.() ?? '-', `[${props.label}]`, slots.append?.() ?? '-'])
+})
+
+// A component to inject, which displays its text
+const Badge = defineComponent({
+  name: 'Badge',
+  props: { text: { type: String, default: '' } },
+  setup: props => () => h('b', props.text)
+})
+
 function createRegistry () {
-  const registry = new FieldRegistry()
+  const registry = new ComponentRegistry()
   registry.register('TestField', TestField)
   registry.register('OtherField', OtherField)
+  registry.register('SlotField', SlotField)
+  registry.register('AdaptedSlotField', SlotField, fieldAdapter())
+  registry.register('Badge', Badge)
   return registry
 }
 
@@ -57,6 +77,38 @@ function createSchema () {
 
 function mountForm (props = {}, config = {}) {
   return mount(QeForm, { props: { registry: createRegistry(), schema: createSchema(), ...props }, global: { config } })
+}
+
+// Two groups, displayed as two tabs after the ungrouped note
+function createTabsSchema () {
+  return { ...createSchema(), groups: [{ label: 'Identity', icon: 'las la-user', fields: ['/name'] }, { label: 'Location', icon: 'las la-map', fields: ['/country', '/city'] }] }
+}
+
+function mountTabs (props = {}) {
+  return mountForm({ layout: 'tabs', schema: createTabsSchema(), ...props })
+}
+
+async function selectTab (wrapper, label) {
+  await wrapper.findAllComponents(QTab).find(tab => tab.props('label') === label).trigger('click')
+  await flushPromises()
+}
+
+// Labels of the tabs, with whether they are highlighted as having errors
+function getTabs (wrapper) {
+  return wrapper.findAllComponents(QTab).map(tab => [tab.props('label'), tab.classes().includes('text-negative') && tab.props('alert') === 'negative'])
+}
+
+// A field whose slots receive the given components, in a group
+function createSlotSchema (slots, component = 'SlotField') {
+  return {
+    type: 'object',
+    properties: { name: { type: 'string', field: { component, props: { label: 'name' }, slots } } },
+    groups: [{ label: 'Identity', fields: ['/name'] }]
+  }
+}
+
+function getSlotTexts (wrapper) {
+  return wrapper.findAll('.slot-field').map(field => field.text())
 }
 
 function getField (wrapper, label) {
@@ -123,15 +175,15 @@ describe('QeForm rendering', () => {
     expect(wrapper.findAll('.qe-form__fields > div').map(container => container.classes())).toEqual([['col-12'], ['col-12'], ['col-6'], ['col-12']])
     expect(getField(wrapper, 'note').vm.$options.name).toBe('OtherField')
   })
-  it('requires a field registry', () => {
-    expect(QeForm.props.registry).toEqual({ type: FieldRegistry, required: true })
-    expect(QeFieldGroup.props.registry).toEqual({ type: FieldRegistry, required: true })
+  it('requires a component registry', () => {
+    expect(QeForm.props.registry).toEqual({ type: ComponentRegistry, required: true })
+    expect(QeFieldGroup.props.registry).toEqual({ type: ComponentRegistry, required: true })
   })
   it('reports the unregistered field components', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const schema = createSchema()
     schema.properties.note.field.component = 'MissingField'
-    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingField' in the 'fields' registry for the field '/note'")
+    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingField' in the 'components' registry for the field '/note'")
     warn.mockRestore()
   })
   it('renders asynchronous and adapted field components', async () => {
@@ -158,22 +210,23 @@ describe('QeForm rendering', () => {
   })
 })
 
-describe('QeForm groups', () => {
-  it('renders fixed sections by default', () => {
+describe('QeForm layouts', () => {
+  it('renders flat sections by default', () => {
     const wrapper = mountForm()
     expect(wrapper.findAllComponents(QExpansionItem)).toHaveLength(0)
+    expect(wrapper.findAllComponents(QTabs)).toHaveLength(0)
     expect(wrapper.findAll('section.qe-form__group')).toHaveLength(1)
   })
   it('renders collapsible groups, initially opened, after the ungrouped fields', () => {
-    const wrapper = mountForm({ collapsible: true })
+    const wrapper = mountForm({ layout: 'collapsible' })
     const items = wrapper.findAllComponents(QExpansionItem)
     expect(items).toHaveLength(1)
     expect([items[0].props('label'), items[0].props('icon'), items[0].props('defaultOpened')]).toEqual(['Location', 'las la-map', true])
     expect(items[0].findAll('.test-field').map(field => field.text())).toEqual(['country=[0]', 'city=[0]'])
     expect(getTexts(wrapper).slice(0, 2)).toEqual(['name=[0]', 'note=[0]'])
   })
-  it('highlights the groups with errors', async () => {
-    const wrapper = mountForm({ collapsible: true, initialValues: { name: 'Alice' } })
+  it('highlights the collapsible groups with errors', async () => {
+    const wrapper = mountForm({ layout: 'collapsible', initialValues: { name: 'Alice' } })
     const header = () => wrapper.find('.q-expansion-item .q-item')
     expect(header().classes()).not.toContain('text-negative')
     await wrapper.vm.validate()
@@ -184,13 +237,172 @@ describe('QeForm groups', () => {
     expect(wrapper.vm.valid).toBe(true)
     expect(header().classes()).not.toContain('text-negative')
   })
-  it('switches the presentation of the groups without losing the values', async () => {
-    const wrapper = mountForm({ collapsible: true })
+  it('switches between layouts without losing the values, the errors or the selected tab', async () => {
+    const wrapper = mountForm({ schema: createTabsSchema(), initialValues: { name: 'Alice' } })
+    getField(wrapper, 'country').vm.$emit('update:modelValue', 'FR')
+    await flushPromises()
+    await wrapper.vm.validate()
+    await wrapper.setProps({ layout: 'collapsible' })
+    expect(wrapper.findAllComponents(QExpansionItem)).toHaveLength(2)
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'name=Alice[0]', 'country=FR[0]', 'city=[1]'])
+    await wrapper.setProps({ layout: 'tabs' })
+    expect(wrapper.findAllComponents(QExpansionItem)).toHaveLength(0)
+    expect(getTabs(wrapper)).toEqual([['Identity', false], ['Location', true]])
+    await selectTab(wrapper, 'Location')
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=FR[0]', 'city=[1]'])
+    await wrapper.setProps({ layout: 'flat' })
+    expect(wrapper.findAllComponents(QTabs)).toHaveLength(0)
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'name=Alice[0]', 'country=FR[0]', 'city=[1]'])
+    await wrapper.setProps({ layout: 'tabs' })
+    expect(wrapper.findComponent(QTabs).props('modelValue')).toBe(1)
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=FR[0]', 'city=[1]'])
+  })
+  it('warns about unknown layouts', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mountForm({ layout: 'wizard' })
+    expect(warn.mock.calls.some(([message]) => message.includes('Invalid prop: custom validator check failed for prop "layout"'))).toBe(true)
+    warn.mockRestore()
+  })
+})
+
+describe('QeForm tabs layout', () => {
+  it('renders one tab per group after the ungrouped fields, with the first group selected', () => {
+    const wrapper = mountTabs()
+    const tabs = wrapper.findAllComponents(QTab)
+    expect(tabs.map(tab => [tab.props('name'), tab.props('label'), tab.props('icon')])).toEqual([[0, 'Identity', 'las la-user'], [1, 'Location', 'las la-map']])
+    expect(wrapper.findComponent(QTabs).props('modelValue')).toBe(0)
+    expect(wrapper.findComponent(QTabPanels).props('keepAlive')).toBe(true)
+    expect(wrapper.findAll('.qe-form > *').map(element => element.classes()[0])).toEqual(['qe-form__fields', 'qe-form__tabs'])
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'name=[0]'])
+  })
+  it('displays the fields of the selected group', async () => {
+    const wrapper = mountTabs({ initialValues: { name: 'Alice', country: 'FR' } })
+    await selectTab(wrapper, 'Location')
+    expect(wrapper.findComponent(QTabs).props('modelValue')).toBe(1)
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=FR[0]', 'city=[0]'])
+    await selectTab(wrapper, 'Identity')
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'name=Alice[0]'])
+  })
+  it('keeps the field components mounted when switching tabs', async () => {
+    const wrapper = mountTabs()
+    const name = getField(wrapper, 'name').vm
+    await selectTab(wrapper, 'Location')
+    const city = getField(wrapper, 'city').vm
+    city.$emit('update:modelValue', 'Paris')
+    await flushPromises()
+    await selectTab(wrapper, 'Identity')
+    expect(getField(wrapper, 'name').vm).toBe(name)
+    await selectTab(wrapper, 'Location')
+    expect(getField(wrapper, 'city').vm).toBe(city)
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=[0]', 'city=Paris[0]'])
+  })
+  it('keeps the loading state of the fields of hidden tabs until they are unmounted', async () => {
+    const wrapper = mountTabs()
+    await selectTab(wrapper, 'Location')
+    getField(wrapper, 'city').vm.$emit('update:loading', true)
+    await selectTab(wrapper, 'Identity')
+    expect(wrapper.vm.loading).toBe(true)
+    await wrapper.setProps({ layout: 'flat' })
+    expect(wrapper.vm.loading).toBe(false)
+  })
+  it('validates the fields of every tab and highlights the tabs with errors', async () => {
+    const wrapper = mountTabs({ initialValues: { name: 'Alice' } })
+    expect(getTabs(wrapper)).toEqual([['Identity', false], ['Location', false]])
+    const result = await wrapper.vm.validate()
+    await nextTick()
+    expect(result.errors.map(error => [error.keyword, error.params.missingProperty])).toEqual([['required', 'city']])
+    expect(getTabs(wrapper)).toEqual([['Identity', false], ['Location', true]])
+    await selectTab(wrapper, 'Location')
+    expect(getTexts(wrapper)).toEqual(['note=[0]', 'country=[0]', 'city=[1]'])
     getField(wrapper, 'city').vm.$emit('update:modelValue', 'Paris')
     await flushPromises()
-    await wrapper.setProps({ collapsible: false })
-    expect(wrapper.findAllComponents(QExpansionItem)).toHaveLength(0)
-    expect(getField(wrapper, 'city').props('modelValue')).toBe('Paris')
+    expect(wrapper.vm.valid).toBe(true)
+    expect(getTabs(wrapper)).toEqual([['Identity', false], ['Location', false]])
+    getField(wrapper, 'country').vm.$emit('update:modelValue', 'FR')
+    await flushPromises()
+    await selectTab(wrapper, 'Identity')
+    getField(wrapper, 'name').vm.$emit('update:modelValue', 'A')
+    await flushPromises()
+    expect((await wrapper.vm.validate()).valid).toBe(false)
+    await nextTick()
+    expect(getTabs(wrapper)).toEqual([['Identity', true], ['Location', false]])
+  })
+  it('renders no tabs without groups', () => {
+    const schema = createTabsSchema()
+    delete schema.groups
+    const wrapper = mountTabs({ schema })
+    expect(wrapper.findAllComponents(QTabs)).toHaveLength(0)
+    expect(getTexts(wrapper)).toEqual(['name=[0]', 'country=[0]', 'city=[0]', 'note=[0]'])
+  })
+})
+
+describe('QeForm field slots', () => {
+  it('renders the injected components in the named slots, in their declaration order', () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } }, append: [{ component: 'Badge', props: { text: 'b' } }, { component: 'Badge' }, { component: 'Badge', props: { text: 'c' } }] }) })
+    expect(getSlotTexts(wrapper)).toEqual(['a[name]bc'])
+    expect(wrapper.findAllComponents(Badge).map(badge => badge.props('text'))).toEqual(['a', 'b', '', 'c'])
+  })
+  it.each([
+    ['flat'],
+    ['collapsible'],
+    ['tabs']
+  ])('renders the injected components with the %s layout', layout => {
+    const wrapper = mountForm({ layout, schema: createSlotSchema({ append: [{ component: 'Badge', props: { text: 'a' } }, { component: 'Badge', props: { text: 'b' } }] }) })
+    expect(getSlotTexts(wrapper)).toEqual(['-[name]ab'])
+  })
+  it('does not provide the slots without components', () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: [], append: null }) })
+    expect(getSlotTexts(wrapper)).toEqual(['-[name]-'])
+    expect(wrapper.findAllComponents(Badge)).toHaveLength(0)
+  })
+  it('forwards the injected components through the adapted field components', () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } }, append: [{ component: 'Badge', props: { text: 'b' } }, { component: 'Badge', props: { text: 'c' } }] }, 'AdaptedSlotField') })
+    expect(wrapper.findComponent({ name: 'FieldAdapter' }).exists()).toBe(true)
+    expect(getSlotTexts(wrapper)).toEqual(['a[name]bc'])
+  })
+  it('reports the unregistered injected components', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const schema = createSlotSchema({ append: [{ component: 'Badge' }, { component: 'MissingBadge' }] })
+    expect(() => mountForm({ schema }, { errorHandler: error => { throw error } })).toThrow("No component 'MissingBadge' in the 'components' registry for the 'append' slot of the field '/name'")
+    warn.mockRestore()
+  })
+  it.each([
+    [['Badge'], "Invalid slots for the field '/name'"],
+    [{ prepend: 'Badge' }, "Invalid component descriptor in the 'prepend' slot of the field '/name'"],
+    [{ prepend: [{ props: { text: 'a' } }] }, "Invalid component descriptor in the 'prepend' slot of the field '/name'"],
+    [{ prepend: { component: 'Badge', props: 'a' } }, "Invalid component descriptor in the 'prepend' slot of the field '/name'"],
+    [{ prepend: [null] }, "Invalid component descriptor in the 'prepend' slot of the field '/name'"]
+  ])('rejects the slots %j', (slots, message) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(() => mountForm({ schema: createSlotSchema(slots) }, { errorHandler: error => { throw error } })).toThrow(new AssertionError(message))
+    warn.mockRestore()
+  })
+  it('reflects the slot patches without mounting the field again', async () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } } }) })
+    const field = wrapper.findComponent(SlotField).vm
+    await wrapper.vm.patchSchema('/name', { field: { slots: { prepend: { props: { text: 'b' } } } } })
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['b[name]-'])
+    await wrapper.vm.patchSchema('/name', { field: { slots: { append: [{ component: 'Badge', props: { text: 'c' } }, { component: 'Badge', props: { text: 'd' } }] } } })
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['b[name]cd'])
+    await wrapper.vm.patchSchema('/name', { field: { slots: { append: [{ component: 'Badge', props: { text: 'e' } }] } } })
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['b[name]e'])
+    await wrapper.vm.patchSchema('/name', { field: { slots: { prepend: [] } } })
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['-[name]e'])
+    expect(wrapper.findComponent(SlotField).vm).toBe(field)
+  })
+  it('restores the slots on reset', async () => {
+    const wrapper = mountForm({ schema: createSlotSchema({ prepend: { component: 'Badge', props: { text: 'a' } } }) })
+    await wrapper.vm.patchSchema('/name', { field: { slots: { prepend: { props: { text: 'b' } }, append: { component: 'Badge', props: { text: 'c' } } } } })
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['b[name]c'])
+    await wrapper.vm.reset()
+    await nextTick()
+    expect(getSlotTexts(wrapper)).toEqual(['a[name]-'])
+    expect(wrapper.vm.getSchema('/name').field.slots).toEqual({ prepend: { component: 'Badge', props: { text: 'a' } } })
   })
 })
 
