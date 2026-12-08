@@ -19,17 +19,16 @@ const platform = usePlatform()
 
 | Type | Description |
 |------|-------------|
-| `object` | The initialized `Platform` singleton. See [Platform — getData](./platform#getdata) |
+| `object` | The initialized `Platform` singleton. See [Platform](../utilities/platform.md) |
 
 ### Examples
 
 ```js
-import { usePlatform } from 'quasar-core'
+import { usePlatform } from '@kalisio/quasar-core'
 
 const platform = usePlatform()
 
-const locale = computed(() => platform.getData('browser.locale'))
-const isDesktop = computed(() => platform.getData('system.desktop'))
+const isDesktop = platform.is.desktop
 ```
 
 ```html

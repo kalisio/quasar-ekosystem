@@ -14,7 +14,7 @@ The module supports configurable density and width breakpoints, viewport orienta
 ## Usage
 
 ```js
-import { Screen } from '@kalisio/quasar-core/screen'
+import { Screen } from '@kalisio/quasar-core'
 
 // Optional: configure responsive breakpoints
 Screen.initialize({ dense: 'md', wide: 'lg' })
@@ -178,7 +178,7 @@ Example with Vue and Quasar:
 </template>
 
 <script setup>
-import { Screen } from '@kalisio/quasar-core/screen'
+import { Screen } from '@kalisio/quasar-core'
 </script>
 ```
 
@@ -260,7 +260,7 @@ They can also be used in Vue computed properties:
 
 ```js
 import { computed } from 'vue'
-import { Screen } from '@kalisio/quasar-core/screen'
+import { Screen } from '@kalisio/quasar-core'
 
 const layoutMode = computed(() => Screen.dense ? 'compact' : 'comfortable')
 ```
@@ -318,7 +318,7 @@ This keeps the `Screen` facade focused on application-level responsive behavior 
 </template>
 
 <script setup>
-import { Screen } from '@kalisio/quasar-core/screen'
+import { Screen } from '@kalisio/quasar-core'
 
 Screen.initialize({
   dense: 'sm',

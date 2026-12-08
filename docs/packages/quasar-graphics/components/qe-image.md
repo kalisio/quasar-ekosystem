@@ -7,12 +7,18 @@ description: Display an image with optional pan and zoom.
 
 QeImage centers a native image within its viewport while preserving its aspect ratio. Give the component a height when the image needs to fit within a fixed vertical space.
 
-| Prop | Type | Default | Behavior |
+## Props
+
+| Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | Required | Image URL. An empty string leaves the component idle. |
-| `alt` | String | Required | Alternative text. Pass an empty string for a decorative image. |
+| `src` | String | Required | Image URL. |
+| `alt` | String | Required | Alternative text. |
 | `panZoom` | Boolean | `false` | Enables PanZoom once the current image has loaded. |
-| `panZoomOptions` | Object | `{}` | [PanZoom options](../models/pan-zoom.md) evaluated once during component setup. QeImage supplies its own viewport and controls when PanZoom is enabled. |
+| `panZoomOptions` | Object | `{}` | [PanZoom options](../models/pan-zoom.md). |
+
+An empty image URL leaves the component idle. Use empty alternative text for a decorative image. QeImage captures `panZoomOptions` during setup, supplies its own viewport, and enables pan and zoom after the image loads.
+
+## Events
 
 | Event | Payload |
 | --- | --- |
@@ -22,9 +28,11 @@ QeImage centers a native image within its viewport while preserving its aspect r
 
 The `loading` slot defaults to a Quasar spinner. The `error` slot defaults to a Quasar icon with the `broken_image` glyph. Changing `src` replaces the image and discards its PanZoom instance.
 
-QeImage provides no built-in controls or keyboard navigation. Use the `actions` scoped slot to add accessible controls. It renders outside the viewport and receives unwrapped `ready`, `transform`, `transformed`, `setTransform` and `reset` values.
+Use the `actions` scoped slot to add accessible controls. It renders outside the viewport and receives unwrapped `ready`, `transform`, `transformed`, `setTransform` and `reset` values.
 
-## Basic image
+## Examples
+
+### Basic image
 
 ```vue
 <script setup>
@@ -36,7 +44,7 @@ import { QeImage } from '@kalisio/quasar-graphics'
 </template>
 ```
 
-## Pan and zoom
+### Pan and zoom
 
 ```vue
 <script setup>

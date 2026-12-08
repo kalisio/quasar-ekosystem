@@ -7,15 +7,21 @@ description: Choose a color scale in a Quasar select with SVG previews.
 
 QeColorScaleSelect displays a label and a [QeColorScale](./qe-color-scale.md) preview in the dropdown and in the selected item. Bind `v-model` to an option's string identifier.
 
-| Prop | Type | Default | Description |
+## Props
+
+| Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelValue` | String | `undefined` | Selected option's `value`. |
-| `options` | Array | Required | Entries with `label` (display text), `value` (unique string), `scale` (a `ColorScale` instance) and optional `options` (preview rendering options). |
-| `errors` | Array | `[]` | Validation messages. The first message appears below the field. |
+| `options` | Array | Required | Selectable color scales. |
+| `errors` | Array | `[]` | Validation messages. |
+
+Each entry has a display `label`, a unique string `value`, a `ColorScale` instance in `scale`, and optional preview rendering `options`. The first validation message appears below the field.
+
+## Events
 
 The component emits `update:modelValue` when the selection changes. With `clearable`, clearing the selection emits `null`. Attributes such as `label`, `outlined` and `dense` pass through to Quasar's QSelect.
 
-## Select a temperature palette
+## Examples
 
 ```vue
 <script setup>

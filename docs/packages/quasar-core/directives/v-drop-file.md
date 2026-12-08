@@ -1,9 +1,9 @@
 ---
-title: v-drop-file
+title: vDropFile
 description: Directive that enables drag-and-drop file handling on any element.
 ---
 
-# v-drop-file
+# vDropFile
 
 Directive that enables drag-and-drop file handling on any element. Displays an overlay during drag operations with visual feedback, and validates files before passing them to a callback.
 

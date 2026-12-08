@@ -17,7 +17,7 @@ Both implementations support namespaced keys, JSON serialization and synchronous
 ## Usage
 
 ```js
-import { LocalStorage, SessionStorage } from '@kalisio/quasar-core/storage/web-storage'
+import { LocalStorage, SessionStorage } from '@kalisio/quasar-core'
 
 // Initialize a storage namespace
 LocalStorage.initialize('my-app')
@@ -56,9 +56,7 @@ Initialization can be called again with a different prefix to switch namespaces.
 
 The browser storage API is accessed during initialization rather than at module load time. If storage is blocked or unavailable, a warning is logged and subsequent data operations throw an error.
 
-## API
-
-### `initialize(prefix)`
+## `initialize(prefix)`
 
 Initializes the storage instance with a namespace.
 
@@ -70,7 +68,7 @@ Initializes the storage instance with a namespace.
 
 Throws if the prefix is invalid.
 
-### `set(key, value)`
+## `set(key, value)`
 
 Stores a value, replacing any existing value associated with the key.
 
@@ -88,7 +86,7 @@ LocalStorage.set('settings', {
 
 **Returns:** `undefined`
 
-### `get(key, defaultValue)`
+## `get(key, defaultValue)`
 
 Retrieves a stored value.
 
@@ -107,7 +105,7 @@ An explicitly stored `null` is preserved and does not trigger the default.
 
 If the stored value is malformed JSON, a warning is logged and the default value is returned.
 
-### `has(key)`
+## `has(key)`
 
 Checks whether a key exists.
 
@@ -121,7 +119,7 @@ if (LocalStorage.has('settings')) {
 
 A key containing `null` is considered present. Existence is checked independently of JSON parsing.
 
-### `update(key, updater)`
+## `update(key, updater)`
 
 Reads, transforms and writes a value synchronously.
 
@@ -142,7 +140,7 @@ Updates execute synchronously within the current JavaScript execution context. T
 
 If the updater throws or returns `undefined`, the previous value is preserved.
 
-### `remove(key)`
+## `remove(key)`
 
 Removes a stored value.
 
@@ -206,5 +204,5 @@ Use `LocalStorage` for small, persistent application preferences such as theme, 
 
 Use `SessionStorage` for temporary state tied to a browser tab, such as navigation state or transient UI preferences.
 
-Avoid storing large datasets or sensitive credentials in Web Storage. For larger datasets or transactional updates, prefer [IndexedDB Storage](./indexeddb-storage.md).
+Avoid storing large datasets or sensitive credentials in Web Storage.
 

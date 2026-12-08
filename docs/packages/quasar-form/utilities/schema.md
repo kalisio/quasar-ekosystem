@@ -1,23 +1,142 @@
 ---
-title: Form schema utilities
+title: schema
 description: Discover fields, organize groups and prepare data for validation.
 ---
 
-# Form schema utilities
+# schema
 
-The `schema` namespace is exported by `@kalisio/quasar-form`. Its methods operate on [enriched form schemas](../schema.md), field descriptors, validation errors or data.
+The `schema` namespace from `@kalisio/quasar-form` works with [enriched form schemas](../schema.md).
 
-| Method | Behavior |
+## getFields
+
+### Signature
+
+```js
+schema.getFields(source)
+```
+
+### Description
+
+Walks named properties depth first. A field at a property stops discovery below it. Each descriptor gets a data-relative JSON Pointer and defaults its `props` to `{}`.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | object | yes | Enriched form schema. |
+
+### Returns
+
+| Type | Description |
 | --- | --- |
-| `schema.getFields(source)` | Walks named properties depth first and returns field descriptors with data-relative JSON Pointer paths and `props` defaulting to `{}`. A property with its own field stops discovery below it. |
-| `schema.getGroups(source, fields)` | Returns `{ groups, ungrouped }`. Each resulting group contains field descriptors from the supplied array, in the order of its listed pointers. Each field is assigned at most once and empty groups are omitted. |
-| `schema.getFieldErrors(errors, fieldPath)` | Filters errors at or below a field path. For a `required` error, it appends `params.missingProperty` to the error’s `instancePath` for matching. Ancestor errors remain available in the form’s full error list. |
-| `schema.omitMetadata(source)` | Clones the schema and strips root `groups` and `field` metadata along named `properties`. |
-| `schema.projectValues(source, paths)` | Copies the values at the given paths into an object. Missing properties stay absent, while explicit `null` and `undefined` values are preserved. When an intermediate value is anything other than a plain object, it is copied as is so validation can report the original value or type. |
+| object[] | Field descriptors in discovery order. |
+
+## getGroups
+
+### Signature
+
+```js
+schema.getGroups(source, fields)
+```
+
+### Description
+
+Assigns each field to the first group that lists its path. Unknown paths and empty groups are skipped.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | object | yes | Enriched form schema. |
+| `fields` | object[] | yes | Field descriptors from `getFields()`. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object | `{ groups, ungrouped }` with field descriptors in each group. |
+
+## getFieldErrors
+
+### Signature
+
+```js
+schema.getFieldErrors(errors, fieldPath)
+```
+
+### Description
+
+Matches errors at or below the field path. For a required error, matching appends `params.missingProperty` to the error’s `instancePath`.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `errors` | object[] | yes | Ajv validation errors. |
+| `fieldPath` | string | yes | Field JSON Pointer. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object[] | Matching errors. |
+
+## omitMetadata
+
+### Signature
+
+```js
+schema.omitMetadata(source)
+```
+
+### Description
+
+Clones the schema, removing root `groups` and `field` metadata along named properties.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | object | yes | Enriched form schema. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object | Schema with UI metadata removed. |
+
+## projectValues
+
+### Signature
+
+```js
+schema.projectValues(source, paths)
+```
+
+### Description
+
+Copies values along each requested path. Missing properties stay absent and explicit null or undefined values are preserved. An intermediate value other than a plain object is copied as is so validation can report it.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | object | yes | Source values. |
+| `paths` | string[] | yes | Paths to copy. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object | Projected values. |
+
+## Examples
+
+With the [form schema example](../schema.md) saved as `profile-schema.json`:
 
 ```js
 import { schema } from '@kalisio/quasar-form'
-import profileSchema from './profile.json'
+import profileSchema from './profile-schema.json'
 
 const fields = schema.getFields(profileSchema)
 const { groups, ungrouped } = schema.getGroups(profileSchema, fields)

@@ -18,7 +18,6 @@ export default withMermaid(
     base: '/quasar-ekosystem/',
     title: 'quasar-ekosystem',
     description: 'A collection of advanced components for extending the Quasar Framework',
-    ignoreDeadLinks: true,
     head: [
       ['link', { href: 'https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css', rel: 'stylesheet' }],
       ['link', { rel: 'icon', href: 'https://kalisio.github.io/kalisioscope/kalisio/kalisio-icon-light.svg' }]
@@ -27,12 +26,8 @@ export default withMermaid(
       logo: 'https://kalisio.github.io/kalisioscope/kalisio/kalisio-icon-light.svg',
       socialLinks: [{ icon: 'github', link: 'https://github.com/kalisio/quasar-ekosystem' }],
       nav: [
-        { text: 'Overview', link: '/overview/about' }
-        ,
-        {
-          text: 'Packages',
-          items: sortedPackagesNavBar
-        }
+        { text: 'Overview', link: '/overview/about' },
+        { text: 'Packages', items: sortedPackagesNavBar }
       ],
       sidebar: {
         '/overview/': [
@@ -44,6 +39,7 @@ export default withMermaid(
         ],
         ...sortedPackageSidebar
       },
+      search: { provider: 'local' },
       footer: {
         copyright: 'MIT Licensed | Copyright © 2026 Kalisio'
       }

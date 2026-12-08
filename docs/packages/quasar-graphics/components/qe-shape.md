@@ -7,10 +7,16 @@ description: Render an SVG marker from a shape descriptor.
 
 QeShape builds an SVG using a `ShapeFactory` from `@kalisio/common-graphics`.
 
-| Prop | Type | Default | Description |
+## Props
+
+| Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | Object | Required | Descriptor passed to `ShapeFactory.build()`. Set `shape` to a registered name, then provide the fields for that shape, such as `radius` for `circle` or `width` and `height` for `rect`. |
+| `options` | Object | Required | Descriptor passed to `ShapeFactory.build()`. |
 | `tooltip` | String | `undefined` | Text shown in a Quasar tooltip when provided. |
+
+Set `options.shape` to a registered name and supply the fields for that shape.
+
+## Examples
 
 ```vue
 <script setup>

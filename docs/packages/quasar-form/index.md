@@ -7,6 +7,16 @@ description: Build validated Quasar forms from enriched JSON Schema.
 
 _Build validated Quasar forms from enriched JSON Schema._
 
+## Overview
+
+`@kalisio/quasar-form` builds forms from [JSON Schema with field and group metadata](./schema.md).
+
+- [QeForm](./components/qe-form.md) renders fields and groups and manages revalidation.
+- [useForm](./composables/use-form.md) manages the reactive model, validation, change handlers and schema patches.
+- [useField](./composables/use-field.md) derives display state from an errors prop in a custom component.
+- [field](./utilities/field.md) adapts Vue controls to the Quasar field contract.
+- [schema](./utilities/schema.md) discovers and groups fields and prepares schemas and values for validation.
+
 ## Installation
 
 The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar.
@@ -27,7 +37,7 @@ yarn add @kalisio/quasar-form
 
 :::
 
-## Getting started
+## Usage
 
 Import `QeForm` in the component that renders the form. Register each field component by the name used in the schema. This example registers Quasar’s `QInput`, which already implements the field contract.
 
@@ -68,14 +78,3 @@ const form = ref()
 ```
 
 From the repository root, run `pnpm --filter form-sandbox dev` to try the profile form with adapted Quasar inputs, collapsible groups and asynchronous city options.
-
-## Form architecture
-
-| Part | Responsibility |
-| --- | --- |
-| [Enriched JSON Schema](./schema.md) | Defines values, defaults and validation constraints, plus field and group metadata for rendering. |
-| [QeForm](./components/qe-form.md) | Renders fields and groups, connects field events to the model and manages automatic revalidation after an invalid result. |
-| [useForm()](./composables/use-form.md) | Owns the form state, validation, schema patches and change cascades. It can also be used independently of QeForm. |
-| [field.adapt()](./utilities/field.md) | Connects an existing Vue component to the form’s field contract. |
-| [Field contract and useField()](./composables/use-field.md) | Defines how field components receive values and errors, emit updates and derive error display state. |
-| [Form schema utilities](./utilities/schema.md) | Discover and group fields, strip UI metadata, match errors and project values. |

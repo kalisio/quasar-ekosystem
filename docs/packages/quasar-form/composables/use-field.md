@@ -1,52 +1,49 @@
 ---
-title: useField()
-description: Implement the field contract and derive error display state.
+title: useField
+description: Derive error display state from an errors prop.
 ---
 
-# useField()
+# useField
 
-## Field contract
+## Usage
 
-[QeForm](../components/qe-form.md) supplies these bindings to each field component alongside the bindings in `field.props`.
+### Signature
 
-| Prop | Value |
-| --- | --- |
-| `modelValue` | Current value at the field’s path. |
-| `values` | Read-only reactive values for the entire form. |
-| `errors` | Read-only validation errors at or below the field’s path, including required errors associated with the missing property. |
+```js
+useField(props)
+```
 
-| Event | Behavior |
-| --- | --- |
-| `update:modelValue` | Sends a new value through the form’s queued `setValue()` operation. |
-| `update:loading` | Optionally reports a Boolean loading state. QeForm clears that field’s loading state when its component unmounts. |
+### Description
 
-Implement this contract in a custom component, or use [field.adapt()](../utilities/field.md) to wrap an existing component.
+Derives error state in a component that declares an `errors` prop. [QeForm](../components/qe-form.md#field-contract) supplies Quasar's `error` and `errorMessage` bindings to its fields. A component using `useField` takes its error array from its caller.
 
-## Error display
+### Parameters
 
-`useField(props)` reads reactive `props.errors` and returns two computed refs.
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `props` | object | yes | Component props. |
+| `props.errors` | object[] | no | Validation errors with optional messages. |
 
-| Ref | Value |
-| --- | --- |
-| `hasError` | Whether the field has at least one error. |
-| `errorMessage` | Message from the first error, or an empty string. |
+### Returns
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `hasError` | `ComputedRef<boolean>` | Whether at least one error exists. |
+| `errorMessage` | `ComputedRef<string>` | First error message, or an empty string. |
+
+### Examples
 
 ```vue
 <script setup>
 import { QInput } from 'quasar'
 import { useField } from '@kalisio/quasar-form'
 
-const props = defineProps(['modelValue', 'values', 'errors'])
-const emit = defineEmits(['update:modelValue'])
+const props = defineProps(['errors'])
+const value = defineModel()
 const { hasError, errorMessage } = useField(props)
 </script>
 
 <template>
-  <QInput
-    :model-value="props.modelValue"
-    :error="hasError"
-    :error-message="errorMessage"
-    @update:model-value="emit('update:modelValue', $event)"
-  />
+  <QInput v-model="value" :error="hasError" :error-message="errorMessage" />
 </template>
 ```

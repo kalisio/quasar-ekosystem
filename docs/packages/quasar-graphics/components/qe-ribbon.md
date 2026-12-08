@@ -7,15 +7,21 @@ description: Place a diagonal ribbon in the corner of a panel.
 
 QeRibbon positions a diagonal label in a corner. Set `position: relative` on the parent to anchor the ribbon and `overflow: hidden` to clip it at the parent's edges.
 
-| Prop | Type | Default | Description |
+## Props
+
+| Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `text` | String | `undefined` | Ribbon label. |
-| `size` | Number | `32` | Height in pixels. Supply a finite value greater than 8. The font size is `size - 8` pixels. |
+| `size` | Number | `32` | Height in pixels. |
 | `color` | String | `'primary'` | Background color. See [palette](../utilities/palette.md). |
 | `textColor` | String | `'white'` | Text color. Uses the same formats as `color`. |
 | `letterSpacing` | Number | `2` | Letter spacing in pixels. |
 | `position` | String | `'top-left'` | One of `top-left`, `top-right`, `bottom-right` or `bottom-left`. |
 | `origin` | Array | `[50, 50]` | Two finite offsets `[x, y]` in pixels from the selected corner to the center of the ribbon. |
+
+Set `size` to a finite number greater than 8. The font size is `size - 8` pixels.
+
+## Examples
 
 ```vue
 <script setup>

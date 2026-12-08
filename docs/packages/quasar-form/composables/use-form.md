@@ -1,37 +1,51 @@
 ---
-title: useForm()
+title: useForm
 description: Manage form values, validation, change handlers and schema patches.
 ---
 
-# useForm()
+# useForm
 
-`useForm(schema, initialValues?, options?)` creates a form model from an [enriched schema](../schema.md). Import it from `@kalisio/quasar-form` to manage a form directly from Vue. [QeForm](../components/qe-form.md) uses it internally.
+## Usage
 
-| Option | Behavior |
-| --- | --- |
-| `fields` | Array of JSON Pointers selecting declared fields or parent properties. Omit it to use all declared fields and validate the full model. |
-| `handlers` | Object mapping a JSON Pointer to a synchronous or asynchronous change handler. |
+### Signature
 
-## Reactive state
+```js
+useForm(source, initialValues, options = {})
+```
 
-| Member | Behavior |
+### Description
+
+Creates a form model from an [enriched schema](../schema.md). Import it from `@kalisio/quasar-form` to manage a form directly from Vue. [QeForm](../components/qe-form.md) uses it internally.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | object | yes | Enriched form schema. |
+| `initialValues` | object | no | Starting values. |
+| `options.fields` | string[] | no | JSON Pointers for [field selection](../schema.md#field-selection). |
+| `options.handlers` | object | no | [Change handlers](#change-handlers) keyed by JSON Pointer. |
+
+### Returns
+
+The form object exposes the following state and methods. Read `effectiveSchema` through the form object to track replacement after a patch.
+
+| Property | Description |
 | --- | --- |
 | `values` | Read-only reactive model, initialized with the supplied values and defaults. |
 | `fields` | Selected field descriptors in schema order. The descriptors are read-only and reflect field metadata patches. |
 | `groups` | Group descriptors with their selected field descriptors. |
 | `ungrouped` | Selected field descriptors outside the groups. |
-| `effectiveSchema` | Read-only validation schema with UI metadata stripped and field selection applied. Read it through the form object to track replacement after a patch. |
+| `effectiveSchema` | Read-only validation schema with UI metadata stripped and field selection applied. |
 | `errors` | Read-only ref containing the current validation errors. |
 | `valid` | Computed ref holding `undefined` for an unvalidated model, or a Boolean after validation. |
 | `validating` | Computed ref indicating whether validation is running. |
 | `loading` | Read-only ref indicating whether an operation is queued or running. |
 
-## Methods
-
-| Method | Behavior |
+| Method | Description |
 | --- | --- |
 | `getValue(path)` | Reads the value at a data path. |
-| `setValue(path, value)` | Queues a model write and runs the resulting cascade. An equal value at an existing path is ignored. Writing `undefined` sets the property to `undefined`. |
+| `setValue(path, value)` | Queues a write and runs the change cascade. |
 | `getSchema(path)` | Reads a live, read-only enriched schema node, or a Boolean for a boolean subschema. |
 | `patchSchema(path, patch)` | Queues a patch to a schema node. |
 | `validate()` | Validates after queued operations settle and returns the validator result or `undefined` if it becomes obsolete. |
@@ -39,9 +53,15 @@ description: Manage form values, validation, change handlers and schema patches.
 | `resetValidation()` | Clears validation results and makes running validations obsolete immediately. |
 | `reset()` | Queues restoration of the initial values, schema and validation state. |
 
+Value access accepts common-core paths such as `'/personal/firstName'`, `'personal.firstName'` and `['personal', 'firstName']`. An empty path reads the whole model. Writes require a non-root path. An equal write at an existing path leaves it as is. Writing `undefined` sets the property to `undefined`.
+
+### Examples
+
+Save the [form schema example](../schema.md) as `profile-schema.json` before running this example.
+
 ```js
 import { useForm } from '@kalisio/quasar-form'
-import schema from './profile.json'
+import schema from './profile-schema.json'
 
 const form = useForm(schema, { personal: { firstName: 'Ada' } }, {
   fields: ['/personal/firstName']
@@ -53,8 +73,6 @@ if (result?.valid) {
   console.log(form.getValue('/personal/firstName'))
 }
 ```
-
-Value access accepts common-core paths such as `'/personal/firstName'`, `'personal.firstName'` and `['personal', 'firstName']`. An empty path reads the whole model. Writes require a non-root path.
 
 ## Validation
 

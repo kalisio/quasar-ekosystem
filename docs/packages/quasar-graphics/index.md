@@ -7,7 +7,11 @@ description: Graphical components, interactions and utilities for Quasar.
 
 _Graphical components, interactions and utilities for Quasar._
 
-## Components
+## Overview
+
+`@kalisio/quasar-graphics` provides graphical Vue components, pan and zoom interactions, and color utilities.
+
+### Components
 
 | Component | Use it to |
 | --- | --- |
@@ -18,7 +22,7 @@ _Graphical components, interactions and utilities for Quasar._
 | [QeRibbon](./components/qe-ribbon.md) | Add a diagonal label to a corner of a panel. |
 | [QeShape](./components/qe-shape.md) | Render a shape descriptor as an SVG marker. |
 
-## Interactions and utilities
+### Interactions and utilities
 
 - [PanZoom](./models/pan-zoom.md) adds pointer and wheel interactions to a DOM element.
 - [usePanZoom](./composables/use-pan-zoom.md) manages PanZoom from a Vue component.
@@ -44,3 +48,16 @@ yarn add @kalisio/quasar-graphics
 
 :::
 
+## Usage
+
+Import components and helpers from the package root.
+
+```vue
+<script setup>
+import { QeIcon } from '@kalisio/quasar-graphics'
+</script>
+
+<template>
+  <QeIcon name="cloud" color="primary" />
+</template>
+```

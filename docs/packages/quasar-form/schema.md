@@ -31,7 +31,7 @@ Use JSON Schema keywords such as `type`, `required`, `enum` and `default` to des
       "type": "boolean",
       "default": false,
       "field": {
-        "component": "QToggle",
+        "component": "QToggleField",
         "props": { "label": "Subscribe to the newsletter" }
       }
     }
@@ -46,14 +46,30 @@ Use JSON Schema keywords such as `type`, `required`, `enum` and `default` to des
 }
 ```
 
+Register `QInput` and [adapt and register `QToggle`](./utilities/field.md#examples) as `QToggleField` before using this schema.
+
 ## Field definitions
 
-| Key | Behavior |
-| --- | --- |
-| `component` | Required string matching a Vue component name registered with `app.component()`. |
-| `props` | Bindings passed to the field component. Defaults to `{}`. QeForm supplies the model, values and errors through the [field contract](./composables/use-field.md). |
-| `class` | Vue class binding for the field wrapper. Defaults to `col-12`. Use Quasar grid classes such as `col-12 col-sm-6` for a full-width field on extra-small screens and a half-width field from the small breakpoint. |
-| `path` | Added by the form from the property’s location. Any path supplied in the field definition is replaced. |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `component` | string | yes | Registered Vue component name. |
+| `props` | object | no | Component bindings. Defaults to `{}`. |
+| `class` | Vue class binding | no | Wrapper classes. Defaults to `col-12`. |
+| `slots` | object | no | Component descriptors keyed by slot name. |
+
+The form derives the field path from the property location. QeForm supplies values and validation feedback through the [field contract](./components/qe-form.md#field-contract). Register components by name with `app.component()`. Vue resolves both PascalCase and kebab-case names.
+
+Each slot takes a descriptor with `component` and optional `props`, or an array of descriptors rendered in order. A slot with `null` or `[]` falls back to the field component's own content. Slot descriptors follow [schema patches](./composables/use-form.md#dynamic-schema).
+
+```js
+const emailField = {
+  component: 'QInput',
+  props: { label: 'Email' },
+  slots: {
+    prepend: { component: 'QIcon', props: { name: 'mail' } }
+  }
+}
+```
 
 ## Nested properties and defaults
 
@@ -71,6 +87,6 @@ Omitting `fields` renders all declared fields and validates the full data model 
 
 ## Groups
 
-Declare groups in the root `groups` array. Each group lists exact field pointers in `fields`, in display order. `label` names the section and `icon` is used in the collapsible header.
+Declare groups in the root `groups` array. Each group lists exact field pointers in `fields`, in display order. `label` names the section and `icon` is used in collapsible headers and tabs.
 
 Fields are assigned to the first group that references them. References to unknown or unselected fields are skipped and groups with no remaining fields are omitted. QeForm renders ungrouped fields first in schema order, followed by the groups in declaration order.

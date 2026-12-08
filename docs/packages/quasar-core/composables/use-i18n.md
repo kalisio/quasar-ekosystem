@@ -17,17 +17,18 @@ const i18n = useI18n()
 
 ### Returns
 
-Returns the `I18n` instance. See [I18n](./i18n) for the full API.
+| Type | Description |
+| --- | --- |
+| object | Injected i18n utility. See [plugin i18n setup](../plugin.md#accessing-i18n). |
 
 ### Examples
 
 ```js
-import { useI18n } from 'quasar-core'
+import { useI18n } from '@kalisio/quasar-core'
 
-const { tie, t } = useI18n()
+const { tie } = useI18n()
 
-const label = computed(() => tie('app.welcome'))
-const greeting = computed(() => tie('app.greeting', { name: 'Alice' }))
+const label = tie('app.welcome')
 ```
 
 ```html

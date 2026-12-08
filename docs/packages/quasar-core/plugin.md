@@ -5,7 +5,7 @@ description: Vue plugin that registers components, directives, and initializes i
 
 # plugin
 
-The main entry point of the package. Registers all components and directives globally, and sets up the `Platform` and `I18n` utilities. Must be installed before using any component, directive, or utility from this package.
+The main entry point of the package. Registers all components and directives globally, and sets up the `Platform` and `I18n` utilities.
 
 ## Usage
 
@@ -25,12 +25,12 @@ Installing the plugin does the following:
 - Initializes the `I18n` utility with the provided vue-i18n instance, if any.
 - Exposes `Platform` and `I18n` to all components via `inject` and global properties.
 
-### Options
+### Parameters
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `buildMode` | `string` | yes | The Quasar build mode. Must be `'PWA'` or `'SPA'` |
-| `i18n` | `object` | no | A vue-i18n instance created with `createI18n` |
+| `options.buildMode` | `string` | yes | The Quasar build mode. Must be `'PWA'` or `'SPA'` |
+| `options.i18n` | `object` | no | A vue-i18n instance created with `createI18n` |
 
 ### Examples
 
@@ -38,12 +38,12 @@ Installing the plugin does the following:
 // Quasar boot file
 import { defineBoot } from '#q-app/wrappers'
 import { createI18n } from 'vue-i18n'
-import { plugin } from 'quasar-core'
+import plugin from '@kalisio/quasar-core'
 
-const i18n = createI18n({ locale: 'en', messages: { ... } })
+const i18n = createI18n({ locale: 'en', messages: { en: { 'app.welcome': 'Welcome' } } })
 
 export default defineBoot(async ({ app }) => {
-  await app.use(plugin, {
+  await plugin.install(app, {
     buildMode: process.env.BUILD_MODE,
     i18n
   })
@@ -52,26 +52,26 @@ export default defineBoot(async ({ app }) => {
 
 ## Accessing Platform
 
-The `Platform` object exposes browser, system, and fingerprint data collected at initialization.
+The `Platform` object exposes Quasar platform information, build mode and WebGL capabilities.
 
 ```js
 // Composition API
 const platform = inject('platform')
-const locale = platform.getData('browser.locale')
+const isDesktop = platform.is.desktop
 
 // Options API / template
-const locale = this.$platform.getData('browser.locale')
+const isDesktop = this.$platform.is.desktop
 ```
 
 ```html
-<p>{{ $platform.getData('system.os') }}</p>
+<p v-if="$platform.is.desktop">Desktop view</p>
 ```
 
-For the full list of available fields, see [getData](./platform#getdata).
+For the full list of available fields, see [Platform properties](./utilities/platform.md#platform-properties).
 
 ## Accessing I18n
 
-The `I18n` utility provides `tie` — translate if exists — which returns the translation key as-is when no translation is found, without logging a warning.
+Configure the plugin with a vue-i18n instance before using `tie`. When a key has no translation in the current locale, `tie` returns the key.
 
 ```js
 // Composition API

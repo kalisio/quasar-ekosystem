@@ -5,13 +5,82 @@ description: Resolve colors and bind them to Quasar components.
 
 # palette
 
-Import `palette` from `@kalisio/quasar-graphics` to work with Quasar brand colors, shades such as `red-5`, CSS color names and supported CSS values such as hex, RGB and HSL.
+Import `palette` from `@kalisio/quasar-graphics` to work with Quasar color names and supported CSS colors.
 
-| Method | Behavior |
+## isQuasarColor
+
+### Signature
+
+```js
+palette.isQuasarColor(value)
+```
+
+### Description
+
+Checks the trimmed name against Quasar brand and static palette names.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | string | yes | Color to check or resolve. |
+
+### Returns
+
+| Type | Description |
 | --- | --- |
-| `isQuasarColor(value)` | Checks whether the trimmed name is recognized as a Quasar brand or static palette color. |
-| `resolve(value)` | Resolves a color to a CSS string, or returns `undefined` if it cannot be resolved. Brand colors and `dark-page` are read from Quasar's CSS variables, so resolve them in the browser after the theme is available. |
-| `bind(value, { textColor } = {})` | Returns props for `v-bind` on a Quasar component that supports `color` and, when needed, `textColor`. Unrecognized values are omitted. |
+| boolean | Whether the palette recognizes the name. |
+
+## resolve
+
+### Signature
+
+```js
+palette.resolve(value)
+```
+
+### Description
+
+Resolves Quasar shades and CSS colors. Resolve brand colors and `dark-page` in the browser after the theme is available, since these use CSS variables.
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | string | yes | Color to check or resolve. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| string \| undefined | Resolved CSS color, or `undefined` for unresolved input. |
+
+## bind
+
+### Signature
+
+```js
+palette.bind(value, { textColor } = {})
+```
+
+### Description
+
+Builds bindings for a Quasar component that accepts `color` and optionally `textColor`. Unrecognized colors are omitted. See [CSS for custom color bindings](#css-for-custom-color-bindings).
+
+### Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | string | yes | Background or component color. |
+| `options.textColor` | string | no | Text color. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object | Component props and any inline styles. |
+
+### Examples
 
 ```vue
 <script setup>
