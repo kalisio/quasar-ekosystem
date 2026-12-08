@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
+    <title>form-sandbox</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900|Material+Icons" rel="stylesheet" type="text/css">
   </head>
@@ -12,7 +14,7 @@
           <q-banner class="bg-primary text-white">
             <span class="text-h4">form-sandbox</span>
             <template v-slot:action>
-              <q-btn-toggle v-model="locale" :options="languages" aria-label="Validation message language" no-caps dense unelevated></q-btn-toggle>
+              <q-btn-toggle v-model="locale" :options="languages" :aria-label="$t('ui.locale')" toggle-color="white" toggle-text-color="primary" text-color="white" no-caps dense unelevated></q-btn-toggle>
             </template>
             <template v-slot:avatar>
               <q-icon name="dynamic_form" color="white"></q-icon>
@@ -28,9 +30,9 @@
     </div>
 
     <script type="module">
-      import { createApp } from 'vue'
+      import { createApp, watch } from 'vue'
       import {
-        Quasar, Notify,
+        Quasar,
         QLayout, QHeader, QBanner, QPageContainer, QPage,
         QCard, QCardSection, QCardActions, QSeparator, QSpace, QBtn, QBtnToggle,
         QChip, QTooltip, QList, QItem, QItemSection, QItemLabel,
@@ -38,29 +40,23 @@
         QInput, QSelect, QToggle, QSlider, QIcon, QBadge
       } from 'quasar'
       import { field } from '@kalisio/quasar-form'
-      import i18n from '../quasar-form/i18n.js'
+      import enUS from 'quasar/lang/en-US'
+      import fr from 'quasar/lang/fr'
+      import i18n from './i18n.js'
       import 'quasar/dist/quasar.css'
       import ProfilePage from './components/profile-page.js'
       import InfoButton from './components/info-button.js'
 
-      i18n.global.setLocaleMessage('en', {
-        firstNameRequired: 'Enter your first name',
-        firstNameTooShort: 'Your first name must contain at least {limit} characters',
-        emailInvalid: 'Enter a valid {format} address',
-        termsRequired: 'Accept the terms of use'
-      })
-      i18n.global.setLocaleMessage('fr', {
-        firstNameRequired: 'Saisissez votre prénom',
-        firstNameTooShort: 'Votre prénom doit contenir au moins {limit} caractères',
-        emailInvalid: 'Saisissez une adresse e-mail valide',
-        termsRequired: 'Acceptez les conditions d’utilisation'
-      })
-
       const app = createApp({
         components: { ProfilePage },
         setup () {
+          const { locale } = i18n.global
+          watch(locale, value => {
+            Quasar.lang.set(value === 'fr' ? fr : enUS)
+            document.documentElement.lang = value
+          }, { immediate: true })
           return {
-            locale: i18n.global.locale,
+            locale,
             languages: [
               { label: 'English', value: 'en' },
               { label: 'Français', value: 'fr' }
@@ -70,7 +66,6 @@
       })
 
       app.use(Quasar, {
-        plugins: { Notify },
         components: {
           QLayout, QHeader, QBanner, QPageContainer, QPage,
           QCard, QCardSection, QCardActions, QSeparator, QSpace, QBtn, QBtnToggle,

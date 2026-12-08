@@ -1,12 +1,8 @@
 import { computed, defineComponent, ref } from 'vue'
-import { copyToClipboard, useQuasar } from 'quasar'
+import { copyToClipboard } from 'quasar'
+import i18n from '../i18n.js'
 
-const TABS = [
-  { name: 'values', label: 'Values' },
-  { name: 'errors', label: 'Errors' },
-  { name: 'schema', label: 'Schema' },
-  { name: 'submitted', label: 'Submitted' }
-]
+const TABS = ['values', 'errors', 'schema', 'submitted']
 
 function stringify (value) {
   return JSON.stringify(value ?? null, null, 2)
@@ -28,7 +24,18 @@ export default defineComponent({
     submission: { type: Object, default: undefined }
   },
   setup (props) {
-    const $q = useQuasar()
+    const { t } = i18n.global
+    const copyStatus = ref()
+    const tabs = computed(() => TABS.map(name => ({ name, label: t(`panel.${name}`) })))
+
+    function errorMessage (error) {
+      const segments = error.instancePath.split('/').slice(1).map(segment => segment.replace(/~1/g, '/').replace(/~0/g, '~'))
+      if (error.keyword === 'required') segments.push(error.params.missingProperty)
+      const node = segments.reduce((node, property) => node?.properties?.[property], props.schema)
+      const message = node?.field?.messages?.[error.keyword]
+      return message === undefined ? error.message : t(message, error.params)
+    }
+
     const tab = ref('values')
     // Stringified as a whole, so that any nested change, such as a schema patch or a reset, updates the panel
     const json = {
@@ -38,29 +45,28 @@ export default defineComponent({
       submitted: computed(() => stringify(props.submission?.payload))
     }
     const validity = computed(() => {
-      if (props.valid === undefined) return { label: 'Not validated', color: 'grey-6', icon: 'help_outline' }
+      if (props.valid === undefined) return { label: t('panel.unvalidated'), color: 'grey-6', icon: 'help_outline' }
       return props.valid
-        ? { label: 'Valid', color: 'positive', icon: 'check_circle' }
-        : { label: 'Invalid', color: 'negative', icon: 'error' }
+        ? { label: t('panel.valid'), color: 'positive', icon: 'check_circle' }
+        : { label: t('panel.invalid'), color: 'negative', icon: 'error' }
     })
 
     async function copy () {
-      const { label } = TABS.find(({ name }) => name === tab.value)
       try {
         await copyToClipboard(json[tab.value].value)
-        $q.notify({ type: 'positive', message: `${label} copied to the clipboard`, timeout: 1500 })
+        copyStatus.value = 'copied'
       } catch {
-        $q.notify({ type: 'negative', message: `${label} could not be copied to the clipboard` })
+        copyStatus.value = 'copyError'
       }
     }
 
-    return { TABS, tab, valuesJson: json.values, schemaJson: json.schema, submittedJson: json.submitted, validity, copy }
+    return { tabs, tab, copyStatus, errorMessage, valuesJson: json.values, schemaJson: json.schema, submittedJson: json.submitted, validity, copy }
   },
   template: `
     <q-card flat bordered class="bg-grey-1">
       <q-card-section class="row items-center q-gutter-x-sm">
         <q-icon name="developer_mode" size="sm" color="grey-7" />
-        <div class="text-subtitle1">Development panel</div>
+        <div class="text-subtitle1">{{ $t('panel.title') }}</div>
       </q-card-section>
       <q-separator />
       <q-card-section class="row q-gutter-sm">
@@ -68,27 +74,30 @@ export default defineComponent({
           {{ validity.label }}
         </q-chip>
         <q-chip square dense :outline="!validating" color="primary" :text-color="validating ? 'white' : undefined" icon="rule">
-          Validating
+          {{ $t('panel.validating') }}
         </q-chip>
         <q-chip square dense :outline="!loading" color="orange-8" :text-color="loading ? 'white' : undefined" icon="hourglass_empty">
-          Loading
+          {{ $t('panel.loading') }}
         </q-chip>
         <q-chip square dense :outline="!submitting" color="teal" :text-color="submitting ? 'white' : undefined" icon="save">
-          Submitting
+          {{ $t('panel.submitting') }}
         </q-chip>
       </q-card-section>
       <q-separator />
       <div class="row items-center no-wrap">
-        <q-tabs v-model="tab" dense no-caps narrow-indicator align="left" active-color="primary" class="col text-grey-8">
-          <q-tab v-for="{ name, label } in TABS" :key="name" :name="name" :label="label">
+        <q-tabs v-model="tab" @update:model-value="copyStatus = undefined" dense no-caps narrow-indicator align="left" active-color="primary" class="col text-grey-8">
+          <q-tab v-for="{ name, label } in tabs" :key="name" :name="name" :label="label">
             <q-badge v-if="name === 'errors' && errors.length > 0" color="negative" floating>{{ errors.length }}</q-badge>
           </q-tab>
         </q-tabs>
-        <q-btn flat round dense icon="content_copy" color="grey-8" class="q-mr-sm" aria-label="Copy as JSON" @click="copy">
-          <q-tooltip>Copy as JSON</q-tooltip>
+        <q-btn flat round dense icon="content_copy" color="grey-8" class="q-mr-sm" :aria-label="$t('panel.copy')" @click="copy">
+          <q-tooltip>{{ $t('panel.copy') }}</q-tooltip>
         </q-btn>
       </div>
       <q-separator />
+      <div v-if="copyStatus" role="status" class="q-px-md q-pt-sm text-caption" :class="copyStatus === 'copied' ? 'text-positive' : 'text-negative'">
+        {{ $t('panel.' + copyStatus) }}
+      </div>
       <q-tab-panels v-model="tab" class="bg-transparent">
         <q-tab-panel name="values" class="q-pa-none">
           <q-scroll-area style="height: 440px">
@@ -97,11 +106,11 @@ export default defineComponent({
         </q-tab-panel>
         <q-tab-panel name="errors" class="q-pa-none">
           <q-scroll-area style="height: 440px">
-            <div v-if="errors.length === 0" class="q-pa-md text-caption text-grey-7">No errors</div>
+            <div v-if="errors.length === 0" class="q-pa-md text-caption text-grey-7">{{ $t('panel.noErrors') }}</div>
             <q-list v-else dense separator class="q-py-sm">
               <q-item v-for="(error, index) in errors" :key="index">
                 <q-item-section>
-                  <q-item-label class="text-negative">{{ error.message }}</q-item-label>
+                  <q-item-label class="text-negative">{{ errorMessage(error) }}</q-item-label>
                   <q-item-label caption>{{ error.instancePath || '/' }} · {{ error.keyword }}</q-item-label>
                 </q-item-section>
               </q-item>
@@ -115,8 +124,8 @@ export default defineComponent({
         </q-tab-panel>
         <q-tab-panel name="submitted" class="q-pa-none">
           <div class="q-px-md q-pt-md text-caption text-grey-7">
-            Save requests: {{ submission?.requested ?? 0 }} · Sent to the service: {{ submission?.sent ?? 0 }}
-            <span v-if="submission?.response"> · Saved as #{{ submission.response.id }}</span>
+            {{ $t('panel.requests', { count: submission?.requested ?? 0 }) }} · {{ $t('panel.sent', { count: submission?.sent ?? 0 }) }}
+            <template v-if="submission?.response"> · <span>{{ $t('panel.saved', { id: submission.response.id }) }}</span></template>
           </div>
           <q-scroll-area style="height: 410px">
             <pre class="q-ma-none q-pa-md text-caption">{{ submittedJson }}</pre>

@@ -7,7 +7,7 @@
     >
       <component
         :is="resolveField(field)"
-        v-bind="resolveFieldProps(field.props)"
+        v-bind="resolveComponentProps(field.props)"
         :model-value="form.getValue(field.path)"
         :error="form.getErrors(field.path).length > 0"
         :error-message="resolveErrorMessage(field)"
@@ -23,7 +23,7 @@
             :is="injected.component"
             v-for="(injected, index) in components"
             :key="index"
-            v-bind="injected.props"
+            v-bind="resolveComponentProps(injected.props)"
           />
         </template>
       </component>
@@ -61,12 +61,31 @@ function resolveErrorMessage (field) {
   const message = field.messages?.[error.keyword]
   return message === undefined ? error.message : tie(message, error.params)
 }
-function resolveFieldProps (props) {
-  const resolved = { ...props }
-  for (const key of ['label', 'hint', 'placeholder']) {
-    if (is.nonEmptyString(resolved[key])) resolved[key] = tie(resolved[key])
+function resolveComponentProps (props) {
+  return Object.fromEntries(Object.entries(props ?? {}).map(([key, value]) => {
+    const translated = ['label', 'hint', 'placeholder'].includes(key) && is.nonEmptyString(value)
+      ? tie(value)
+      : resolvePropValue(value)
+    return [key, translated]
+  }))
+}
+function isTranslationDescriptor (value) {
+  return is.plainObject(value) &&
+    Object.hasOwn(value, '$t') && is.nonEmptyString(value.$t) &&
+    (!Object.hasOwn(value, 'params') || is.plainObject(value.params)) &&
+    Object.keys(value).every(key => key === '$t' || key === 'params')
+}
+function resolvePropValue (value) {
+  if (isTranslationDescriptor(value)) {
+    return value.params === undefined ? tie(value.$t) : tie(value.$t, { ...value.params })
   }
-  return resolved
+  let resolved
+  if (is.array(value)) resolved = value.map(resolvePropValue)
+  else if (is.plainObject(value)) {
+    resolved = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolvePropValue(item)]))
+  } else return value
+  // Keep the original value when there are no translation descriptors below it.
+  return Object.keys(resolved).every(key => Object.is(resolved[key], value[key])) ? value : resolved
 }
 function resolve (name, location) {
   const component = resolveComponent(name)

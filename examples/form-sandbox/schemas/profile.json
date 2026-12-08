@@ -14,12 +14,14 @@
             "component": "QInput",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "First name",
+              "label": "profile.firstName",
+              "hint": "profile.firstNameHint",
               "outlined": true
             },
             "messages": {
-              "required": "firstNameRequired",
-              "minLength": "firstNameTooShort"
+              "required": "validation.firstNameRequired",
+              "minLength": "validation.firstNameTooShort",
+              "maxLength": "validation.firstNameTooLong"
             },
             "slots": {
               "prepend": { "component": "QIcon", "props": { "name": "person" } }
@@ -34,8 +36,14 @@
             "component": "QInput",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Last name",
+              "label": "profile.lastName",
+              "placeholder": "Martin",
               "outlined": true
+            },
+            "messages": {
+              "required": "validation.lastNameRequired",
+              "minLength": "validation.lastNameTooShort",
+              "maxLength": "validation.lastNameTooLong"
             }
           }
         },
@@ -46,18 +54,20 @@
             "component": "QInput",
             "class": "col-12",
             "props": {
-              "label": "Email",
+              "label": "profile.email",
+              "placeholder": "profile.emailPlaceholder",
               "type": "email",
               "outlined": true
             },
             "messages": {
-              "format": "emailInvalid"
+              "required": "validation.emailRequired",
+              "format": "validation.emailInvalid"
             },
             "slots": {
               "prepend": { "component": "QIcon", "props": { "name": "mail" } },
               "append": [
-                { "component": "QBadge", "props": { "label": "Private", "color": "grey-6" } },
-                { "component": "InfoButton", "props": { "tooltip": "Only used to send the newsletter" } }
+                { "component": "QBadge", "props": { "label": "profile.private", "color": "grey-6" } },
+                { "component": "InfoButton", "props": { "tooltip": { "$t": "profile.emailInfo" } } }
               ]
             }
           }
@@ -71,21 +81,26 @@
       "properties": {
         "country": {
           "type": "string",
-          "enum": ["FR", "DE", "ES", "IT"],
+          "enum": ["FR", "DE", "ES", "IT", "AQ", "unavailable"],
           "field": {
             "component": "QSelect",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Country",
+              "label": "profile.country",
               "outlined": true,
               "emitValue": true,
               "mapOptions": true,
               "options": [
-                { "label": "France", "value": "FR" },
-                { "label": "Germany", "value": "DE" },
-                { "label": "Spain", "value": "ES" },
-                { "label": "Italy", "value": "IT" }
+                { "label": { "$t": "profile.countries.FR" }, "value": "FR" },
+                { "label": { "$t": "profile.countries.DE" }, "value": "DE" },
+                { "label": { "$t": "profile.countries.ES" }, "value": "ES" },
+                { "label": { "$t": "profile.countries.IT" }, "value": "IT" },
+                { "label": { "$t": "profile.countries.AQ" }, "value": "AQ" },
+                { "label": { "$t": "profile.countries.unavailable" }, "value": "unavailable" }
               ]
+            },
+            "messages": {
+              "required": "validation.countryRequired"
             }
           }
         },
@@ -95,11 +110,17 @@
             "component": "QSelect",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "City",
+              "label": "profile.city",
               "outlined": true,
               "options": [],
               "disable": true,
-              "hint": "Select a country first"
+              "emitValue": true,
+              "mapOptions": true,
+              "hint": { "$t": "profile.cityHint" }
+            },
+            "messages": {
+              "required": "validation.cityRequired",
+              "enum": "validation.cityInvalid"
             }
           }
         }
@@ -116,15 +137,15 @@
             "component": "QSelect",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Language",
+              "label": "profile.language",
               "outlined": true,
               "emitValue": true,
               "mapOptions": true,
               "options": [
-                { "label": "English", "value": "en" },
-                { "label": "French", "value": "fr" },
-                { "label": "German", "value": "de" },
-                { "label": "Spanish", "value": "es" }
+                { "label": { "$t": "profile.languages.en" }, "value": "en" },
+                { "label": { "$t": "profile.languages.fr" }, "value": "fr" },
+                { "label": { "$t": "profile.languages.de" }, "value": "de" },
+                { "label": { "$t": "profile.languages.es" }, "value": "es" }
               ]
             }
           }
@@ -136,10 +157,10 @@
             "component": "QToggleField",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Newsletter",
+              "label": "profile.newsletter",
               "stackLabel": true,
               "outlined": true,
-              "controlProps": { "label": "Subscribe to the newsletter" }
+              "controlProps": { "label": { "$t": "profile.subscribe" } }
             }
           }
         },
@@ -152,14 +173,14 @@
             "component": "QSliderField",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Newsletters per week",
+              "label": "profile.frequency",
               "stackLabel": true,
               "outlined": true,
               "disable": true,
               "controlProps": { "min": 1, "max": 7, "markers": true, "label": true }
             },
             "slots": {
-              "append": { "component": "InfoButton", "props": { "tooltip": "Available once subscribed to the newsletter" } }
+              "after": { "component": "InfoButton", "props": { "tooltip": { "$t": "profile.frequencyInfo" } } }
             }
           }
         },
@@ -171,13 +192,13 @@
             "component": "QToggleField",
             "class": "col-12 col-sm-6",
             "props": {
-              "label": "Terms of use",
+              "label": "profile.terms",
               "stackLabel": true,
               "outlined": true,
-              "controlProps": { "label": "I accept the terms of use" }
+              "controlProps": { "label": { "$t": "profile.acceptTerms" } }
             },
             "messages": {
-              "const": "termsRequired"
+              "const": "validation.termsRequired"
             },
             "slots": {
               "prepend": { "component": "QIcon", "props": { "name": "gavel" } }
@@ -189,17 +210,17 @@
   },
   "groups": [
     {
-      "label": "Personal information",
+      "label": "profile.groups.personal",
       "icon": "person",
       "fields": ["/personal/firstName", "/personal/lastName", "/personal/email"]
     },
     {
-      "label": "Location",
+      "label": "profile.groups.location",
       "icon": "place",
       "fields": ["/location/country", "/location/city"]
     },
     {
-      "label": "Preferences",
+      "label": "profile.groups.preferences",
       "icon": "tune",
       "fields": ["/preferences/language", "/preferences/newsletter", "/preferences/frequency", "/preferences/terms"]
     }

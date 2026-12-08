@@ -65,12 +65,30 @@ Each slot takes a descriptor with `component` and optional `props`, or an array 
 ```js
 const emailField = {
   component: 'QInput',
-  props: { label: 'Email' },
+  props: { label: 'PROFILE.EMAIL' },
   slots: {
-    prepend: { component: 'QIcon', props: { name: 'mail' } }
+    prepend: { component: 'QIcon', props: { name: 'mail' } },
+    append: { component: 'QBadge', props: { label: 'PROFILE.PRIVATE' } }
   }
 }
 ```
+
+### Internationalization
+
+Group labels and the top-level `label`, `hint`, and `placeholder` props of fields and slot components accept translation keys and literal text. The form translates non-empty strings when it renders, using the global Vue I18n Composer's `tie()` when available and `t()` otherwise. It follows the Composer's locale and fallback settings and preserves the values stored in the schema. Each component in a slot array gets its own translated props, including after a schema patch.
+
+Use a translation descriptor to localize any prop value, including values nested in objects or arrays. A descriptor is a plain object with a non-empty `$t` string and an optional `params` plain object. These are the only descriptor keys. Each key in `params` supplies a named interpolation value, such as `count` for `{count}`. A numeric `count` also selects the Vue I18n plural form. The form resolves descriptors during rendering, so locale changes update the displayed text without changing the schema, model values, or validation state.
+
+```json
+{
+  "options": [
+    { "label": { "$t": "profile.countries.DE" }, "value": "DE" }
+  ],
+  "hint": { "$t": "profile.countriesAvailable", "params": { "count": 1 } }
+}
+```
+
+The same syntax works for adapted controls such as `controlProps.label` and slot props such as `tooltip`. Objects that do not match the descriptor shape are still traversed for nested descriptors. Other nested strings pass through unchanged, and objects and arrays keep their original references when nothing inside them is translated.
 
 ### Validation messages
 

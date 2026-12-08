@@ -1,4 +1,4 @@
-import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, ref, watch } from 'vue'
+import { defineAsyncComponent, defineComponent, h, isReadonly, nextTick, ref, toRaw, watch } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { QExpansionItem, QFile, QInput, QSelect, QTab, QTabPanels, QTabs } from 'quasar'
 import { AssertionError } from '@kalisio/common-core/predicates'
@@ -142,10 +142,10 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     i18n.global.locale.value = 'fr'
     i18n.global.fallbackLocale.value = 'en'
     i18n.global.setLocaleMessage('fr', {
-      form: { name: 'Nom', location: 'Lieu', fullName: 'Nom complet', nameRequired: 'Saisissez votre nom', nameTooShort: 'Saisissez au moins {limit} caractères' }
+      form: { name: 'Nom', location: 'Lieu', fullName: 'Nom complet', nameRequired: 'Saisissez votre nom', nameTooShort: 'Saisissez au moins {limit} caractères', matches: '{count} résultat | {count} résultats' }
     })
     i18n.global.setLocaleMessage('en', {
-      form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name', emailInvalid: 'Enter a valid {format} address' }
+      form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name', emailInvalid: 'Enter a valid {format} address', matches: '{count} match | {count} matches' }
     })
     if (composer === 'extended') {
       i18n.global.tie = vi.fn((...args) => i18n.global.t(...args))
@@ -200,6 +200,100 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     expect(getField(wrapper, 'Nom complet').vm.$attrs).toEqual({ hint: null, placeholder: 'Updated placeholder', maxlength: 30, title: 'form.name' })
     expect(wrapper.vm.getSchema('/name').field.props).toEqual({ ...fieldProps, label: 'form.fullName', hint: null, placeholder: 'Updated placeholder' })
     expect(schema).toEqual(originalSchema)
+  })
+  it('translates slot props in order and preserves descriptors through locale changes and patches', async () => {
+    const translated = { component: 'Badge', props: { label: 'form.name', hint: 'form.hint', placeholder: 'form.placeholder', title: 'form.name' } }
+    const literal = { component: 'Badge', props: { label: 'Literal text', hint: 'form.unknown', placeholder: '' } }
+    const schema = createSlotSchema({ append: [translated, literal] })
+    const originalSchema = structuredClone(schema)
+    const wrapper = mountForm({ schema })
+    const badges = () => wrapper.findAllComponents(Badge).map(badge => badge.vm.$attrs)
+    expect(badges()).toEqual([
+      { label: 'Nom', hint: 'Use your legal name', placeholder: 'Enter your name', title: 'form.name' },
+      literal.props
+    ])
+    if (composer === 'extended') {
+      for (const key of [translated.props.label, translated.props.hint, translated.props.placeholder]) {
+        expect(i18n.global.tie).toHaveBeenCalledWith(key)
+      }
+    }
+    i18n.global.locale.value = 'en'
+    await nextTick()
+    expect(badges().map(({ label }) => label)).toEqual(['Name', 'Literal text'])
+    i18n.global.locale.value = 'fr'
+    const patched = { ...translated, props: { ...translated.props, label: 'form.fullName', hint: null } }
+    const slots = { append: [literal, patched] }
+    const originalPatch = structuredClone(slots)
+    await wrapper.vm.patchSchema('/name', { field: { slots } })
+    await nextTick()
+    expect(badges()).toEqual([
+      literal.props,
+      { label: 'Nom complet', hint: null, placeholder: 'Enter your name', title: 'form.name' }
+    ])
+    expect(wrapper.vm.getSchema('/name').field.slots).toEqual(originalPatch)
+    expect(slots).toEqual(originalPatch)
+    expect(schema).toEqual(originalSchema)
+  })
+  it('resolves explicit descriptors in nested props and slots without changing values or schema', async () => {
+    const schema = createSlotSchema({ append: { component: 'Badge', props: { text: { $t: 'form.location' } } } })
+    const options = [{ label: { $t: 'form.name' }, value: 'form.name' }]
+    const controlProps = { label: { $t: 'form.name' }, title: 'form.name', markers: true }
+    const hint = { $t: 'form.matches', params: { count: 2 } }
+    schema.properties.name.field.props = { label: 'name', options, controlProps, hint }
+    const originalSchema = structuredClone(schema)
+    const wrapper = mountForm({ schema, values: { name: 'form.name' } })
+    const attrs = () => wrapper.getComponent(SlotField).vm.$attrs
+
+    expect(attrs()).toEqual({
+      options: [{ label: 'Nom', value: 'form.name' }],
+      controlProps: { label: 'Nom', title: 'form.name', markers: true },
+      hint: '2 résultats'
+    })
+    expect(wrapper.getComponent(Badge).text()).toBe('Lieu')
+    i18n.global.locale.value = 'en'
+    await nextTick()
+    expect(attrs().options).toEqual([{ label: 'Name', value: 'form.name' }])
+    expect(attrs().controlProps.label).toBe('Name')
+    expect(attrs().hint).toBe('2 matches')
+    expect(wrapper.getComponent(Badge).text()).toBe('form.location')
+    expect(wrapper.vm.getValue('/name')).toBe('form.name')
+    expect(wrapper.vm.getSchema('/name').field.props).toEqual(originalSchema.properties.name.field.props)
+
+    await wrapper.vm.patchSchema('/name', { field: { props: { hint: { params: { count: 1 } } } } })
+    expect(attrs().hint).toBe('1 match')
+    i18n.global.locale.value = 'fr'
+    await nextTick()
+    expect(attrs().hint).toBe('1 résultat')
+    expect(schema).toEqual(originalSchema)
+  })
+  it('preserves ordinary prop objects and arrays through locale changes', async () => {
+    const schema = createSchema()
+    schema.properties.name.field.props = {
+      label: 'form.name',
+      settings: [
+        { $t: 'form.name', params: null },
+        { $t: 'form.name', params: ['name'] },
+        { $t: 'form.name', params: 'name' },
+        { $t: 'form.name', params: undefined },
+        { $t: 'form.name', params: 1 },
+        { $t: 'form.name', extra: true },
+        { $t: '' },
+        { value: NaN }
+      ],
+      controlProps: { label: { $t: 'form.name' }, settings: { name: 'form.name' } }
+    }
+    const wrapper = mountForm({ schema })
+    const original = wrapper.vm.getSchema('/name').field.props
+    const attrs = getField(wrapper, 'Nom').vm.$attrs
+    expect(toRaw(attrs.settings)).toBe(toRaw(original.settings))
+    expect(toRaw(attrs.controlProps.settings)).toBe(toRaw(original.controlProps.settings))
+
+    i18n.global.locale.value = 'en'
+    await nextTick()
+    const updated = getField(wrapper, 'Name').vm.$attrs
+    expect(updated.settings).toBe(attrs.settings)
+    expect(updated.controlProps.label).toBe('Name')
+    expect(toRaw(updated.controlProps.settings)).toBe(toRaw(original.controlProps.settings))
   })
   it('resolves keyword messages for nested fields and preserves localized Ajv errors', async () => {
     const schema = {

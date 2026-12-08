@@ -7,12 +7,35 @@ export const handlers = {
   async '/location/country' ({ value, setValue, patchSchema }) {
     await setValue('/location/city', undefined)
     await patchSchema('/location/city', {
-      field: { props: { options: [], disable: true, loading: true, hint: 'Loading the cities…' } }
+      field: { props: { options: [], disable: true, loading: true, hint: { $t: 'profile.citiesLoading' } } }
     })
-    const cities = await fetchCities(value)
+    let cities
+    try {
+      cities = await fetchCities(value)
+    } catch {
+      await patchSchema('/location/city', {
+        enum: [null],
+        field: {
+          props: { loading: false, hint: { $t: 'profile.citiesError' } },
+          messages: { required: 'profile.citiesError' }
+        }
+      })
+      return
+    }
+
+    const hasCities = cities.length > 0
     await patchSchema('/location/city', {
-      enum: cities,
-      field: { props: { options: cities, disable: false, loading: false, hint: `${cities.length} cities available` } }
+      // AJV requires a nonempty enum. Null is excluded by the city's string type.
+      enum: hasCities ? cities : [null],
+      field: {
+        props: {
+          options: cities.map(value => ({ value, label: { $t: `profile.cities.${value}` } })),
+          disable: !hasCities,
+          loading: false,
+          hint: { $t: hasCities ? 'profile.citiesAvailable' : 'profile.citiesEmpty', params: { count: cities.length } }
+        },
+        messages: { required: hasCities ? 'validation.cityRequired' : 'profile.citiesEmpty' }
+      }
     })
   },
   // The frequency only applies to the subscribers of the newsletter
