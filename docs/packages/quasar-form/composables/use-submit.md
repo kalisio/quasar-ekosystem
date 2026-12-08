@@ -21,11 +21,13 @@ Validates a form, then submits the validated values. The form is a [useForm](./u
 
 1. Sets `submitting` to `true`. From this point, requests share the submission, including requests made by a synchronous watcher of `submitting`.
 2. Validates the form with `validate()`, after a microtask.
-3. Resolves to `undefined` when validation returns an invalid result or no result. Standalone `useForm()` can return no result when validation becomes obsolete. QeForm retries obsolete results while its request is active.
+3. Resolves to `undefined` when validation returns an invalid result or no result. Standalone `useForm()` can return no result when validation becomes obsolete, including when its validator rejects. QeForm retries obsolete results while its request is active.
 4. Passes the [validated values](./use-form.md#validation) of the result to `before()`, which returns the payload. Without `before()`, the payload is the validated values.
 5. Passes the payload to `action()`.
 6. Passes the result of `action()` to `after()`.
 7. Clears the running submission and sets `submitting` to `false` before settling the promise. On success, the promise resolves to the result of `action()`.
+
+An error thrown by a synchronous watcher of `submitting`, when it changes to `true` or back to `false`, affects neither the submission nor its outcome, and `submitting` changes nonetheless. The error is reported through common-core’s shared logger, under the `['quasar-form', 'use-submit']` category. A failure of the logger itself never interrupts the submission, since the shared logger ignores its own failures.
 
 Resetting or unmounting QeForm can cancel its pending validation and skip submission. Once validation has returned valid values to `useSubmit()`, the hooks and action run independently of the form lifecycle. An action that has already started continues through reset or unmount.
 

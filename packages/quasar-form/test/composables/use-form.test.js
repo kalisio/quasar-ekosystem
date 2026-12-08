@@ -280,6 +280,28 @@ describe('useForm validation', () => {
     expect(await validation).toBeUndefined()
     expect([form.valid.value, form.validating.value]).toEqual([undefined, false])
   })
+  it.each([
+    ['a change', form => form.setValue('/name', 'Alice')],
+    ['resetValidation()', form => form.resetValidation()]
+  ])('ignores the validator rejection of a validation made obsolete by %s', async (cause, makeObsolete) => {
+    const pending = controlValidators()
+    const form = useForm(createSchema(), { name: 'A' })
+    const validation = form.validate()
+    await makeObsolete(form)
+    pending[0].reject(new Error('Validator failure'))
+    expect(await validation).toBeUndefined()
+    expect([form.valid.value, form.validating.value]).toEqual([undefined, false])
+  })
+  it('ignores the validator rejection when an operation is queued at publication', async () => {
+    const pending = controlValidators()
+    const form = useForm(createSchema(), { name: 'A' })
+    const validation = form.validate()
+    pending[0].reject(new Error('Validator failure'))
+    form.setValue('/name', 'A')
+    form.setValue('/name', 'Alice')
+    expect(await validation).toBeUndefined()
+    expect(form.valid.value).toBeUndefined()
+  })
   it('restores the validation state after a validator failure', async () => {
     const pending = controlValidators()
     const form = useForm(createSchema(), {})
@@ -296,6 +318,15 @@ describe('useForm validation', () => {
     await expect(form.validate()).rejects.toThrow('Effect failure')
     stop()
     expect(form.validating.value).toBe(false)
+    warn.mockRestore()
+  })
+  it('propagates the failure of a synchronous effect that makes the validation obsolete', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const form = useForm(createSchema(), { name: 'Alice' })
+    const stop = watch(form.valid, valid => { if (valid) { form.resetValidation(); throw new Error('Effect failure') } }, { flush: 'sync' })
+    await expect(form.validate()).rejects.toThrow('Effect failure')
+    stop()
+    expect([form.valid.value, form.validating.value]).toEqual([undefined, false])
     warn.mockRestore()
   })
   it('publishes consistent states to synchronous observers', async () => {

@@ -66,7 +66,7 @@ Access the following members on a QeForm template ref. Vue unwraps the exposed r
 
 ## Validation and revalidation
 
-The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a result obsolete. It waits on the operation queue independently of field-reported loading.
+The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a validation obsolete, whether its validator resolves or rejects. It waits on the operation queue independently of field-reported loading.
 
 After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. A submission action that has already started continues. [useSubmit](../composables/use-submit.md)
 

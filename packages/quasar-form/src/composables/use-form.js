@@ -322,7 +322,15 @@ export function useForm (source, initialValues, options = {}) {
     const current = () => id === sequence && operations.idle
     try {
       validation.value = { ...validation.value, validating: true }
-      const result = await validator(data)
+      let result
+      try {
+        result = await validator(data)
+      } catch (error) {
+        // Ignored like an obsolete result, since it concerns values that no longer apply. Only the validator is
+        // covered, so that other failures still propagate.
+        if (!current()) return undefined
+        throw error
+      }
       if (!current()) return undefined
       validation.value = { errors: result.errors, valid: result.valid, validating: false }
       // Not returned when an effect of the publication made it obsolete, so that callers cannot rely on it

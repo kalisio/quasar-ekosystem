@@ -1,5 +1,8 @@
 import { isRef, readonly, ref } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
+import { getLogger } from '@kalisio/common-core/runtime'
+
+const logger = getLogger(['quasar-form', 'use-submit'])
 
 // A form instance, such as a useForm() or QeForm instance, or a template ref to QeForm
 function isForm (value) {
@@ -26,6 +29,17 @@ export function useSubmit (form, options) {
   // Running submission, shared by the requests made meanwhile
   let running
 
+  // Changes the state, even when a synchronous observer of the state throws. The error is reported rather than thrown,
+  // so that it alters neither the submission nor its outcome. The shared logger never throws, even when its
+  // implementation fails.
+  function setSubmitting (value) {
+    try {
+      submitting.value = value
+    } catch (error) {
+      logger.error(error, 'submitting')
+    }
+  }
+
   async function run () {
     // Let synchronous observers of the submitting state join the submission before it starts, as with QeForm validation
     await Promise.resolve()
@@ -50,9 +64,9 @@ export function useSubmit (form, options) {
     running = run().finally(() => {
       // Cleared first, so that a request made by a synchronous observer of the end of the submission starts a new one
       running = undefined
-      submitting.value = false
+      setSubmitting(false)
     })
-    submitting.value = true
+    setSubmitting(true)
     return running
   }
 

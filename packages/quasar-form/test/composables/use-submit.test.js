@@ -2,6 +2,7 @@ import { defineComponent, h, isProxy, isReadonly, nextTick, ref, shallowRef, wat
 import { mount, flushPromises } from '@vue/test-utils'
 import { AssertionError } from '@kalisio/common-core/predicates'
 import { validate as createValidator } from '@kalisio/common-core/operators/validate'
+import { setLogger } from '@kalisio/common-core/runtime'
 import QeForm from '../../src/components/QeForm.vue'
 import { useForm } from '../../src/composables/use-form.js'
 import { useSubmit } from '../../src/index.js'
@@ -210,19 +211,74 @@ describe('useSubmit', () => {
     expect(await submission).toEqual({ address: { city: 'PARIS' } })
     expect(form.values.address.city).toBe('Nice')
   })
-  it.fails('keeps the action rejection when a synchronous watcher throws during cleanup', async () => {
+  it('keeps the action rejection when a synchronous watcher throws during cleanup', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const report = vi.fn()
+    setLogger(() => ({ error: report }))
     const error = new Error('action failure')
     const observerError = new Error('observer failure')
-    const { submit, submitting } = useSubmit(createForm(), { action: () => { throw error } })
-    const stop = watch(submitting, value => {
-      if (!value) throw observerError
-    }, { flush: 'sync' })
-    try {
-      const result = await submit().catch(reason => reason)
-      expect(result).toBe(error)
-    } finally {
-      stop()
-    }
+    const action = vi.fn(() => { throw error })
+    const { submit, submitting } = useSubmit(createForm(), { action })
+    const stop = watch(submitting, value => { if (!value) throw observerError }, { flush: 'sync' })
+    const failed = submit()
+    await expect(failed).rejects.toBe(error)
+    expect([submitting.value, report.mock.calls]).toEqual([false, [[observerError, 'submitting']]])
+    const retry = submit()
+    expect(retry).not.toBe(failed)
+    await expect(retry).rejects.toBe(error)
+    expect([action.mock.calls.length, report.mock.calls.length, submitting.value]).toEqual([2, 2, false])
+    stop()
+    setLogger()
+    warn.mockRestore()
+  })
+  it('keeps the action result when a synchronous watcher throws during cleanup', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const report = vi.fn()
+    setLogger(() => ({ error: report }))
+    const observerError = new Error('observer failure')
+    const { submit, submitting } = useSubmit(createForm(), { action: () => 'saved' })
+    const stop = watch(submitting, value => { if (!value) throw observerError }, { flush: 'sync' })
+    expect(await submit()).toBe('saved')
+    expect([submitting.value, report.mock.calls]).toEqual([false, [[observerError, 'submitting']]])
+    stop()
+    setLogger()
+    warn.mockRestore()
+  })
+  it('submits when a synchronous watcher throws as the submission starts', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const report = vi.fn()
+    setLogger(() => ({ error: report }))
+    const observerError = new Error('observer failure')
+    const action = vi.fn(() => 'saved')
+    const { submit, submitting } = useSubmit(createForm(), { action })
+    const stop = watch(submitting, value => { if (value) throw observerError }, { flush: 'sync' })
+    const submission = submit()
+    expect([submitting.value, report.mock.calls, submit() === submission]).toEqual([true, [[observerError, 'submitting']], true])
+    expect(await submission).toBe('saved')
+    expect([action.mock.calls.length, report.mock.calls.length, submitting.value]).toEqual([1, 1, false])
+    stop()
+    setLogger()
+    warn.mockRestore()
+  })
+  it('keeps the submission outcome when the logger throws while reporting an observer error', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const report = vi.fn(() => { throw new Error('logger failure') })
+    setLogger(() => ({ error: report }))
+    const observerError = new Error('observer failure')
+    const action = vi.fn(() => 'saved')
+    const { submit, submitting } = useSubmit(createForm(), { action })
+    const stop = watch(submitting, () => { throw observerError }, { flush: 'sync' })
+    const submission = submit()
+    expect(submitting.value).toBe(true)
+    expect(await submission).toBe('saved')
+    expect([submitting.value, report.mock.calls]).toEqual([false, [[observerError, 'submitting'], [observerError, 'submitting']]])
+    const next = submit()
+    expect(next).not.toBe(submission)
+    expect(await next).toBe('saved')
+    expect([action.mock.calls.length, report.mock.calls.length, submitting.value]).toEqual([2, 4, false])
+    stop()
+    setLogger()
+    warn.mockRestore()
   })
   it('shares the running submission instead of queueing another one', async () => {
     const sent = Promise.withResolvers()
@@ -322,22 +378,31 @@ describe('useSubmit with QeForm', () => {
     await wrapper.vm.submit()
     expect(action.mock.calls[0][0]).toEqual({ address: { street: 'Main street', city: 'Lyon' } })
   })
-  it.fails('retries when an obsolete validator rejects after a change', async () => {
+  it('retries when an obsolete validator rejects after a change', async () => {
     const pending = controlValidators()
     const action = vi.fn(values => values)
     const wrapper = mountPage({ values: VALUES }, { action })
-    try {
-      const submission = wrapper.vm.submit()
-      const outcome = submission.catch(error => error)
-      await flushPromises()
-      await wrapper.vm.form.setValue('/name', 'Bob')
-      pending[0].reject(new Error('obsolete validation failure'))
-      await flushPromises()
-      pending[1]?.resolve({ valid: true, errors: [] })
-      expect(await outcome).toEqual({ ...VALUES, name: 'Bob' })
-    } finally {
-      wrapper.unmount()
-    }
+    const submission = wrapper.vm.submit()
+    await flushPromises()
+    await wrapper.vm.form.setValue('/name', 'Bob')
+    pending[0].reject(new Error('obsolete validation failure'))
+    await flushPromises()
+    expect([pending.length, action.mock.calls.length, wrapper.vm.submitting]).toEqual([2, 0, true])
+    pending[1].resolve({ valid: true, errors: [] })
+    expect(await submission).toEqual({ ...VALUES, name: 'Bob' })
+    expect([pending[1].data, action.mock.calls.length]).toEqual([{ ...VALUES, name: 'Bob' }, 1])
+    wrapper.unmount()
+  })
+  it('rejects when the validator of a current validation rejects', async () => {
+    const pending = controlValidators()
+    const action = vi.fn()
+    const wrapper = mountPage({ values: VALUES }, { action })
+    const submission = wrapper.vm.submit()
+    await flushPromises()
+    pending[0].reject(new Error('current validation failure'))
+    await expect(submission).rejects.toThrow('current validation failure')
+    expect([pending.length, action.mock.calls.length, wrapper.vm.submitting]).toEqual([1, 0, false])
+    wrapper.unmount()
   })
   it('does not submit when unmount cancels the validation', async () => {
     const pending = controlValidators()
