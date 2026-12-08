@@ -10,7 +10,7 @@
         v-bind="resolveFieldProps(field.props)"
         :model-value="form.getValue(field.path)"
         :error="form.getErrors(field.path).length > 0"
-        :error-message="form.getErrors(field.path)[0]?.message"
+        :error-message="resolveErrorMessage(field)"
         @update:model-value="form.setValue(field.path, $event)"
         @update:loading="emit('loading', field.path, $event)"
         @vue:before-unmount="emit('loading', field.path, false)"
@@ -55,6 +55,12 @@ const emit = defineEmits(['loading'])
 const { t, tie = t } = useI18n({ useScope: 'global' })
 
 // Functions
+function resolveErrorMessage (field) {
+  const error = props.form.getErrors(field.path)[0]
+  if (!error) return
+  const message = field.messages?.[error.keyword]
+  return message === undefined ? error.message : tie(message, error.params)
+}
 function resolveFieldProps (props) {
   const resolved = { ...props }
   for (const key of ['label', 'hint', 'placeholder']) {

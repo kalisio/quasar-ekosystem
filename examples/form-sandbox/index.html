@@ -11,6 +11,9 @@
         <q-header class="q-pa-md">
           <q-banner class="bg-primary text-white">
             <span class="text-h4">form-sandbox</span>
+            <template v-slot:action>
+              <q-btn-toggle v-model="locale" :options="languages" aria-label="Validation message language" no-caps dense unelevated></q-btn-toggle>
+            </template>
             <template v-slot:avatar>
               <q-icon name="dynamic_form" color="white"></q-icon>
             </template>
@@ -35,12 +38,35 @@
         QInput, QSelect, QToggle, QSlider, QIcon, QBadge
       } from 'quasar'
       import { field } from '@kalisio/quasar-form'
+      import i18n from '../quasar-form/i18n.js'
       import 'quasar/dist/quasar.css'
       import ProfilePage from './components/profile-page.js'
       import InfoButton from './components/info-button.js'
 
+      i18n.global.setLocaleMessage('en', {
+        firstNameRequired: 'Enter your first name',
+        firstNameTooShort: 'Your first name must contain at least {limit} characters',
+        emailInvalid: 'Enter a valid {format} address',
+        termsRequired: 'Accept the terms of use'
+      })
+      i18n.global.setLocaleMessage('fr', {
+        firstNameRequired: 'Saisissez votre prénom',
+        firstNameTooShort: 'Votre prénom doit contenir au moins {limit} caractères',
+        emailInvalid: 'Saisissez une adresse e-mail valide',
+        termsRequired: 'Acceptez les conditions d’utilisation'
+      })
+
       const app = createApp({
-        components: { ProfilePage }
+        components: { ProfilePage },
+        setup () {
+          return {
+            locale: i18n.global.locale,
+            languages: [
+              { label: 'English', value: 'en' },
+              { label: 'Français', value: 'fr' }
+            ]
+          }
+        }
       })
 
       app.use(Quasar, {
@@ -63,6 +89,7 @@
       app.component('QBadge', QBadge)
       app.component('InfoButton', InfoButton)
 
+      app.use(i18n)
       app.mount('#q-app')
     </script>
   </body>

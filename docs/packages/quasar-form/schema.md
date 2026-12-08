@@ -56,6 +56,7 @@ Register `QInput` and [adapt and register `QToggle`](./utilities/field.md#exampl
 | `props` | object | no | Component bindings. Defaults to `{}`. |
 | `class` | Vue class binding | no | Wrapper classes. Defaults to `col-12`. |
 | `slots` | object | no | Component descriptors keyed by slot name. |
+| `messages` | object | no | Custom validation messages keyed by JSON Schema keyword. |
 
 The form derives the field path from the property location. QeForm supplies values and validation feedback through the [field contract](./components/qe-form.md#field-contract). Register components by name with `app.component()`. Vue resolves both PascalCase and kebab-case names.
 
@@ -70,6 +71,25 @@ const emailField = {
   }
 }
 ```
+
+### Validation messages
+
+The form displays the first Ajv error for each field. It looks up that error's keyword in `field.messages`, so a missing required property can display a different message from a value that fails `minLength` or `format`. When the field has no entry for the keyword, it displays Ajv's original localized message. The validation result keeps the original errors.
+
+```js
+const passwordField = {
+  component: 'QInput',
+  props: { label: 'PROFILE.PASSWORD' },
+  messages: {
+    required: 'Please enter your password',
+    minLength: 'PROFILE.PASSWORD_TOO_SHORT'
+  }
+}
+```
+
+Messages can be literal text or translation keys. The form uses the global Vue I18n Composer's `tie()` when available and `t()` otherwise. The Composer resolves translation keys using its locale and fallback settings. Ajv's error parameters are passed as named interpolation values. For example, the translation for `PROFILE.PASSWORD_TOO_SHORT` can be `The password must contain at least {limit} characters`.
+
+Use [`patchSchema()`](./composables/use-form.md#dynamic-schema) to add or update entries. Patches merge the supplied entries into the field's current messages, so a displayed error can use the updated message immediately. `reset()` restores the original message definitions.
 
 ## Nested properties and defaults
 

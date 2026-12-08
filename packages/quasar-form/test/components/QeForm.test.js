@@ -142,13 +142,13 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     i18n.global.locale.value = 'fr'
     i18n.global.fallbackLocale.value = 'en'
     i18n.global.setLocaleMessage('fr', {
-      form: { name: 'Nom', location: 'Lieu', fullName: 'Nom complet' }
+      form: { name: 'Nom', location: 'Lieu', fullName: 'Nom complet', nameRequired: 'Saisissez votre nom', nameTooShort: 'Saisissez au moins {limit} caractères' }
     })
     i18n.global.setLocaleMessage('en', {
-      form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name' }
+      form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name', emailInvalid: 'Enter a valid {format} address' }
     })
     if (composer === 'extended') {
-      i18n.global.tie = vi.fn(key => i18n.global.t(key))
+      i18n.global.tie = vi.fn((...args) => i18n.global.t(...args))
     }
   })
 
@@ -199,6 +199,76 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     await nextTick()
     expect(getField(wrapper, 'Nom complet').vm.$attrs).toEqual({ hint: null, placeholder: 'Updated placeholder', maxlength: 30, title: 'form.name' })
     expect(wrapper.vm.getSchema('/name').field.props).toEqual({ ...fieldProps, label: 'form.fullName', hint: null, placeholder: 'Updated placeholder' })
+    expect(schema).toEqual(originalSchema)
+  })
+  it('resolves keyword messages for nested fields and preserves localized Ajv errors', async () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        profile: {
+          type: 'object',
+          required: ['name'],
+          properties: {
+            name: { type: 'string', minLength: 2, field: { component: 'TestField', props: { label: 'name' }, messages: { required: 'form.nameRequired', minLength: 'form.nameTooShort' } } },
+            email: { type: 'string', format: 'email', field: { component: 'TestField', props: { label: 'email' }, messages: { format: 'form.emailInvalid' } } },
+            terms: { const: true, field: { component: 'TestField', props: { label: 'terms' }, messages: { const: 'Accept the terms' } } },
+            city: { type: 'string', minLength: 2, field: { component: 'TestField', props: { label: 'city' }, messages: { required: 'Choose a city' } } },
+            note: { type: 'string', field: { component: 'TestField', props: { label: 'note' }, messages: { type: 'Enter text' } } }
+          }
+        }
+      }
+    }
+    const create = createValidator.getMockImplementation()
+    createValidator.mockImplementationOnce(schema => {
+      const validate = create(schema)
+      return values => validate(values, { locale: 'fr' })
+    })
+    const wrapper = mountForm({ schema, values: { profile: { email: 'invalid', terms: false, city: 'A', note: 'OK' } } })
+    const result = await wrapper.vm.validate()
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez votre nom')
+    expect(getField(wrapper, 'email').props('errorMessage')).toBe('Enter a valid email address')
+    expect(getField(wrapper, 'terms').props('errorMessage')).toBe('Accept the terms')
+    expect(getField(wrapper, 'city').props('errorMessage')).toBe('ne doit pas faire moins de 2 caractères')
+    expect(getField(wrapper, 'note').props('error')).toBe(false)
+    expect(getField(wrapper, 'note').props('errorMessage')).toBeUndefined()
+    expect(wrapper.vm.errors).toEqual(result.errors)
+    expect(result.errors[0]).toMatchObject({
+      keyword: 'required',
+      instancePath: '/profile',
+      params: { missingProperty: 'name' },
+      message: 'requiert la propriété name'
+    })
+    await wrapper.vm.setValue('/profile/name', 'A')
+    await wrapper.vm.validate()
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez au moins 2 caractères')
+    if (composer === 'extended') {
+      expect(i18n.global.tie).toHaveBeenCalledWith('form.nameRequired', { missingProperty: 'name' })
+      expect(i18n.global.tie).toHaveBeenCalledWith('form.nameTooShort', { limit: 2 })
+      expect(i18n.global.tie).toHaveBeenCalledWith('form.emailInvalid', { format: 'email' })
+    }
+  })
+  it('updates the displayed message of the first error through patches and restores it on reset', async () => {
+    const schema = createSchema()
+    schema.properties.name.pattern = '^[a-z]+$'
+    const originalMessages = { minLength: 'form.nameTooShort' }
+    schema.properties.name.field.messages = originalMessages
+    const originalSchema = structuredClone(schema)
+    const wrapper = mountForm({ schema, values: { name: 'A', city: 'Paris' } })
+    const { errors } = await wrapper.vm.validate()
+    expect(errors.map(error => error.keyword)).toEqual(['minLength', 'pattern'])
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez au moins 2 caractères')
+    await wrapper.vm.patchSchema('/name', { field: { messages: { pattern: 'Use lowercase letters' } } })
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez au moins 2 caractères')
+    await wrapper.vm.patchSchema('/name', { field: { messages: { minLength: 'Enter a longer name' } } })
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Enter a longer name')
+    expect(wrapper.vm.errors).toEqual(errors)
+    expect(errors[0]).toMatchObject({ params: { limit: 2 }, message: 'must NOT have fewer than 2 characters' })
+    expect(wrapper.vm.getSchema('/name').field.messages).toEqual({ minLength: 'Enter a longer name', pattern: 'Use lowercase letters' })
+    await wrapper.vm.reset()
+    expect(getField(wrapper, 'name').props('errorMessage')).toBeUndefined()
+    await wrapper.vm.validate()
+    expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez au moins 2 caractères')
+    expect(wrapper.vm.getSchema('/name').field.messages).toEqual(originalMessages)
     expect(schema).toEqual(originalSchema)
   })
 })

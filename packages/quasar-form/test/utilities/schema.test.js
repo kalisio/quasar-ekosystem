@@ -42,6 +42,12 @@ describe('formSchema.getFields', () => {
     const schema = { properties: { name: { field: { component: 'QInput', path: '/other', dense: true } } } }
     expect(formSchema.getFields(schema)).toEqual([{ component: 'QInput', dense: true, path: '/name', props: {} }])
   })
+  it('extracts custom messages as field metadata and omits them from the validation schema', () => {
+    const messages = { required: 'Enter a name', minLength: 'form.nameTooShort' }
+    const schema = deepFreeze({ properties: { name: { type: 'string', field: { component: 'QInput', messages } } } })
+    expect(formSchema.getFields(schema)).toEqual([{ component: 'QInput', messages, path: '/name', props: {} }])
+    expect(formSchema.omitMetadata(schema)).toEqual({ properties: { name: { type: 'string' } } })
+  })
   it('collects nested fields with paths relative to the data', () => {
     const schema = {
       type: 'object',

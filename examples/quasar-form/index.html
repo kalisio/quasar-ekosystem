@@ -56,21 +56,13 @@
         QInput, QSelect, QField, QSlider, QToggle, QColor, QDialog,
         QChip, QItem, QItemSection, QItemLabel
       } from 'quasar'
-      import { createI18n } from 'vue-i18n'
+      import i18n from './i18n.js'
       import 'quasar/dist/quasar.css'
       import { schemaRegistry } from '@kalisio/quasar-form'
       import FormPage from './components/form-page.js'
       import DesignPage from './components/design-page.js'
 
       schemaRegistry.initialize()
-
-      const i18n = createI18n({
-        legacy: false,
-        locale: 'en',
-        messages: { en: {} },
-        missingWarn: false,
-        fallbackWarn: false
-      })
 
       const app = createApp({
         components: { FormPage, DesignPage },
