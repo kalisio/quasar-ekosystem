@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>form-sandbox</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900|Material+Icons" rel="stylesheet" type="text/css">
+    <script type="module" crossorigin src="./assets/index-B2KrKKD-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cf-V-GPy.css">
+  </head>
+
+  <body>
+    <div id="q-app">
+      <q-layout view="lhh LpR lff">
+        <q-header class="q-pa-md">
+          <q-banner class="bg-primary text-white">
+            <span class="text-h4">form-sandbox</span>
+            <template v-slot:action>
+              <q-btn-toggle v-model="locale" :options="languages" :aria-label="$t('ui.locale')" toggle-color="white" toggle-text-color="primary" text-color="white" no-caps dense unelevated></q-btn-toggle>
+            </template>
+            <template v-slot:avatar>
+              <q-icon name="dynamic_form" color="white"></q-icon>
+            </template>
+          </q-banner>
+        </q-header>
+        <q-page-container>
+          <q-page padding>
+            <profile-page></profile-page>
+          </q-page>
+        </q-page-container>
+      </q-layout>
+    </div>
+
+  </body>
+</html>
