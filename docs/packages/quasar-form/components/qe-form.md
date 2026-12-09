@@ -5,16 +5,18 @@ description: Render a schema-driven form and manage its validation lifecycle.
 
 # QeForm
 
-Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md). Register the components named by the schema with `app.component()`. QeForm renders a container for the fields. The parent provides actions such as validation and submission.
+## Description
+
+Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md). QeForm renders the registered fields and their validation feedback. The parent provides actions such as validation and submission. See [field definitions](../schema.md#field-definitions) for component registration.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `schema` | Object | Required | Enriched JSON Schema. |
-| `values` | Object | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
-| `fields` | Array | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
-| `handlers` | Object | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
+| `schema` | `object` | Required | Enriched JSON Schema. |
+| `values` | `object` | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
+| `fields` | `array` | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
+| `handlers` | `object` | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
 | `layout` | string | `'flat'` | Group presentation. |
 
 The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
@@ -48,7 +50,7 @@ Value updates are queued through `setValue()`. QeForm clears a field's loading s
 
 ## Exposed state and methods
 
-Access the following members on a QeForm template ref. Vue unwraps the exposed refs on the component instance. The exposed `values` property is the read-only reactive model created from a copy of the `values` prop and the schema defaults. It is edited by the form, unlike the prop, which is only read during setup. Read it to inspect current data and use `setValue()` to update it.
+Access these members on a QeForm template ref. Vue unwraps exposed refs on the component instance. The data and schema methods accept the same paths and parameters as [useForm](../composables/use-form.md#returns).
 
 | Name | Description |
 | --- | --- |
@@ -68,7 +70,7 @@ Access the following members on a QeForm template ref. Vue unwraps the exposed r
 
 The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a validation obsolete, whether its validator resolves or rejects. It waits on the operation queue independently of field-reported loading.
 
-After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. A submission action that has already started continues. [useSubmit](../composables/use-submit.md)
+After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. See [useSubmit](../composables/use-submit.md#description) for the submission lifecycle.
 
 ## Examples
 

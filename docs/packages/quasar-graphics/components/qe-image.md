@@ -5,16 +5,18 @@ description: Display an image with optional pan and zoom.
 
 # QeImage
 
+## Description
+
 QeImage centers a native image within its viewport while preserving its aspect ratio. Give the component a height when the image needs to fit within a fixed vertical space.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | Required | Image URL. |
-| `alt` | String | Required | Alternative text. |
-| `panZoom` | Boolean | `false` | Enables PanZoom once the current image has loaded. |
-| `panZoomOptions` | Object | `{}` | [PanZoom options](../models/pan-zoom.md). |
+| `src` | `string` | Required | Image URL. |
+| `alt` | `string` | Required | Alternative text. |
+| `panZoom` | `boolean` | `false` | Enables PanZoom once the current image has loaded. |
+| `panZoomOptions` | `object` | `{}` | [PanZoom options](../models/pan-zoom.md). |
 
 An empty image URL leaves the component idle. Use empty alternative text for a decorative image. QeImage captures `panZoomOptions` during setup, supplies its own viewport, and enables pan and zoom after the image loads.
 
@@ -26,11 +28,21 @@ An empty image URL leaves the component idle. Use empty alternative text for a d
 | `error` | Native error event for the current image. |
 | `transform` | Frozen `{ x, y, scale }` snapshot when the transform changes. |
 
-The `loading` slot defaults to a Quasar spinner. The `error` slot defaults to a Quasar icon with the `broken_image` glyph. Changing `src` replaces the image and discards its PanZoom instance.
+Changing `src` replaces the image and discards its PanZoom instance. An image already complete when mounted can update the displayed state without emitting a corresponding native event.
 
-Use the `actions` scoped slot to add accessible controls. It renders outside the viewport and receives unwrapped `ready`, `transform`, `transformed`, `setTransform` and `reset` values.
+## Slots
+
+| Name | Scope | Description |
+| --- | --- | --- |
+| `loading` | None | Shown while the image loads. Defaults to a Quasar spinner. |
+| `error` | None | Shown when the image fails to load. Defaults to the `broken_image` icon. |
+| `actions` | `{ ready, transform, transformed, setTransform, reset }` | Controls rendered outside the viewport. The scope contains the unwrapped [usePanZoom return values](../composables/use-pan-zoom.md#returns). |
 
 ## Examples
+
+The examples assume the repository's landscape test fixture (`packages/quasar-graphics/test/fixtures/landscape.svg`) is available as `public/images/landscape.svg` in your app.
+
+![Steel-blue landscape test image](../../../../packages/quasar-graphics/test/fixtures/landscape.svg)
 
 ### Basic image
 
@@ -40,7 +52,7 @@ import { QeImage } from '@kalisio/quasar-graphics'
 </script>
 
 <template>
-  <QeImage src="/images/overview.png" alt="Overview of the watershed" />
+  <QeImage src="/images/landscape.svg" alt="Steel-blue rectangle" />
 </template>
 ```
 
@@ -53,8 +65,8 @@ import { QeImage } from '@kalisio/quasar-graphics'
 
 <template>
   <QeImage
-    src="/images/trails.png"
-    alt="Trail map"
+    src="/images/landscape.svg"
+    alt="Steel-blue rectangle"
     pan-zoom
     :pan-zoom-options="{ maxScale: 4 }"
     style="height: 24rem"

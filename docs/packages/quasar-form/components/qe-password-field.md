@@ -5,16 +5,33 @@ description: Mask password input and offer optional password generation.
 
 # QePasswordField
 
-Import `QePasswordField` from `@kalisio/quasar-form`. It starts masked and provides a button to show or hide the current value. The parent owns the value through `v-model` (`modelValue` and `update:modelValue`). Typing or generating a password updates that model.
+## Description
+
+Import `QePasswordField` from `@kalisio/quasar-form`. It starts masked and provides a button to show or hide the current value.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `generate` | Boolean | `false` | Shows a button that generates and replaces the password when activated. The button is disabled when the input is disabled or readonly. |
-| `passwordOptions` | Object | `undefined` | Options passed directly to [common-core's `random.password()`](https://kalisio.github.io/common-ekosystem/packages/common-core/utilities/random.html). Common-core supplies the defaults. |
+| `modelValue` | `string \| number \| null` | `undefined` | Input value passed to QInput. Bind with `v-model`. |
+| `disable` | `boolean` | `false` | Disables the input and both password buttons. |
+| `readonly` | `boolean` | `false` | Prevents editing and generation. The visibility button remains available. |
+| `generate` | `boolean` | `false` | Shows a button that generates and replaces the password when activated. The button is disabled when the input is disabled or readonly. |
+| `passwordOptions` | `object` | `undefined` | Options passed directly to [common-core's `random.password()`](https://kalisio.github.io/common-ekosystem/packages/common-core/utilities/random.html#password). Common-core supplies the defaults. |
 
-Use standard `QInput` props, events and slots. The visibility button switches `type` between `password` and `text`. The field stays single-line because Quasar's `autogrow` mode renders a textarea. A consumer-provided `append` slot renders before the password action buttons. A readonly password can still be shown or hidden. A disabled input also disables the visibility button.
+Additional attributes pass through to QInput. The component controls `type` and keeps `autogrow` disabled.
+
+## Events
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `string \| number \| null` | Value emitted by QInput, or the generated password string. |
+
+Other QInput listeners pass through to the input.
+
+## Slots
+
+QInput slots and their slot props are forwarded. The `append` slot renders before the visibility and generation buttons.
 
 ## Localization
 
@@ -26,7 +43,9 @@ Install Vue I18n in composition mode in the application. Provide these keys in t
 | `QePasswordField.hidePassword` | Hide password |
 | `QePasswordField.generatePassword` | Generate password |
 
-## Standalone
+## Examples
+
+### Standalone
 
 ```vue
 <script setup>
@@ -48,7 +67,7 @@ const password = ref('')
 </template>
 ```
 
-## In a form schema
+### In a form schema
 
 Register the component with the application and use its registered name in the field definition.
 

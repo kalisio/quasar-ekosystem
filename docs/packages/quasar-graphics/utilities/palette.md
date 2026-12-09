@@ -23,13 +23,20 @@ Checks the trimmed name against Quasar brand and static palette names.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `value` | string | yes | Color to check or resolve. |
+| `value` | `string` | yes | Color name or value. |
 
 ### Returns
 
 | Type | Description |
 | --- | --- |
 | boolean | Whether the palette recognizes the name. |
+
+### Examples
+
+```js
+palette.isQuasarColor('primary') // true
+palette.isQuasarColor('dark-page') // false
+```
 
 ## resolve
 
@@ -47,13 +54,20 @@ Resolves Quasar shades and CSS colors. Resolve brand colors and `dark-page` in t
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `value` | string | yes | Color to check or resolve. |
+| `value` | `string` | yes | Color name or value. |
 
 ### Returns
 
 | Type | Description |
 | --- | --- |
 | string \| undefined | Resolved CSS color, or `undefined` for unresolved input. |
+
+### Examples
+
+```js
+palette.resolve('blue-6') // '#2196f3'
+palette.resolve('rgb(15, 118, 110)') // '#0f766e'
+```
 
 ## bind
 
@@ -78,7 +92,7 @@ Builds bindings for a Quasar component that accepts `color` and optionally `text
 
 | Type | Description |
 | --- | --- |
-| object | Component props and any inline styles. |
+| `object` | May contain `color`, `textColor`, and an inline `style` object with custom color variables. |
 
 ### Examples
 

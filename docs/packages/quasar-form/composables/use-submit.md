@@ -5,37 +5,23 @@ description: Submit the values validated by a form, with optional preparation an
 
 # useSubmit
 
-## Usage
-
-### Signature
+## Signature
 
 ```js
 useSubmit(form, options)
 ```
 
-### Description
+## Description
 
 Validates a form, then submits the validated values. The form is a [useForm](./use-form.md) instance, a [QeForm](../components/qe-form.md) instance, or a ref to either instance. The ref is read when the submission starts, so the composable can be created before QeForm is mounted.
 
-`submit()` runs the following steps:
+Concurrent calls to `submit()` share the same promise. The call validates the form first. If validation returns an invalid result or no result, the promise resolves to `undefined`. Validation, hook, and action failures reject the promise.
 
-1. Sets `submitting` to `true`. From this point, requests share the submission, including requests made by a synchronous watcher of `submitting`.
-2. Validates the form with `validate()`, after a microtask.
-3. Resolves to `undefined` when validation returns an invalid result or no result. Standalone `useForm()` can return no result when validation becomes obsolete, including when its validator rejects. QeForm retries obsolete results while its request is active.
-4. Passes the [validated values](./use-form.md#validation) of the result to `before()`, which returns the payload. Without `before()`, the payload is the validated values.
-5. Passes the payload to `action()`.
-6. Passes the result of `action()` to `after()`.
-7. Clears the running submission and sets `submitting` to `false` before settling the promise. On success, the promise resolves to the result of `action()`.
+On success, `before()` can transform the [validated values](./use-form.md#validation) into a payload. Otherwise, the validated values become the payload. `action()` receives that payload, and `after()` receives the action result. The promise resolves to the action result after all hooks finish. A transformed payload skips further validation.
 
-An error thrown by a synchronous watcher of `submitting`, when it changes to `true` or back to `false`, affects neither the submission nor its outcome, and `submitting` changes nonetheless. The error is reported through common-core’s shared logger, under the `['quasar-form', 'use-submit']` category. A failure of the logger itself never interrupts the submission, since the shared logger ignores its own failures.
+Resetting or unmounting QeForm can cancel pending validation. Once `useSubmit()` receives a valid result, the hooks and action run independently of subsequent form changes.
 
-Resetting or unmounting QeForm can cancel its pending validation and skip submission. Once validation has returned valid values to `useSubmit()`, the hooks and action run independently of the form lifecycle. An action that has already started continues through reset or unmount.
-
-Each option can be synchronous or asynchronous. The payload never comes from the live form values. A change made to the form during the submission leaves the payload unchanged. A payload that `before()` transforms is not validated again.
-
-A submission requested while another one runs receives the promise of the running one. It is not queued, so the action runs once. Once `submitting` is back to `false`, a request starts a new submission. Errors thrown by the validation, a hook or the action reject `submit()`. The composable shows no notification and does not navigate or reset the form. Handle those in the caller or in `after()`.
-
-### Parameters
+## Parameters
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -44,31 +30,32 @@ A submission requested while another one runs receives the promise of the runnin
 | `options.action` | function | yes | Receives the payload and performs the submission. |
 | `options.after` | function | no | Receives the result of the action after a successful submission. |
 
-### Returns
+## Returns
 
 | Property | Description |
 | --- | --- |
 | `submit()` | Starts a submission, or returns the running one. Resolves to the result of the action, or `undefined` when nothing is submitted. |
 | `submitting` | Read-only ref indicating whether a submission is running. |
 
-### Throws
+## Throws
 
 An `AssertionError` when `form` is neither a form instance nor a ref, when `options` is not a plain object, when `action` is not a function, or when `before` or `after` is defined but is not a function. `submit()` rejects with an `AssertionError` when the ref holds no form.
 
-### Examples
+## Examples
+
+Save the [form schema example](../schema.md) as `profile-schema.json` and register its named field components. This example uses a local action so it can run without a backend.
 
 ```vue
 <script setup>
 import { ref } from 'vue'
 import { QeForm, useSubmit } from '@kalisio/quasar-form'
 import schema from './profile-schema.json'
-import { profiles } from './services.js'
 
 const form = ref()
 const { submit, submitting } = useSubmit(form, {
   before: values => ({ ...values, source: 'profile-form' }),
-  action: payload => profiles.create(payload),
-  after: profile => console.log(`Profile ${profile.id} created`)
+  action: payload => ({ id: 1, ...payload }),
+  after: profile => console.log(`Profile ${profile.id} saved`)
 })
 </script>
 
@@ -83,8 +70,7 @@ With a field selection, the payload passed to `action()` without a `before()` ho
 ```js
 import { useForm, useSubmit } from '@kalisio/quasar-form'
 import schema from './profile-schema.json'
-import { profile, profiles } from './services.js'
-
-const form = useForm(schema, profile, { fields: ['/personal'] })
-const { submit } = useSubmit(form, { action: values => profiles.patch(profile.id, values) })
+const form = useForm(schema, { personal: { firstName: 'Ada' } }, { fields: ['/personal'] })
+const { submit } = useSubmit(form, { action: values => values })
+console.log(await submit()) // { personal: { firstName: 'Ada' } }
 ```

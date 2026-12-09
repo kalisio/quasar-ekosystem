@@ -7,6 +7,8 @@ description: Turn a control without the Quasar field contract into a field based
 
 Adapt Vue controls to the [QeForm field contract](../components/qe-form.md#field-contract).
 
+The `field` namespace is exported from `@kalisio/quasar-form`.
+
 ## adapt
 
 ### Signature

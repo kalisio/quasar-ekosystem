@@ -11,16 +11,13 @@ _Build validated Quasar forms from enriched JSON Schema._
 
 `@kalisio/quasar-form` builds forms from [JSON Schema with field and group metadata](./schema.md).
 
-- [QeForm](./components/qe-form.md) renders fields and groups and manages revalidation.
-- [QePasswordField](./components/qe-password-field.md) adds password visibility and optional generation to Quasar inputs.
-- [useForm](./composables/use-form.md) manages the reactive model, validation, change handlers and schema patches.
-- [useSubmit](./composables/use-submit.md) submits the values validated by a form.
-- [field](./utilities/field.md) adapts Vue controls to the Quasar field contract.
-- [schema](./utilities/schema.md) discovers and groups fields and prepares schemas and values for validation.
+- Components for [rendering schema-driven forms](./components/qe-form.md) and [entering or generating passwords](./components/qe-password-field.md)
+- Composables for [managing form state](./composables/use-form.md) and [submitting validated values](./composables/use-submit.md)
+- Utilities for [adapting controls](./utilities/field.md) and [processing form schemas](./utilities/schema.md)
 
 ## Installation
 
-The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar.
+The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode.
 
 ::: code-group
 
@@ -40,6 +37,14 @@ yarn add @kalisio/quasar-form
 
 ## Usage
 
+### Imports
+
+```js
+import { QeForm, QePasswordField, useForm, useSubmit, field, schema } from '@kalisio/quasar-form'
+```
+
+### Examples
+
 Import `QeForm` in the component that renders the form. Register each field component by the name used in the schema. This example registers Quasar’s `QInput`, which already implements the field contract.
 
 ```js
@@ -53,7 +58,7 @@ app.component('QInput', QInput)
 import { ref } from 'vue'
 import { QeForm } from '@kalisio/quasar-form'
 
-const schema = {
+const profileSchema = {
   type: 'object',
   required: ['name'],
   properties: {
@@ -72,7 +77,7 @@ const form = ref()
 </script>
 
 <template>
-  <QeForm ref="form" :schema="schema" />
+  <QeForm ref="form" :schema="profileSchema" />
   <button type="button" @click="form.validate()">Validate</button>
   <button type="button" @click="form.reset()">Reset</button>
 </template>

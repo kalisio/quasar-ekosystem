@@ -16,6 +16,7 @@ const sortedPackageSidebar = Object.fromEntries(
 export default withMermaid(
   defineConfig({
     base: '/quasar-ekosystem/',
+    srcExclude: ['packages/quasar-core/**'],
     title: 'quasar-ekosystem',
     description: 'A collection of advanced components for extending the Quasar Framework',
     head: [

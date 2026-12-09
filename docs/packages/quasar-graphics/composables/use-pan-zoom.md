@@ -5,15 +5,13 @@ description: Manage PanZoom with Vue reactive state and lifecycle.
 
 # usePanZoom
 
-## Usage
-
-### Signature
+## Signature
 
 ```js
 usePanZoom(target, options = {})
 ```
 
-### Description
+## Description
 
 The composable accepts a DOM element, a Vue component instance, a ref or a getter. Vue component instances resolve through their `$el` property. The composable waits for a valid element.
 
@@ -21,7 +19,7 @@ Only the target and the `viewport` and `enabled` options are reactive. Omit `vie
 
 Disabling the composable destroys the instance and resets its transform to identity. Re-enabling creates a fresh instance. Changing the resolved target or viewport also replaces the instance. Stopping the Vue effect scope destroys it.
 
-### Parameters
+## Parameters
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -31,7 +29,7 @@ Disabling the composable destroys the instance and resets its transform to ident
 | `options.maxScale` | number | no | Maximum scale. |
 | `options.onChange` | function | no | Transform change callback. |
 
-### Returns
+## Returns
 
 | Name | Description |
 | --- | --- |
@@ -42,7 +40,9 @@ Disabling the composable destroys the instance and resets its transform to ident
 | `setTransform(fields)` | Delegates a partial update to the instance when ready. |
 | `reset()` | Delegates to the instance when ready. |
 
-### Examples
+## Examples
+
+Use the [QeImage sample asset](../components/qe-image.md#examples) or substitute your own image URL.
 
 ```vue
 <script setup>
@@ -58,7 +58,7 @@ const { ready, setTransform, reset } = usePanZoom(image, { enabled, maxScale: 4 
   <button type="button" :disabled="!ready" @click="setTransform({ scale: 2 })">Zoom to 200%</button>
   <button type="button" :disabled="!ready" @click="reset()">Reset zoom</button>
   <div style="display: flex; align-items: center; justify-content: center; height: 20rem">
-    <img ref="image" src="/images/map.png" alt="Trail map" style="max-width: 100%; max-height: 100%">
+    <img ref="image" src="/images/landscape.svg" alt="Steel-blue rectangle" style="max-width: 100%; max-height: 100%">
   </div>
 </template>
 ```

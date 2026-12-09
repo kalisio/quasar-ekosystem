@@ -5,16 +5,18 @@ description: Render an SVG marker from a shape descriptor.
 
 # QeShape
 
+## Description
+
 QeShape builds an SVG using a `ShapeFactory` from `@kalisio/common-graphics`.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | Object | Required | Descriptor passed to `ShapeFactory.build()`. |
-| `tooltip` | String | `undefined` | Text shown in a Quasar tooltip when provided. |
+| `options` | `object` | Required | Descriptor passed to `ShapeFactory.build()`. |
+| `tooltip` | `string` | `undefined` | Text shown in a Quasar tooltip when provided. |
 
-Set `options.shape` to a registered name and supply the fields for that shape.
+Set `options.shape` to a registered name and supply the fields for that shape. For custom registrations, [provide a shape factory](../runtime/shape-factory.md).
 
 ## Examples
 
@@ -34,23 +36,4 @@ const marker = {
 <template>
   <QeShape :options="marker" tooltip="Station 42" />
 </template>
-```
-
-## Provide a factory for custom shapes
-
-QeShape uses a shared default factory. To use custom shape registrations, provide a factory under the exported `shapeFactoryKey` in an ancestor's setup. Descendant QeShape instances can then use the registered name in their descriptors.
-
-```js
-import { provide } from 'vue'
-import { ShapeFactory } from '@kalisio/common-graphics'
-import { shapeFactoryKey } from '@kalisio/quasar-graphics'
-
-const factory = new ShapeFactory()
-factory.register('station-marker', () => ({
-  width: 20,
-  height: 20,
-  margin: 0,
-  shape: '<path d="M10 0 L20 10 L10 20 L0 10 Z" fill="#1976d2" />'
-}))
-provide(shapeFactoryKey, factory)
 ```

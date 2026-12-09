@@ -2,8 +2,7 @@
 
 *A collection of advanced components for extending the Quasar Framework*
 
-This repository contains the following packages:
+## Packages
 
-- **[@kalisio/quasar-core](../packages/quasar-core/)** — Core components and component registry for the Kalisio ekosystem
-- **[@kalisio/quasar-form](../packages/quasar-form/)** — JSON Schema-driven form builder for Quasar
-- **[@kalisio/quasar-graphics](../packages/quasar-graphics/)** provides graphical components and interaction utilities for Quasar.
+- [quasar-form](../packages/quasar-form/) builds validated Quasar forms from enriched JSON Schema.
+- [quasar-graphics](../packages/quasar-graphics/) provides graphical components, pan and zoom, and color utilities for Quasar.

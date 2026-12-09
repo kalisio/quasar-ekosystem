@@ -11,22 +11,11 @@ _Graphical components, interactions and utilities for Quasar._
 
 `@kalisio/quasar-graphics` provides graphical Vue components, pan and zoom interactions, and color utilities.
 
-### Components
-
-| Component | Use it to |
-| --- | --- |
-| [QeColorScale](./components/qe-color-scale.md) | Display a continuous or discrete SVG legend. |
-| [QeColorScaleSelect](./components/qe-color-scale-select.md) | Pick a color scale with a preview in a Quasar select. |
-| [QeIcon](./components/qe-icon.md) | Display a Quasar icon with an optional overlay. |
-| [QeImage](./components/qe-image.md) | Display an image with loading and error states and optional pan and zoom. |
-| [QeRibbon](./components/qe-ribbon.md) | Add a diagonal label to a corner of a panel. |
-| [QeShape](./components/qe-shape.md) | Render a shape descriptor as an SVG marker. |
-
-### Interactions and utilities
-
-- [PanZoom](./models/pan-zoom.md) adds pointer and wheel interactions to a DOM element.
-- [usePanZoom](./composables/use-pan-zoom.md) manages PanZoom from a Vue component.
-- [palette](./utilities/palette.md) resolves colors and builds bindings for Quasar components.
+- Components for displaying [color scales](./components/qe-color-scale.md), [scale selectors](./components/qe-color-scale-select.md), [icons](./components/qe-icon.md), [images](./components/qe-image.md), [ribbons](./components/qe-ribbon.md), and [shapes](./components/qe-shape.md)
+- Composables for managing [pan and zoom in Vue](./composables/use-pan-zoom.md)
+- Models for controlling [pan and zoom on a DOM element](./models/pan-zoom.md)
+- Runtime integration for [providing a shape factory](./runtime/shape-factory.md)
+- Utilities for [resolving and binding colors](./utilities/palette.md)
 
 ## Installation
 
@@ -50,14 +39,10 @@ yarn add @kalisio/quasar-graphics
 
 ## Usage
 
-Import components and helpers from the package root.
+### Imports
 
-```vue
-<script setup>
-import { QeIcon } from '@kalisio/quasar-graphics'
-</script>
-
-<template>
-  <QeIcon name="cloud" color="primary" />
-</template>
+```js
+import { QeIcon, QeImage, usePanZoom, PanZoom, palette, shapeFactoryKey } from '@kalisio/quasar-graphics'
 ```
+
+See the individual references for examples. To apply custom colors to Quasar components, follow the [palette stylesheet setup](./utilities/palette.md#css-for-custom-color-bindings).

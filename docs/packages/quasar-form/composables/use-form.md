@@ -5,19 +5,17 @@ description: Manage form values, validation, change handlers and schema patches.
 
 # useForm
 
-## Usage
-
-### Signature
+## Signature
 
 ```js
 useForm(source, initialValues, options = {})
 ```
 
-### Description
+## Description
 
 Creates a form model from an [enriched schema](../schema.md). Import it from `@kalisio/quasar-form` to manage a form directly from Vue. [QeForm](../components/qe-form.md) uses it internally.
 
-### Parameters
+## Parameters
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -26,7 +24,7 @@ Creates a form model from an [enriched schema](../schema.md). Import it from `@k
 | `options.fields` | string[] | no | JSON Pointers for [field selection](../schema.md#field-selection). |
 | `options.handlers` | object | no | [Change handlers](#change-handlers) keyed by JSON Pointer. |
 
-### Returns
+## Returns
 
 The form object exposes the following state and methods. Read `effectiveSchema` through the form object to track replacement after a patch.
 
@@ -42,20 +40,20 @@ The form object exposes the following state and methods. Read `effectiveSchema` 
 | `validating` | Computed ref indicating whether validation is running. |
 | `loading` | Read-only ref indicating whether an operation is queued or running. |
 
-| Method | Description |
-| --- | --- |
-| `getValue(path)` | Reads the value at a data path. |
-| `setValue(path, value)` | Queues a write and runs the change cascade. |
-| `getSchema(path)` | Reads a live, read-only enriched schema node, or a Boolean for a boolean subschema. |
-| `patchSchema(path, patch)` | Queues a patch to a schema node. |
-| `validate()` | Validates after queued operations settle and returns the [validation result](#validation), with the validated values, or `undefined` if it becomes obsolete. |
-| `getErrors(path)` | Returns a read-only array of errors associated with the field path. |
-| `resetValidation()` | Clears validation results and makes running validations obsolete immediately. |
-| `reset()` | Queues restoration of the initial values, schema and validation state. |
+| Method | Returns | Description |
+| --- | --- | --- |
+| `getValue(path)` | Value at the path, or `undefined` | Reads the current model. |
+| `setValue(path, value)` | `Promise<void>` | Queues a write and resolves when its change cascade finishes. |
+| `getSchema(path)` | Read-only schema object or `boolean` | Reads the enriched schema at a JSON Pointer. An unknown path throws a `RangeError`. |
+| `patchSchema(path, patch)` | `Promise<void>` | Queues a [schema patch](#dynamic-schema). |
+| `validate()` | Promise of a [validation result](#validation) or `undefined` | Validates after queued operations settle. Resolves to `undefined` if superseded. |
+| `getErrors(path)` | Read-only array of Ajv errors | Reads [errors associated with a field](../utilities/schema.md#getfielderrors). |
+| `resetValidation()` | `undefined` | Clears validation results and makes running validations obsolete immediately. |
+| `reset()` | `Promise<void>` | Queues restoration of the initial values, schema and validation state. |
 
 Value access accepts common-core paths such as `'/personal/firstName'`, `'personal.firstName'` and `['personal', 'firstName']`. An empty path reads the whole model. Writes require a non-root path. An equal write at an existing path leaves it as is. Writing `undefined` sets the property to `undefined`.
 
-### Examples
+## Examples
 
 Save the [form schema example](../schema.md) as `profile-schema.json` before running this example.
 

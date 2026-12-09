@@ -17,7 +17,7 @@ schema.getFields(source)
 
 ### Description
 
-Walks named properties depth first. A field at a property stops discovery below it. Each descriptor gets a data-relative JSON Pointer and defaults its `props` to `{}`.
+Discovers fields using the [schema discovery rules](../schema.md#nested-properties-and-defaults). Each descriptor includes the field metadata, its data-relative JSON Pointer in `path`, and `props` defaulting to `{}`.
 
 ### Parameters
 
@@ -31,6 +31,18 @@ Walks named properties depth first. A field at a property stops discovery below 
 | --- | --- |
 | object[] | Field descriptors in discovery order. |
 
+### Examples
+
+With the [form schema example](../schema.md) saved as `profile-schema.json`:
+
+```js
+import { schema } from '@kalisio/quasar-form'
+import profileSchema from './profile-schema.json'
+
+const fields = schema.getFields(profileSchema)
+fields.map(field => field.path) // ['/personal/firstName', '/newsletter']
+```
+
 ## getGroups
 
 ### Signature
@@ -41,7 +53,7 @@ schema.getGroups(source, fields)
 
 ### Description
 
-Assigns each field to the first group that lists its path. Unknown paths and empty groups are skipped.
+Resolves [group definitions](../schema.md#groups) against the supplied field descriptors.
 
 ### Parameters
 
@@ -54,7 +66,15 @@ Assigns each field to the first group that lists its path. Unknown paths and emp
 
 | Type | Description |
 | --- | --- |
-| object | `{ groups, ungrouped }` with field descriptors in each group. |
+| object | `{ groups, ungrouped }` with each group’s `fields` replaced by descriptors in the group’s field order. `ungrouped` contains the remaining descriptors in input order. |
+
+### Examples
+
+```js
+const { groups, ungrouped } = schema.getGroups(profileSchema, fields)
+groups[0].fields[0].path // '/personal/firstName'
+ungrouped[0].path // '/newsletter'
+```
 
 ## getFieldErrors
 
@@ -81,6 +101,17 @@ Matches errors at or below the field path. For a required error, matching append
 | --- | --- |
 | object[] | Matching errors. |
 
+### Examples
+
+```js
+const error = {
+  instancePath: '/personal',
+  keyword: 'required',
+  params: { missingProperty: 'firstName' }
+}
+schema.getFieldErrors([error], '/personal/firstName') // [error]
+```
+
 ## omitMetadata
 
 ### Signature
@@ -104,6 +135,13 @@ Clones the schema, removing root `groups` and `field` metadata along named prope
 | Type | Description |
 | --- | --- |
 | object | Schema with UI metadata removed. |
+
+### Examples
+
+```js
+const validationSchema = schema.omitMetadata(profileSchema)
+validationSchema.properties.personal.properties.firstName // { type: 'string', minLength: 2 }
+```
 
 ## projectValues
 
@@ -130,15 +168,12 @@ Copies values along each requested path. Missing properties stay absent and expl
 | --- | --- |
 | object | Projected values. |
 
-## Examples
-
-With the [form schema example](../schema.md) saved as `profile-schema.json`:
+### Examples
 
 ```js
-import { schema } from '@kalisio/quasar-form'
-import profileSchema from './profile-schema.json'
-
-const fields = schema.getFields(profileSchema)
-const { groups, ungrouped } = schema.getGroups(profileSchema, fields)
-const validationSchema = schema.omitMetadata(profileSchema)
+schema.projectValues(
+  { personal: { firstName: 'Ada', lastName: 'Lovelace' }, newsletter: true },
+  ['/personal/firstName']
+)
+// { personal: { firstName: 'Ada' } }
 ```

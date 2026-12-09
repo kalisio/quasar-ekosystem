@@ -5,21 +5,27 @@ description: Choose a color scale in a Quasar select with SVG previews.
 
 # QeColorScaleSelect
 
+## Description
+
 QeColorScaleSelect displays a label and a [QeColorScale](./qe-color-scale.md) preview in the dropdown and in the selected item. Bind `v-model` to an option's string identifier.
 
 ## Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `modelValue` | String | `undefined` | Selected option's `value`. |
-| `options` | Array | Required | Selectable color scales. |
-| `errors` | Array | `[]` | Validation messages. |
+| `modelValue` | `string \| null` | `undefined` | Selected option's `value`. |
+| `options` | `array` | Required | Selectable color scales. |
+| `errors` | `array` | `[]` | Validation messages. |
 
 Each entry has a display `label`, a unique string `value`, a `ColorScale` instance in `scale`, and optional preview rendering `options`. The first validation message appears below the field.
 
 ## Events
 
-The component emits `update:modelValue` when the selection changes. With `clearable`, clearing the selection emits `null`. Attributes such as `label`, `outlined` and `dense` pass through to Quasar's QSelect.
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `string \| null` | Selected option's value, or `null` when a clearable selection is cleared. |
+
+Attributes such as `label`, `outlined` and `dense` pass through to Quasar's QSelect.
 
 ## Examples
 

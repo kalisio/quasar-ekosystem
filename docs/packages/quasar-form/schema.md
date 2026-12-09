@@ -88,7 +88,7 @@ Use a translation descriptor to localize any prop value, including values nested
 }
 ```
 
-The same syntax works for adapted controls such as `controlProps.label` and slot props such as `tooltip`. Objects that do not match the descriptor shape are still traversed for nested descriptors. Other nested strings pass through unchanged, and objects and arrays keep their original references when nothing inside them is translated.
+The same syntax works for adapted controls such as `controlProps.label` and slot props such as `tooltip`. Objects that do not match the descriptor shape are still traversed for nested descriptors. Other nested strings pass through unchanged.
 
 ### Validation messages
 
