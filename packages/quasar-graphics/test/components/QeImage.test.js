@@ -73,6 +73,7 @@ describe('QeImage', () => {
   })
 
   it('ignores stale load and error events during successive source changes', async () => {
+    vi.spyOn(window.HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false)
     const wrapper = mountImage()
     const first = wrapper.get('img').element
     await wrapper.setProps({ src: '/second.svg' })
