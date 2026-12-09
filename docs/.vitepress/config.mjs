@@ -28,7 +28,10 @@ export default withMermaid(
       socialLinks: [{ icon: 'github', link: 'https://github.com/kalisio/quasar-ekosystem' }],
       nav: [
         { text: 'Overview', link: '/overview/about' },
-        { text: 'Packages', items: sortedPackagesNavBar }
+        { text: 'Packages', items: sortedPackagesNavBar },
+        { text: 'Playground', items: [
+          { text: 'Form sandbox', link: '/playground/form-sandbox/' }
+        ]}
       ],
       sidebar: {
         '/overview/': [
