@@ -163,6 +163,38 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     if (composer === 'extended') expect(i18n.global.tie).toHaveBeenCalledWith('form.location')
   })
 
+  it.each(['flat', 'collapsible', 'tabs'])('reactively merges shared field props in the %s layout', async layout => {
+    const schema = createSchema()
+    const ownProps = { label: 'country', outlined: false, controlProps: { own: true } }
+    schema.properties.country.field.props = ownProps
+    schema.properties.country.field.component = 'SlotField'
+    schema.properties.country.field.slots = { append: { component: 'Badge', props: { text: 'Info' } } }
+    const originalSchema = structuredClone(schema)
+    const fieldProps = ref({ outlined: true, dense: true, hint: { $t: 'form.name' }, controlProps: { shared: true } })
+    const wrapper = mountForm({ layout, schema, fieldProps: fieldProps.value })
+    const grouped = wrapper.getComponent(SlotField)
+    const ungrouped = getField(wrapper, 'note')
+
+    expect(grouped.vm.$attrs).toMatchObject({ outlined: false, dense: true, hint: 'Nom' })
+    expect(grouped.vm.$attrs.controlProps).toEqual({ own: true })
+    expect(ungrouped.vm.$attrs).toMatchObject({ outlined: true, dense: true, hint: 'Nom', controlProps: { shared: true } })
+    expect(wrapper.getComponent(Badge).vm.$attrs).toEqual({})
+
+    fieldProps.value.dense = false
+    i18n.global.locale.value = 'en'
+    await nextTick()
+    expect(grouped.vm.$attrs).toMatchObject({ dense: false, hint: 'Name' })
+    expect(ungrouped.vm.$attrs).toMatchObject({ dense: false, hint: 'Name' })
+
+    await wrapper.setProps({ fieldProps: { filled: true, outlined: true } })
+    expect(grouped.vm.$attrs).toEqual({ filled: true, outlined: false, controlProps: { own: true } })
+    expect(ungrouped.vm.$attrs).toEqual({ filled: true, outlined: true })
+    expect(wrapper.vm.getSchema('/country').field.props).toEqual(ownProps)
+    expect(schema).toEqual(originalSchema)
+    expect(fieldProps.value.hint).toEqual({ $t: 'form.name' })
+    wrapper.unmount()
+  })
+
   it('translates field props while preserving literal text, unknown keys and schema values', async () => {
     const schema = createSchema()
     const fieldProps = {

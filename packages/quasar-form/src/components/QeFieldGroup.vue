@@ -7,7 +7,7 @@
     >
       <component
         :is="resolveField(field)"
-        v-bind="resolveComponentProps(field.props)"
+        v-bind="resolveComponentProps({ ...props.fieldProps, ...field.props })"
         :model-value="form.getValue(field.path)"
         :error="form.getErrors(field.path).length > 0"
         :error-message="resolveErrorMessage(field)"
@@ -46,6 +46,10 @@ const props = defineProps({
   fields: {
     type: Array,
     required: true
+  },
+  fieldProps: {
+    type: Object,
+    default: undefined
   }
 })
 

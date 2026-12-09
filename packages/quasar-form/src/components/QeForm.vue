@@ -4,6 +4,7 @@
       v-if="form.ungrouped.length > 0"
       :form="form"
       :fields="form.ungrouped"
+      :field-props="fieldProps"
       @loading="setFieldLoading"
     />
     <template v-if="layout === 'tabs'">
@@ -43,6 +44,7 @@
             <qe-field-group
               :form="form"
               :fields="group.fields"
+              :field-props="fieldProps"
               @loading="setFieldLoading"
             />
           </q-tab-panel>
@@ -66,6 +68,7 @@
             class="q-pt-sm"
             :form="form"
             :fields="group.fields"
+            :field-props="fieldProps"
             @loading="setFieldLoading"
           />
         </q-expansion-item>
@@ -82,6 +85,7 @@
           <qe-field-group
             :form="form"
             :fields="group.fields"
+            :field-props="fieldProps"
             @loading="setFieldLoading"
           />
         </section>
@@ -111,6 +115,10 @@ const props = defineProps({
   },
   fields: {
     type: Array,
+    default: undefined
+  },
+  fieldProps: {
+    type: Object,
     default: undefined
   },
   handlers: {

@@ -16,10 +16,21 @@ Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../sch
 | `schema` | `object` | Required | Enriched JSON Schema. |
 | `values` | `object` | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
 | `fields` | `array` | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
+| `fieldProps` | `object` | `undefined` | Shared props for grouped and ungrouped fields in every layout. |
 | `handlers` | `object` | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
 | `layout` | string | `'flat'` | Group presentation. |
 
 The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
+
+## Shared field props
+
+Pass `fieldProps` to set defaults for each field component. QeForm shallowly merges them with each field's schema `props` and then resolves [translations](../schema.md#internationalization). Field-specific values take precedence, including `false`. A field-specific object replaces the shared object for that prop.
+
+Shared props update reactively and leave the schema and field descriptors intact. Slot components get their props from their own descriptors. If a field uses a different Quasar appearance, explicitly set the shared appearance flag to `false` on that field and enable the desired flag.
+
+```vue
+<QeForm :schema="schema" :values="values" :field-props="{ outlined: true, dense: true, hideBottomSpace: true }" />
+```
 
 ## Layout
 

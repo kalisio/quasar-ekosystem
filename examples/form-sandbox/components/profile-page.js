@@ -13,6 +13,8 @@ const LAYOUTS = [
   'tabs'
 ]
 
+const APPEARANCES = ['standard', 'filled', 'outlined', 'standout', 'borderless']
+
 // Parts of the profile that the form edits, through the fields prop of QeForm
 const SCOPES = [
   { value: 'full', fields: undefined },
@@ -24,6 +26,9 @@ export default defineComponent({
   components: { QeForm, QePasswordField, FormState },
   setup () {
     const { t } = i18n.global
+    const appearanceOptions = computed(() => APPEARANCES.map(value => ({ value, label: t(`ui.${value}`) })))
+    const appearance = ref('outlined')
+    const fieldProps = computed(() => appearance.value === 'standard' ? {} : { [appearance.value]: true })
     const layoutOptions = computed(() => LAYOUTS.map(value => ({ value, label: t(`ui.${value}`) })))
     const scopeOptions = computed(() => SCOPES.map(({ value }) => ({ value, label: t(`ui.${value}`) })))
     const feedback = ref()
@@ -84,7 +89,7 @@ export default defineComponent({
       return form.value.reset()
     }
 
-    return { layoutOptions, scopeOptions, feedback, feedbackText, schema, handlers, password, form, layout, scope, fields, currentSchema, submission, submitting, validate, save, reset }
+    return { appearance, appearanceOptions, fieldProps, layoutOptions, scopeOptions, feedback, feedbackText, schema, handlers, password, form, layout, scope, fields, currentSchema, submission, submitting, validate, save, reset }
   },
   template: `
     <div class="row q-col-gutter-lg">
@@ -97,11 +102,22 @@ export default defineComponent({
           </q-card-section>
           <q-separator />
           <q-card-section>
+            <q-select
+              v-model="appearance"
+              :options="appearanceOptions"
+              :label="$t('ui.appearance')"
+              emit-value
+              map-options
+              outlined
+              dense
+              class="q-mb-md"
+            />
             <qe-form
               ref="form"
               :key="scope"
               :schema="schema"
               :fields="fields"
+              :field-props="fieldProps"
               :handlers="handlers"
               :layout="layout"
             />

@@ -15,8 +15,7 @@
             "class": "col-12 col-sm-6",
             "props": {
               "label": "profile.firstName",
-              "hint": "profile.firstNameHint",
-              "outlined": true
+              "hint": "profile.firstNameHint"
             },
             "messages": {
               "required": "validation.firstNameRequired",
@@ -37,8 +36,7 @@
             "class": "col-12 col-sm-6",
             "props": {
               "label": "profile.lastName",
-              "placeholder": "Martin",
-              "outlined": true
+              "placeholder": "Martin"
             },
             "messages": {
               "required": "validation.lastNameRequired",
@@ -56,8 +54,7 @@
             "props": {
               "label": "profile.email",
               "placeholder": "profile.emailPlaceholder",
-              "type": "email",
-              "outlined": true
+              "type": "email"
             },
             "messages": {
               "required": "validation.emailRequired",
@@ -87,7 +84,6 @@
             "class": "col-12 col-sm-6",
             "props": {
               "label": "profile.country",
-              "outlined": true,
               "emitValue": true,
               "mapOptions": true,
               "options": [
@@ -111,7 +107,6 @@
             "class": "col-12 col-sm-6",
             "props": {
               "label": "profile.city",
-              "outlined": true,
               "options": [],
               "disable": true,
               "emitValue": true,
@@ -138,7 +133,6 @@
             "class": "col-12 col-sm-6",
             "props": {
               "label": "profile.language",
-              "outlined": true,
               "emitValue": true,
               "mapOptions": true,
               "options": [
@@ -159,7 +153,6 @@
             "props": {
               "label": "profile.newsletter",
               "stackLabel": true,
-              "outlined": true,
               "controlProps": { "label": { "$t": "profile.subscribe" } }
             }
           }
@@ -175,7 +168,6 @@
             "props": {
               "label": "profile.frequency",
               "stackLabel": true,
-              "outlined": true,
               "disable": true,
               "controlProps": { "min": 1, "max": 7, "markers": true, "label": true }
             },
@@ -194,7 +186,6 @@
             "props": {
               "label": "profile.terms",
               "stackLabel": true,
-              "outlined": true,
               "controlProps": { "label": { "$t": "profile.acceptTerms" } }
             },
             "messages": {
