@@ -9,7 +9,7 @@
     "build:quasar-form": "pnpm --filter @kalisio/quasar-form build",
     "build:quasar-graphics": "pnpm --filter @kalisio/quasar-graphics build",
     "bump": "changeset version",
-    "docs:build": "pnpm --filter docs run build",
+    "docs:build": "pnpm docs:prepare && pnpm --filter docs run build",
     "docs:dev": "pnpm docs:prepare && pnpm --filter docs run dev",
     "docs:prepare": "pnpm --filter './examples/*' build",
     "inspect": "pnpm knip",
@@ -32,6 +32,7 @@
   },
   "keywords": [
     "form",
+    "graphics",
     "quasar",
     "ekosystem",
     "kalisio"

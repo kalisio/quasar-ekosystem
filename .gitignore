@@ -60,3 +60,6 @@ jest-*.json
 
 # Vitepress cache
 docs/.vitepress/cache/
+
+# Generated documentation examples
+docs/public/examples/

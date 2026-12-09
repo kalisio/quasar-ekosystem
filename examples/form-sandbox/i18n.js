@@ -1,8 +1,11 @@
-import i18n from '../quasar-form/i18n.js'
+import { createI18n } from 'vue-i18n'
 import en from './locales/en.json'
 import fr from './locales/fr.json'
 
-i18n.global.setLocaleMessage('en', en)
-i18n.global.setLocaleMessage('fr', fr)
-
-export default i18n
+export default createI18n({
+  legacy: false,
+  locale: 'en',
+  messages: { en, fr },
+  missingWarn: false,
+  fallbackWarn: false
+})
