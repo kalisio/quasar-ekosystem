@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-     "build": "vite build --outDir ../../docs/public/examples/form-sandbox --emptyOutDir --base ./",
     "lint": "standard --fix"
   },
   "author": {

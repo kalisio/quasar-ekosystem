@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "build": "vite build --outDir ../../docs/public/examples/form-sandbox --emptyOutDir --base ./",
     "dev": "vite",
     "lint": "standard --fix"
   },
