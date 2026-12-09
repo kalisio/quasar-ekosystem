@@ -12,6 +12,7 @@ _Build validated Quasar forms from enriched JSON Schema._
 `@kalisio/quasar-form` builds forms from [JSON Schema with field and group metadata](./schema.md).
 
 - [QeForm](./components/qe-form.md) renders fields and groups and manages revalidation.
+- [QePasswordField](./components/qe-password-field.md) adds password visibility and optional generation to Quasar inputs.
 - [useForm](./composables/use-form.md) manages the reactive model, validation, change handlers and schema patches.
 - [useSubmit](./composables/use-submit.md) submits the values validated by a form.
 - [field](./utilities/field.md) adapts Vue controls to the Quasar field contract.

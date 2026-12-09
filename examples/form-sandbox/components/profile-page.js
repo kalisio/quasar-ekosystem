@@ -1,5 +1,5 @@
 import { computed, defineComponent, reactive, ref } from 'vue'
-import { QeForm, useSubmit } from '@kalisio/quasar-form'
+import { QeForm, QePasswordField, useSubmit } from '@kalisio/quasar-form'
 import schema from '../schemas/profile.json'
 import { handlers } from '../handlers/profile.js'
 import { saveProfile } from '../services/profiles.js'
@@ -21,7 +21,7 @@ const SCOPES = [
 
 export default defineComponent({
   name: 'ProfilePage',
-  components: { QeForm, FormState },
+  components: { QeForm, QePasswordField, FormState },
   setup () {
     const { t } = i18n.global
     const layoutOptions = computed(() => LAYOUTS.map(value => ({ value, label: t(`ui.${value}`) })))
@@ -33,6 +33,7 @@ export default defineComponent({
       feedback.value = { key: `ui.${key}`, type, params }
     }
 
+    const password = ref('')
     const form = ref()
     const layout = ref('tabs')
     const scope = ref('full')
@@ -83,7 +84,7 @@ export default defineComponent({
       return form.value.reset()
     }
 
-    return { layoutOptions, scopeOptions, feedback, feedbackText, schema, handlers, form, layout, scope, fields, currentSchema, submission, submitting, validate, save, reset }
+    return { layoutOptions, scopeOptions, feedback, feedbackText, schema, handlers, password, form, layout, scope, fields, currentSchema, submission, submitting, validate, save, reset }
   },
   template: `
     <div class="row q-col-gutter-lg">
@@ -123,6 +124,11 @@ export default defineComponent({
               <q-btn flat round dense icon="close" :aria-label="$t('ui.dismiss')" @click="feedback = undefined" />
             </template>
           </q-banner>
+        </q-card>
+        <q-card flat bordered class="q-mt-md">
+          <q-card-section>
+            <qe-password-field v-model="password" :label="$t('ui.password')" autocomplete="new-password" outlined generate />
+          </q-card-section>
         </q-card>
       </div>
       <div class="col-12 col-md-5">

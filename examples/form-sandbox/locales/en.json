@@ -1,5 +1,11 @@
 {
+  "QePasswordField": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "generatePassword": "Generate password"
+  },
   "ui": {
+    "password": "Demo password",
     "locale": "Interface language",
     "profile": "User profile",
     "layout": "Form layout",
