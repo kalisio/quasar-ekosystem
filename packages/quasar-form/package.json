@@ -55,12 +55,7 @@
   },
   "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/main/packages/quasar-form#readme",
   "dependencies": {},
-  "devDependencies": {
-    "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
-    "@vitest/browser-playwright": "catalog:",
-    "@vue/test-utils": "catalog:",
-    "happy-dom": "catalog:"
-  },
+  "devDependencies": {},
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
     "@kalisio/quasar-core": "workspace:*",

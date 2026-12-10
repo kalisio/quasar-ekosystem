@@ -8,6 +8,7 @@
     "build:quasar-core": "pnpm --filter @kalisio/quasar-core build",
     "build:quasar-form": "pnpm --filter @kalisio/quasar-form build",
     "build:quasar-graphics": "pnpm --filter @kalisio/quasar-graphics build",
+    "build:quasar-layout": "pnpm --filter @kalisio/quasar-layout build",
     "bump": "changeset version",
     "docs:build": "pnpm docs:prepare && pnpm --filter docs run build",
     "docs:dev": "pnpm docs:prepare && pnpm --filter docs run dev",
@@ -17,6 +18,7 @@
     "lint:quasar-core": "pnpm --filter @kalisio/quasar-core lint",
     "lint:quasar-form": "pnpm --filter @kalisio/quasar-form lint",
     "lint:quasar-graphics": "pnpm --filter @kalisio/quasar-graphics lint",
+    "lint:quasar-layout": "pnpm --filter @kalisio/quasar-layout lint",
     "postrelease": "git push --follow-tags",
     "posttest": "pnpm lcov-result-merger --prepend-source-files 'packages/*/coverage/lcov.info' coverage/lcov.info",
     "prebump": "changeset",
@@ -28,7 +30,8 @@
     "test:install": "playwright install chromium",
     "test:quasar-core": "pnpm --filter @kalisio/quasar-core test",
     "test:quasar-form": "pnpm --filter @kalisio/quasar-form test",
-    "test:quasar-graphics": "pnpm --filter @kalisio/quasar-graphics test"
+    "test:quasar-graphics": "pnpm --filter @kalisio/quasar-graphics test",
+    "test:quasar-layout": "pnpm --filter @kalisio/quasar-layout test"
   },
   "keywords": [
     "form",
@@ -54,9 +57,13 @@
   "homepage": "git://github.com/kalisio/quasar-ekosystem#readme",
   "devDependencies": {
     "@changesets/cli": "catalog:",
+    "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
     "@quasar/vite-plugin": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:",
     "husky": "catalog:",
     "knip": "catalog:",
     "lcov-result-merger": "catalog:",

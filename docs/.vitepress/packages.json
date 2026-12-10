@@ -1,4 +1,5 @@
 [
   "quasar-form",
-  "quasar-graphics"
+  "quasar-graphics",
+  "quasar-layout"
 ]
