@@ -61,3 +61,6 @@ jest-*.json
 # Vitepress cache
 docs/.vitepress/cache/
 
+# Vitest artifacts
+.vitest
+

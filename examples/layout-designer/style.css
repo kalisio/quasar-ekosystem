@@ -1,0 +1,150 @@
+body {
+  --designer-grid: #d7e1ef;
+  --designer-workspace: #eff4fa;
+  --designer-line: #b8c8db;
+  --designer-surface: #f7faff;
+  --designer-sticky: #ffedb5;
+  font-family: system-ui, sans-serif;
+}
+
+body.body--dark {
+  --designer-grid: #2e4056;
+  --designer-workspace: #1b2839;
+  --designer-line: #4a6078;
+  --designer-surface: #202e40;
+  --designer-sticky: #59491e;
+}
+
+.designer-toolbar,
+.screen-status {
+  background: #17253b;
+  color: #f1f6ff;
+}
+
+.designer-toolbar {
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 8px 16px;
+}
+
+.designer-toolbar h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.designer-actions,
+.screen-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.designer-actions .q-btn {
+  padding-inline: 5px;
+}
+
+.designer-actions .q-btn[aria-pressed="true"] {
+  background: #334866;
+}
+
+.screen-status {
+  padding: 6px 16px;
+  font-size: 0.75rem;
+}
+
+.qe-page-content {
+  background-color: var(--designer-workspace);
+  background-image:
+    linear-gradient(var(--designer-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--designer-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.qe-window {
+  --qe-window-background: var(--designer-surface);
+  border: 1px solid var(--designer-line);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #111f331f;
+}
+
+.qe-window-tabs,
+.qe-drag-handle {
+  border-bottom: 1px solid var(--designer-line);
+}
+
+.qe-window-panels .q-tab-panel {
+  background: var(--designer-surface);
+}
+
+.qe-sticky {
+  background: var(--designer-sticky);
+  border-radius: 6px;
+  border: 1px solid var(--designer-line);
+}
+
+.sticky-note {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.counter-widget {
+  padding: 10px 12px;
+}
+
+.counter-widget h2,
+.drawer-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.counter-widget p {
+  margin: 4px 0 8px;
+}
+
+.state-inspector,
+.drawer-controls {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--designer-surface);
+}
+
+.drawer-controls {
+  overflow: auto;
+}
+
+.drawer-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px;
+  border-bottom: 1px solid var(--designer-line);
+}
+
+.drawer-heading h2 {
+  margin-inline-end: auto;
+}
+
+.inspector-status {
+  padding: 4px 10px;
+}
+
+.state-inspector pre {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.q-drawer {
+  max-width: 100vw;
+}

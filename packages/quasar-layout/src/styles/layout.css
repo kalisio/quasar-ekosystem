@@ -1,0 +1,113 @@
+.qe-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 20px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.qe-drag-handle::before {
+  content: '';
+  width: 32px;
+  max-width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.qe-drag-handle:hover::before,
+.qe-drag-handle.qe-dragging::before {
+  opacity: 0.7;
+}
+
+.qe-drag-handle.qe-dragging {
+  cursor: grabbing;
+}
+
+/* Resize handles */
+
+.qe-resize-handle {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+}
+
+.qe-resize-top,
+.qe-resize-bottom {
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.qe-resize-left,
+.qe-resize-right {
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.qe-resize-top {
+  top: 0;
+}
+
+.qe-resize-bottom {
+  bottom: 0;
+}
+
+.qe-resize-left {
+  left: 0;
+}
+
+.qe-resize-right {
+  right: 0;
+}
+
+.qe-resize-top-left,
+.qe-resize-top-right,
+.qe-resize-bottom-left,
+.qe-resize-bottom-right {
+  width: 12px;
+  height: 12px;
+}
+
+.qe-resize-top-left {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.qe-resize-top-right {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.qe-resize-bottom-left {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.qe-resize-bottom-right {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+/* Window background */
+
+.qe-window {
+  background: var(--qe-window-background, white);
+}
+
+.body--dark .qe-window {
+  background: var(--qe-window-background, var(--q-dark, #1d1d1d));
+}

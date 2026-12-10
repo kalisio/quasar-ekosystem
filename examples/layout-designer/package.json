@@ -15,7 +15,7 @@
   "contributors": [],
   "license": "MIT",
   "devDependencies": {
-    "@kalisio/quasar-core": "workspace:*",
+    "@kalisio/quasar-layout": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
     "quasar": "catalog:",
     "vue": "catalog:",

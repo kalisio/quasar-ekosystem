@@ -1,0 +1,106 @@
+<template>
+  <q-page
+    class="qe-page"
+    v-bind="presentation"
+    :style-fn="computePageStyle"
+  >
+    <div
+      ref="workspace"
+      class="qe-page-workspace"
+      :style="gridStyle"
+    >
+      <!-- Content -->
+      <div
+        ref="content"
+        class="qe-page-content"
+      >
+        <component
+          v-if="page.visible && page.component"
+          :is="page.component"
+          v-bind="page.props"
+        />
+      </div>
+      <!-- Windows -->
+      <qe-window
+        v-for="window in page.windows"
+        :key="window.id"
+        :window="window"
+      />
+      <!-- Stickies -->
+      <qe-sticky
+        v-for="sticky in page.stickies"
+        :key="sticky.id"
+        :sticky="sticky"
+      />
+    </div>
+  </q-page>
+</template>
+
+<script setup>
+import { ref, computed, provide } from 'vue'
+import { QPage } from 'quasar'
+import { getLayout } from '../runtime/layout.js'
+import { useWorkspace, WORKSPACE_KEY } from '../composables/use-workspace.js'
+import QeWindow from './QeWindow.vue'
+import QeSticky from './QeSticky.vue'
+import '../styles/layout.css'
+
+// Data
+const layout = getLayout()
+const workspace = ref(null)
+const content = ref(null)
+const workspaceContext = useWorkspace(workspace, content, () => {
+  return layout.state.page.windows
+    .filter(window => window.visible)
+    .map(window => layout.getPresentation(window))
+    .filter(presentation => presentation.type === 'pane')
+})
+const { gridStyle } = workspaceContext
+provide(WORKSPACE_KEY, workspaceContext)
+
+// Computed
+const page = computed(() => layout.state.page)
+const presentation = computed(() => layout.getPresentation(page.value))
+
+// Functions
+function computePageStyle (offset, height) {
+  return {
+    height: height > 0
+      ? `${Math.max(0, height - offset)}px`
+      : `calc(100dvh - ${offset}px)`,
+    minHeight: '0'
+  }
+}
+</script>
+
+<style scoped>
+.qe-page {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.qe-page-workspace {
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+  display: grid;
+  grid-template-areas:
+    "top top top"
+    "left content right"
+    "bottom bottom bottom";
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.qe-page-content {
+  grid-area: content;
+  position: relative;
+  z-index: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+</style>

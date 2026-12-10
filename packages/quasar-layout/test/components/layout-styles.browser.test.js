@@ -1,0 +1,198 @@
+import { createApp, h, nextTick } from 'vue'
+import { Quasar, QLayout, QPageContainer } from 'quasar'
+import 'quasar/dist/quasar.css'
+import { setupLayout } from '../../src/runtime/layout.js'
+import QePage from '../../src/components/QePage.vue'
+
+describe('layout styles', () => {
+  let app, host, layout, dark, previousDarkMode
+
+  const TestContent = {
+    setup () {
+      return () => h('div', {
+        style: {
+          width: '100px',
+          height: '50px'
+        }
+      }, 'Content')
+    }
+  }
+
+  async function mount (type) {
+    const page = {
+      windows: type === 'window'
+        ? [{
+            id: 'window',
+            presentation: {
+              type: 'floating',
+              draggable: true
+            },
+            widgets: [{
+              id: 'widget',
+              component: 'TestContent'
+            }]
+          }]
+        : [],
+      stickies: type === 'sticky'
+        ? [{
+            id: 'sticky',
+            component: 'TestContent',
+            presentation: {
+              draggable: true
+            }
+          }]
+        : []
+    }
+    layout.configure({ page })
+    app = createApp({
+      setup () {
+        return () => h(QLayout, {
+          container: true,
+          style: {
+            width: '100%',
+            height: '100%'
+          }
+        }, {
+          default: () => h(QPageContainer, null, {
+            default: () => h(QePage)
+          })
+        })
+      }
+    })
+    app.use(Quasar)
+    app.component('TestContent', TestContent)
+    dark = app.config.globalProperties.$q.dark
+    previousDarkMode = dark.mode
+    dark.set(false)
+    app.mount(host)
+    await nextTick()
+    await expect.poll(() => {
+      return host.querySelector('.qe-page-workspace').getBoundingClientRect().width
+    }).toBeCloseTo(800)
+    await expect.poll(() => {
+      return host.querySelector('.qe-page-workspace').getBoundingClientRect().height
+    }).toBeCloseTo(600)
+    await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
+  }
+
+  function findHandle () {
+    return host.querySelector('.qe-drag-handle')
+  }
+
+  function findWindow () {
+    return host.querySelector('.qe-window')
+  }
+
+  function dispatch (element, type, x, y) {
+    element.dispatchEvent(new globalThis.PointerEvent(type, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      isPrimary: true,
+      button: 0,
+      bubbles: true,
+      clientX: x,
+      clientY: y
+    }))
+  }
+
+  beforeAll(() => {
+    layout = setupLayout()
+  })
+
+  beforeEach(() => {
+    host = document.createElement('div')
+    host.style.width = '800px'
+    host.style.height = '600px'
+    document.body.appendChild(host)
+  })
+
+  afterEach(() => {
+    if (app) {
+      dark.set(previousDarkMode)
+      app.unmount()
+      app = null
+    }
+    host.remove()
+    vi.restoreAllMocks()
+  })
+
+  describe('drag handle', () => {
+    it.each(['window', 'sticky'])('applies handle styles to a %s', async type => {
+      await mount(type)
+      const handle = findHandle()
+      const style = globalThis.getComputedStyle(handle)
+      expect(handle.getBoundingClientRect().height).toBe(20)
+      expect(style.display).toBe('flex')
+      expect(style.alignItems).toBe('center')
+      expect(style.justifyContent).toBe('center')
+      expect(style.flexShrink).toBe('0')
+      expect(style.cursor).toBe('grab')
+      expect(style.touchAction).toBe('none')
+      expect(style.userSelect).toBe('none')
+    })
+    it.each(['window', 'sticky'])('renders the grip indicator on a %s', async type => {
+      await mount(type)
+      const style = globalThis.getComputedStyle(findHandle(), '::before')
+      expect(style.width).toBe('32px')
+      expect(style.height).toBe('4px')
+      expect(style.borderRadius).toBe('2px')
+      expect(style.backgroundColor).toBe(style.color)
+    })
+    it.each(['window', 'sticky'])('updates the cursor while dragging a %s', async type => {
+      await mount(type)
+      const handle = findHandle()
+      let captured = false
+      vi.spyOn(handle, 'setPointerCapture').mockImplementation(() => {
+        captured = true
+      })
+      vi.spyOn(handle, 'hasPointerCapture').mockImplementation(() => captured)
+      vi.spyOn(handle, 'releasePointerCapture').mockImplementation(() => {
+        captured = false
+      })
+      expect(globalThis.getComputedStyle(handle).cursor).toBe('grab')
+      dispatch(handle, 'pointerdown', 100, 100)
+      expect(handle.setPointerCapture).toHaveBeenCalledWith(1)
+      dispatch(handle, 'pointermove', 80, 80)
+      await nextTick()
+      expect(handle.classList.contains('qe-dragging')).toBe(true)
+      expect(globalThis.getComputedStyle(handle).cursor).toBe('grabbing')
+      expect(globalThis.getComputedStyle(handle, '::before').opacity).toBe('0.7')
+      dispatch(handle, 'pointerup', 80, 80)
+      await nextTick()
+      expect(handle.classList.contains('qe-dragging')).toBe(false)
+      expect(globalThis.getComputedStyle(handle).cursor).toBe('grab')
+    })
+    it('includes the handle height in sticky dimensions', async () => {
+      await mount('sticky')
+      const sticky = host.querySelector('.qe-sticky')
+      expect(sticky.getBoundingClientRect().height).toBe(70)
+    })
+  })
+
+  describe('window background', () => {
+    it('applies the light background', async () => {
+      await mount('window')
+      expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(255, 255, 255)')
+    })
+    it('reacts to Quasar dark mode changes', async () => {
+      await mount('window')
+      host.style.setProperty('--q-dark', '#202020')
+      dark.set(true)
+      await nextTick()
+      expect(document.body.classList.contains('body--dark')).toBe(true)
+      expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(32, 32, 32)')
+      dark.set(false)
+      await nextTick()
+      expect(document.body.classList.contains('body--light')).toBe(true)
+      expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(255, 255, 255)')
+    })
+    it('supports a custom background in both themes', async () => {
+      await mount('window')
+      host.style.setProperty('--qe-window-background', '#123456')
+      expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(18, 52, 86)')
+      dark.set(true)
+      await nextTick()
+      expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(18, 52, 86)')
+    })
+  })
+})

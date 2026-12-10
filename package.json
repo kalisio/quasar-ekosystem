@@ -69,6 +69,7 @@
     "lcov-result-merger": "catalog:",
     "lint-staged": "catalog:",
     "playwright": "catalog:",
+    "publint": "catalog:",
     "standard": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
