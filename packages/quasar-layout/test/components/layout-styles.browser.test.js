@@ -1,7 +1,7 @@
 import { createApp, h, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
 import 'quasar/dist/quasar.css'
-import { setupLayout } from '../../src/runtime/layout.js'
+import { getTheme, setupLayout } from '../../src/index.js'
 import QePage from '../../src/components/QePage.vue'
 
 describe('layout styles', () => {
@@ -210,6 +210,28 @@ describe('layout styles', () => {
         expect(computed('.qe-window-label').color).toBe('rgb(240, 248, 255)')
         expect(computed('.qe-window-control').borderRadius).toBe('4px')
         expect(computed('.qe-window-grip').backgroundColor).toBe('rgb(17, 34, 51)')
+      }
+    })
+    it('inherits the applied application theme and returns to Quasar defaults on reset', async () => {
+      await mount('window')
+      const theme = getTheme()
+      const background = () => globalThis.getComputedStyle(findWindow()).backgroundColor
+      try {
+        theme.apply({
+          '--app-surface': '#123456',
+          '--qe-window-background': 'var(--app-surface)'
+        })
+        expect(background()).toBe('rgb(18, 52, 86)')
+        expect(dark.isActive).toBe(false)
+        host.style.setProperty('--q-dark', '#202020')
+        dark.set(true)
+        await nextTick()
+        expect(background()).toBe('rgb(18, 52, 86)')
+        theme.reset()
+        expect(dark.isActive).toBe(true)
+        expect(background()).toBe('rgb(32, 32, 32)')
+      } finally {
+        theme.reset()
       }
     })
     it('supports a custom background in both themes', async () => {

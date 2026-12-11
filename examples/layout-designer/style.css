@@ -1,4 +1,5 @@
 body {
+  --qe-window-radius: 8px;
   --designer-grid: #d7e1ef;
   --designer-workspace: #eff4fa;
   --designer-line: #b8c8db;
@@ -66,7 +67,6 @@ body.body--dark {
 .qe-window {
   --qe-window-background: var(--designer-surface);
   --qe-window-border: 1px solid var(--designer-line);
-  --qe-window-radius: 8px;
   --qe-window-shadow: 0 3px 12px #111f331f;
   --qe-window-titlebar-border: 1px solid var(--designer-line);
 }

@@ -105,6 +105,24 @@ Set custom properties globally on `:root`, on a layout ancestor for one layout, 
 }
 ```
 
+### Applying a theme from application code
+
+Use `getTheme()` to apply a map of CSS custom properties to `document.body.style`, which is Quasar’s default scope for CSS variable overrides. Use nonempty CSS strings or finite numbers as values. Put Quasar names such as `--q-primary` in the same map as layout and application variables. Quasar continues to manage dark mode.
+
+```js
+import { getTheme } from '@kalisio/quasar-layout'
+
+const theme = getTheme()
+theme.apply({
+  '--q-primary': '#006f88',
+  '--qe-window-radius': '8px',
+  '--qe-window-titlebar-background': 'var(--app-surface)',
+  '--app-accent': 'var(--q-primary)'
+})
+```
+
+`getTheme()` returns the shared runtime without initialization. Its reactive, read-only `state` is the current map or `null` before applying a theme or after a reset. Each call to `apply()` replaces the current map. Properties omitted from the new map regain their previous inline values or inherit from CSS. `reset()` and `apply({})` both restore the original inline declarations and their priorities, and set `state` to `null`. Apply a nonempty theme after the browser creates `document.body`.
+
 ## Container breakpoints
 
 `useBreakpoint(element, options?)` observes an element's content box with `ResizeObserver`. Pass a DOM element, a Vue template ref, or a getter. The returned object is reactive and read-only. Its `width` and `height` are in CSS pixels and start at zero until the element is measured.

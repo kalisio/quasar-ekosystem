@@ -6,6 +6,10 @@
 pnpm dev
 ```
 
+## Themes
+
+Open **Elements** and select **Ocean** or **Orchard** under **Theme**. The presets change Quasar’s accent colors and the layout window title bars and corner radii. Select **Default** to restore the original appearance.
+
 ## Window dock
 
 - Minimize Release assets and Production deployments to put both windows in the dock. The Release assets pane releases its workspace space until restored.
