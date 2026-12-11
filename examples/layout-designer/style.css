@@ -70,6 +70,7 @@ body.body--dark {
   box-shadow: 0 3px 12px #111f331f;
 }
 
+.qe-window-titlebar,
 .qe-window-tabs,
 .qe-drag-handle {
   border-bottom: 1px solid var(--designer-line);
@@ -77,6 +78,11 @@ body.body--dark {
 
 .qe-window-panels .q-tab-panel {
   background: var(--designer-surface);
+}
+
+.qe-window-tabs.q-tabs--vertical {
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--designer-line);
 }
 
 .qe-sticky {

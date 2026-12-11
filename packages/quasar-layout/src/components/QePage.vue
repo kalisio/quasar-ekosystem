@@ -25,12 +25,14 @@
         v-for="window in page.windows"
         :key="window.id"
         :window="window"
+        :style="{ zIndex: stackingIndex(window) }"
       />
       <!-- Stickies -->
       <qe-sticky
         v-for="sticky in page.stickies"
         :key="sticky.id"
         :sticky="sticky"
+        :style="{ zIndex: stackingIndex(sticky) }"
       />
     </div>
   </q-page>
@@ -40,6 +42,8 @@
 import { ref, computed, provide } from 'vue'
 import { QPage } from 'quasar'
 import { getLayout } from '../runtime/layout.js'
+import { provideBreakpoint } from '../runtime/breakpoint.js'
+import { useBreakpoint } from '../composables/use-breakpoint.js'
 import { useWorkspace, WORKSPACE_KEY } from '../composables/use-workspace.js'
 import QeWindow from './QeWindow.vue'
 import QeSticky from './QeSticky.vue'
@@ -49,9 +53,10 @@ import '../styles/layout.css'
 const layout = getLayout()
 const workspace = ref(null)
 const content = ref(null)
+provideBreakpoint(useBreakpoint(content))
 const workspaceContext = useWorkspace(workspace, content, () => {
   return layout.state.page.windows
-    .filter(window => window.visible)
+    .filter(window => window.visible && !window.minimized)
     .map(window => layout.getPresentation(window))
     .filter(presentation => presentation.type === 'pane')
 })
@@ -61,8 +66,16 @@ provide(WORKSPACE_KEY, workspaceContext)
 // Computed
 const page = computed(() => layout.state.page)
 const presentation = computed(() => layout.getPresentation(page.value))
+const overlayCount = computed(() => page.value.windows.length + page.value.stickies.length)
 
 // Functions
+function stackingIndex (element) {
+  // The number of overlays is also the highest possible logical focus index.
+  return layout.getPresentation(element).alwaysOnTop === true
+    ? overlayCount.value + element.zIndex
+    : element.zIndex
+}
+
 function computePageStyle (offset, height) {
   return {
     height: height > 0

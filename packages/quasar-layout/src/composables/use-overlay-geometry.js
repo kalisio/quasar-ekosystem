@@ -1,12 +1,29 @@
 import { shallowRef, computed, inject, watch } from 'vue'
 import { geometry } from '../utilities/geometry.js'
+import { getPresentationProfile, setRequestedGeometry } from '../runtime/layout.js'
 import { WORKSPACE_KEY } from './use-workspace.js'
 import { useDraggable } from './use-draggable.js'
 import { useResizable } from './use-resizable.js'
 
-export function useOverlayGeometry (element, presentation, enabled, resizeOptions = shallowRef(null)) {
+export function useOverlayGeometry (element, presentation, enabled, {
+  resizeOptions = shallowRef(null),
+  maximized = shallowRef(false),
+  overlay,
+  path
+} = {}) {
   const { content, contentBounds } = inject(WORKSPACE_KEY)
-  const requestedGeometry = shallowRef(null)
+  const profile = computed(() => overlay ? getPresentationProfile(overlay.value) : null)
+  const requestedGeometry = overlay
+    ? computed({
+      get () {
+        const requested = overlay.value.requestedGeometry
+        return requested && (requested.profile ?? null) === profile.value ? requested : null
+      },
+      set (value) {
+        setRequestedGeometry(path.value, value && { ...value, profile: profile.value })
+      }
+    })
+    : shallowRef(null)
   const measuredSize = shallowRef({ width: 0, height: 0 })
 
   function updateSize (rect) {
@@ -135,9 +152,9 @@ export function useOverlayGeometry (element, presentation, enabled, resizeOption
     stopResizing()
   }
 
-  watch(element, (target, previous, onCleanup) => {
+  watch([element, maximized], ([target, isMaximized], previous, onCleanup) => {
     stop()
-    if (!target) return
+    if (!target || isMaximized) return
     function update () {
       if (!target.getClientRects().length) return
       updateSize(target.getBoundingClientRect())
@@ -152,18 +169,22 @@ export function useOverlayGeometry (element, presentation, enabled, resizeOption
     flush: 'post'
   })
 
-  watch(presentation, () => {
+  watch([presentation, () => overlay?.value, profile], ([, owner], [, previousOwner, previousProfile]) => {
     stop()
-    requestedGeometry.value = null
+    // Reset geometry from the departing profile. A replacement overlay may carry a saved request.
+    if (!overlay || (owner === previousOwner && owner.requestedGeometry &&
+      (owner.requestedGeometry.profile ?? null) === previousProfile)) {
+      requestedGeometry.value = null
+    }
   })
 
   watch(enabled, value => {
     if (!value) stopDragging()
-  })
+  }, { flush: 'sync' })
 
   watch(resizeOptions, value => {
     if (value === null) stopResizing()
-  })
+  }, { flush: 'sync' })
 
   return {
     dragging,

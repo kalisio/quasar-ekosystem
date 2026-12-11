@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+import { initialLayout } from '../layout.js'
+
+async function assertEllipsis (locator) {
+  const { clientWidth, scrollWidth, textOverflow } = await locator.evaluate(element => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    textOverflow: globalThis.getComputedStyle(element).textOverflow
+  }))
+  assert.ok(clientWidth > 0 && scrollWidth > clientWidth, `Expected text width ${scrollWidth} to exceed visible width ${clientWidth}`)
+  assert.equal(textOverflow, 'ellipsis')
+}
+
+test('realistic labels fit the Designer during resize, maximize and minimize', { timeout: 30000 }, async () => {
+  const server = await createServer({
+    root: resolve(import.meta.dirname, '..'),
+    server: { host: '127.0.0.1', port: 0 }
+  })
+  let browser
+  try {
+    await server.listen()
+    browser = await chromium.launch()
+    const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
+    page.setDefaultTimeout(5000)
+    const [toolboxConfig, notesConfig, activityConfig] = initialLayout.page.windows
+    const button = name => page.getByRole('button', { name, exact: true })
+    const windowFor = label => page.locator('.qe-window').filter({ has: button(`Minimize ${label}`) })
+    const tooltip = label => page.getByRole('tooltip').filter({ hasText: label })
+    const resizeBy = async (window, delta) => {
+      const { x, y, width, height } = await window.locator('.qe-resize-right').boundingBox()
+      await page.mouse.move(x + width / 2, y + height / 2)
+      await page.mouse.down()
+      await page.mouse.move(x + width / 2 + delta, y + height / 2)
+      await page.mouse.up()
+    }
+
+    await page.goto(server.resolvedUrls.local[0])
+    const toolbox = windowFor(toolboxConfig.label)
+    const toolboxTab = toolbox.getByRole('tab', { name: toolboxConfig.widgets[1].label })
+    await toolboxTab.hover()
+    await tooltip(toolboxConfig.widgets[1].label).waitFor()
+    assert.ok((await toolbox.getByRole('tablist').boundingBox()).width <= 56)
+    assert.equal(await toolboxTab.locator('.q-tab__label').textContent(), 'FU')
+    const assetTab = toolbox.getByRole('tab', { name: toolboxConfig.widgets[0].label })
+    assert.equal(await assetTab.locator('.q-tab__icon').count(), 1)
+    assert.equal((await assetTab.boundingBox()).height, (await toolboxTab.boundingBox()).height)
+
+    const activity = windowFor(activityConfig.label)
+    const historyLabel = activityConfig.widgets.at(-1).label
+    const historyIcon = activity.getByRole('tab', { name: historyLabel }).locator('.q-tab__icon')
+    const originalTabIcon = await historyIcon.boundingBox()
+    await resizeBy(activity, -250)
+    const tabs = activity.locator('.q-tabs--horizontal')
+    await tabs.waitFor()
+    const tabContent = tabs.locator('.q-tabs__content')
+    assert.ok(await tabContent.evaluate(element => element.scrollWidth > element.clientWidth))
+    const overview = tabs.getByRole('tab', { name: activityConfig.widgets[0].label })
+    const history = tabs.getByRole('tab', { name: historyLabel })
+    const resizedTabIcon = await historyIcon.boundingBox()
+    assert.deepEqual([resizedTabIcon.width, resizedTabIcon.height], [originalTabIcon.width, originalTabIcon.height])
+    await overview.focus()
+    await page.keyboard.press('End')
+    assert.equal(await history.evaluate(element => element === document.activeElement), true)
+    assert.ok(await tabContent.evaluate(element => element.scrollLeft > 0))
+    await assertEllipsis(history.locator('.q-tab__label'))
+    await history.hover()
+    await tooltip(historyLabel).waitFor()
+
+    const notes = windowFor(notesConfig.label)
+    const title = notes.locator('.qe-window-label')
+    await title.click()
+    const titleIcon = notes.locator('.qe-window-title .q-icon')
+    const originalIcon = await titleIcon.boundingBox()
+    const controls = notes.locator('.qe-window-controls button')
+    const assertTitleBarFits = async () => {
+      const bar = await notes.locator('.qe-window-titlebar').boundingBox()
+      const icon = await titleIcon.boundingBox()
+      assert.deepEqual([icon.width, icon.height], [originalIcon.width, originalIcon.height])
+      for (const control of await controls.all()) {
+        const { x, y, width, height } = await control.boundingBox()
+        assert.deepEqual([width, height], [24, 24])
+        assert.ok(x >= bar.x && x + width <= bar.x + bar.width)
+        assert.ok(y >= bar.y && y + height <= bar.y + bar.height)
+      }
+    }
+    await resizeBy(notes, -350)
+    await assertEllipsis(title)
+    await title.hover()
+    await tooltip(notesConfig.label).waitFor()
+    await assertTitleBarFits()
+    await button(`Maximize ${notesConfig.label}`).click()
+    await button(`Restore ${notesConfig.label}`).waitFor()
+    await assertTitleBarFits()
+    await button(`Minimize ${notesConfig.label}`).click()
+    const dockButton = page.getByRole('group', { name: 'Minimized windows' })
+      .getByRole('button', { name: `Restore ${notesConfig.label}`, exact: true })
+    await assertEllipsis(dockButton.locator('.qe-window-dock-label'))
+    const dockIcon = await dockButton.locator('.q-icon').boundingBox()
+    assert.ok(dockIcon.width > 0 && dockIcon.width === dockIcon.height)
+    await tooltip(notesConfig.label).waitFor({ state: 'hidden' })
+    await dockButton.hover()
+    await tooltip(notesConfig.label).waitFor()
+    await dockButton.click()
+    await assertTitleBarFits()
+
+    await page.setViewportSize({ width: 420, height: 720 })
+    await button(`Maximize ${notesConfig.label}`).waitFor({ state: 'hidden' })
+    await button(`Select widget: ${notesConfig.widgets[0].label}`).click()
+    const optionLabel = notesConfig.widgets[1].label
+    const option = button(optionLabel)
+    await option.waitFor()
+    await assertEllipsis(option.locator('.ellipsis'))
+    const popup = await page.locator('.q-menu').boundingBox()
+    assert.ok(popup.x >= 0 && popup.x + popup.width <= 420)
+    await option.hover()
+    await tooltip(optionLabel).waitFor()
+  } finally {
+    await browser?.close()
+    await server.close()
+  }
+})

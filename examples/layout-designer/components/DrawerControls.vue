@@ -26,24 +26,21 @@ import { getLayout } from '@kalisio/quasar-layout'
 
 const layout = getLayout()
 const labels = {
-  toolbox: 'Toolbox pane',
-  notes: 'Notes window',
-  activity: 'Tabbed window',
+  'window-dock': 'Window dock',
   'drag-note': 'Draggable sticky',
   pin: 'Bottom-left sticky',
   marker: 'Workspace marker'
 }
 const elements = computed(() => ['windows', 'stickies'].flatMap(group =>
-  layout.state.page[group].map(({ id, visible }) => ({
+  layout.state.page[group].map(({ id, label, visible, minimized }) => ({
     path: `page.${group}.${id}`,
-    label: labels[id],
-    visible
+    label: label ?? labels[id] ?? id,
+    visible: visible && !minimized
   }))
 ))
 
 function setAllVisible (visible) {
-  for (const { path, visible: current } of elements.value) {
-    if (current === visible) continue
+  for (const { path } of elements.value) {
     if (visible) layout.show(path)
     else layout.hide(path)
   }

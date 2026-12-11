@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "lint": "standard --fix"
+    "lint": "standard --fix",
+    "test": "node --test"
   },
   "author": {
     "name": "KALISIO",

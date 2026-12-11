@@ -3,6 +3,7 @@ import { Quasar, QLayout, QPageContainer } from 'quasar'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
+import { QeWindowDock } from '../../src/components/index.js'
 
 describe('QeSticky', () => {
   let app, host, layout
@@ -139,6 +140,7 @@ describe('QeSticky', () => {
     })
     app.use(Quasar)
     app.component('TestContent', TestContent)
+    app.component('QeWindowDock', QeWindowDock)
     app.mount(host)
     await nextTick()
     await expect.poll(() => {
@@ -151,7 +153,7 @@ describe('QeSticky', () => {
   }
 
   beforeAll(() => {
-    layout = setupLayout()
+    layout = setupLayout({ persistence: 'test-layout-sticky' })
   })
 
   beforeEach(() => {
@@ -392,7 +394,142 @@ describe('QeSticky', () => {
     })
   })
 
+  describe('window dock', () => {
+    it('resolves clamp widths and changes orientation at the measured workspace boundary', async () => {
+      const sticky = createSticky({ position: 'bottom', offset: [0, 0], draggable: true }, {
+        component: 'QeWindowDock',
+        props: { width: 'clamp(180px, 30%, 300px)' }
+      })
+      const windows = ['first', 'second'].map(id => ({
+        ...createWindow(), id, minimized: true
+      }))
+      await mount([sticky], windows)
+      const dock = find('.qe-window-dock')
+      const cases = [
+        [1200, 300, false, 612],
+        [800, 240, false, 492],
+        [400, 180, false, 372],
+        [300, 180, true, 180],
+        [120, 180, true, 120]
+      ]
+      for (const [available, nominal, vertical, width] of cases) {
+        host.style.width = `${available}px`
+        await expect.poll(() => ({
+          nominal: dock.style.getPropertyValue('--qe-window-dock-width'),
+          vertical: dock.classList.contains('qe-window-dock--vertical'),
+          width: dock.getBoundingClientRect().width
+        })).toEqual({ nominal: `${nominal}px`, vertical, width })
+        const buttons = [...dock.querySelectorAll('button')]
+        expect(buttons.map(button => button.getBoundingClientRect().width))
+          .toEqual(Array(2).fill(vertical ? width - 8 : nominal))
+        expect(getGeometry().width).toBe(width)
+        expect(getGeometry().height).toBe(dock.getBoundingClientRect().height + 20)
+        expect(dock.scrollWidth).toBe(dock.clientWidth)
+        expect(dock.scrollHeight).toBe(dock.clientHeight)
+        expect(findSticky().scrollWidth).toBe(findSticky().clientWidth)
+        expect(findSticky().scrollHeight).toBe(findSticky().clientHeight)
+      }
+    })
+
+    it('updates different CSS expressions and remeasures after the dock is hidden', async () => {
+      const sticky = createSticky({}, { component: 'QeWindowDock', props: { width: 240 } })
+      const window = { ...createWindow(), minimized: true, presentation: { minimizable: true } }
+      await mount([sticky], [window])
+      const dock = find('.qe-window-dock')
+      const nominal = () => dock.style.getPropertyValue('--qe-window-dock-width')
+      const changeWidth = width => layout.configure({
+        page: { stickies: [{ ...sticky, props: { width } }], windows: [window] }
+      })
+      expect(nominal()).toBe('240px')
+      for (const [value, expected] of [
+        ['240px', '240px'], ['15rem', '240px'], ['30%', '240px'],
+        ['min(210px, 30%)', '210px'], ['max(180px, 35%)', '280px']
+      ]) {
+        changeWidth(value)
+        await expect.poll(nominal).toBe(expected)
+      }
+      layout.restore('page.windows.window')
+      await nextTick()
+      expect(find('.qe-window-dock-measure-target')).toBeNull()
+      host.style.width = '500px'
+      await expect.poll(() => find('.qe-page-content').getBoundingClientRect().width).toBe(500)
+      layout.minimize('page.windows.window')
+      await expect.poll(nominal).toBe('180px')
+      host.style.width = '0px'
+      await expect.poll(() => find('.qe-page-content').getBoundingClientRect().width).toBe(0)
+      expect(nominal()).toBe('180px')
+      host.style.width = '600px'
+      await expect.poll(nominal).toBe('210px')
+      changeWidth(156)
+      await expect.poll(nominal).toBe('156px')
+      expect(find('.qe-window-dock-measure-target')).toBeNull()
+    })
+
+    it('hides the empty host sticky and keeps its dragged position and stacking when shown again', async () => {
+      const sticky = createSticky({ draggable: true, alwaysOnTop: true }, { component: 'QeWindowDock', props: {} })
+      const window = createWindow()
+      window.presentation.minimizable = true
+      await mount([sticky], [window])
+      const hostSticky = findSticky()
+      const dock = find('.qe-window-dock')
+      expect(hostSticky.getClientRects()).toHaveLength(0)
+      expect(dock.getClientRects()).toHaveLength(0)
+      expect(find('.qe-window-dock-empty')).toBeNull()
+      expect(layout.state.page.stickies[0].visible).toBe(true)
+
+      layout.minimize('page.windows.window')
+      await nextTick()
+      expect(dock.getClientRects()).toHaveLength(1)
+      await drag(-100, -100)
+      const displaced = getGeometry()
+      find('.qe-window-dock-button').click()
+      await nextTick()
+      expect(hostSticky.getClientRects()).toHaveLength(0)
+      layout.minimize('page.windows.window')
+      await expect.poll(getGeometry).toEqual(displaced)
+      expect(findSticky()).toBe(hostSticky)
+      expect(Number(globalThis.getComputedStyle(hostSticky).zIndex))
+        .toBeGreaterThan(Number(globalThis.getComputedStyle(find('.qe-window')).zIndex))
+      layout.hide('page.windows.window')
+      await nextTick()
+      expect(hostSticky.getClientRects()).toHaveLength(0)
+    })
+
+    it('keeps the empty state visible when hideIfEmpty is false', async () => {
+      const sticky = createSticky({ draggable: true }, {
+        component: 'QeWindowDock',
+        props: { hideIfEmpty: false }
+      })
+      await mount([sticky])
+      expect(findSticky().getClientRects()).toHaveLength(1)
+      expect(find('.qe-window-dock-empty').textContent).toBe('No minimized windows')
+    })
+  })
+
   describe('dragging', () => {
+    it.each(['TestContent', 'QeWindowDock'])('restores a dragged sticky containing %s', async component => {
+      globalThis.localStorage.removeItem('test-layout-sticky')
+      try {
+        const sticky = createSticky({ draggable: true, alwaysOnTop: true }, { component, props: component === 'QeWindowDock' ? {} : { label: 'sticky' } })
+        const windows = component === 'QeWindowDock' ? [{ ...createWindow(), minimized: true }] : []
+        await mount([sticky], windows)
+        const initial = getGeometry()
+        await drag(-100, -100)
+        const displaced = getGeometry()
+        expect(displaced.x).toBe(initial.x - 100)
+        expect(displaced.y).toBe(initial.y - 100)
+        expect(globalThis.localStorage.getItem('test-layout-sticky')).toBeNull()
+        await layout.save()
+        layout.configure({ page: { stickies: [sticky], windows } })
+        await expect.poll(getGeometry).toEqual(initial)
+        expect(await layout.load()).toBe(true)
+        await expect.poll(getGeometry).toEqual(displaced)
+        expect(layout.state.page.stickies[0].presentation.alwaysOnTop).toBe(true)
+      } finally {
+        globalThis.localStorage.removeItem('test-layout-sticky')
+      }
+    })
+
     it('renders a drag handle when enabled', async () => {
       await mount([createSticky({ draggable: true })])
       expect(find('.qe-drag-handle')).not.toBeNull()

@@ -3,8 +3,8 @@
     ref="element"
     v-show="sticky.visible"
     class="qe-sticky"
-    :style="[stickyStyle, geometryStyle, { zIndex: sticky.zIndex }]"
-    @pointerdown.capture="layout.focus(`page.stickies.${sticky.id}`)"
+    :style="[stickyStyle, geometryStyle]"
+    @pointerdown.capture="layout.focus(path)"
   >
     <!-- Drag handle -->
     <div
@@ -40,6 +40,7 @@ const props = defineProps({
 
 // Computed
 const presentation = computed(() => layout.getPresentation(props.sticky))
+const path = computed(() => `page.stickies.${props.sticky.id}`)
 const draggable = computed(() => {
   return props.sticky.visible && presentation.value.draggable === true
 })
@@ -83,7 +84,10 @@ const stickyStyle = computed(() => {
   }
   return style
 })
-const { dragging, handlers, geometryStyle } = useOverlayGeometry(element, presentation, draggable)
+const { dragging, handlers, geometryStyle } = useOverlayGeometry(element, presentation, draggable, {
+  overlay: computed(() => props.sticky),
+  path
+})
 </script>
 
 <style scoped>
@@ -94,5 +98,10 @@ const { dragging, handlers, geometryStyle } = useOverlayGeometry(element, presen
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+:global(.qe-sticky:has(> .qe-window-dock:not(.qe-window-dock--hidden))) {
+  display: flex;
+  flex-direction: column;
 }
 </style>

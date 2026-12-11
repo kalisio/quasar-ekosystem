@@ -63,7 +63,7 @@ describe('layout interactions', () => {
   }
 
   function findHandle (type) {
-    return findOverlay(type).querySelector('.qe-drag-handle')
+    return findOverlay(type).querySelector(type === 'window' ? '.qe-window-draggable' : '.qe-drag-handle')
   }
 
   function getGeometry (type) {

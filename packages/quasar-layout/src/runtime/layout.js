@@ -7,10 +7,11 @@ import { getScreen } from './screen.js'
 const logger = getLogger(['quasar-layout', 'layout'])
 const screen = getScreen()
 const state = ref(null)
+const profiles = ['desktop', 'mobile-portrait', 'mobile-landscape']
+let persistence
 
 function createPresentation (presentation = {}) {
   assert.that(presentation, is.plainObject, 'Presentation must be a plain object')
-  const profiles = ['desktop', 'mobile-portrait', 'mobile-landscape']
   if (profiles.some(profile => Object.hasOwn(presentation, profile))) {
     assert.that(presentation.desktop, is.plainObject, 'Desktop presentation is required')
     profiles.forEach(profile => {
@@ -51,7 +52,23 @@ function createElements (elements, create, name) {
   })
 }
 
+function createOverlay (element) {
+  const overlay = createElement(element)
+  const requested = overlay.requestedGeometry
+  if (requested === undefined) return overlay
+  assert.that(requested, is.plainObject, 'Requested geometry must be a plain object')
+  const { x, y, width, height, profile = null } = requested
+  assert.that(x, Number.isFinite, 'Invalid requested x position')
+  assert.that(y, Number.isFinite, 'Invalid requested y position')
+  assert.that(profile, value => value === null || profiles.includes(value), 'Invalid geometry profile')
+  for (const size of [width, height]) {
+    assert.that(size, value => value === undefined || (Number.isFinite(value) && value >= 0), 'Invalid requested dimension')
+  }
+  return overlay
+}
+
 function createWindow (window) {
+  const element = createOverlay(window)
   const widgets = createElements(window.widgets ?? [], createWidget, 'Widgets')
   const current = window.current ?? widgets[0]?.id ?? null
   assert.that(current, value => {
@@ -60,7 +77,9 @@ function createWindow (window) {
       : widgets.some(widget => widget.id === value)
   }, `Invalid current widget: ${current}`)
   return {
-    ...createElement(window),
+    ...element,
+    minimized: element.visible && window.minimized === true,
+    maximized: window.maximized === true,
     widgets,
     current
   }
@@ -79,7 +98,7 @@ function createState (configuration) {
     page: {
       ...createElement(page),
       windows: createElements(page.windows ?? [], createWindow, 'Windows'),
-      stickies: createElements(page.stickies ?? [], createElement, 'Stickies')
+      stickies: createElements(page.stickies ?? [], createOverlay, 'Stickies')
     }
   }
 }
@@ -89,21 +108,87 @@ function getPageElements (page) {
 }
 
 function configure (configuration = {}) {
+  applyConfiguration(configuration)
+}
+
+function applyConfiguration (configuration, restoreOrder = false) {
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
   const nextState = createState(object.clone(configuration))
-  getPageElements(nextState.page).forEach((element, index) => {
-    element.zIndex = index + 1
-  })
+  const elements = getPageElements(nextState.page)
+  if (restoreOrder && elements.some(element => Object.hasOwn(element, 'zIndex'))) {
+    const indexes = new Set(elements.map(element => element.zIndex))
+    assert.that(indexes.size, value => value === elements.length, 'Duplicate persisted stacking order')
+    for (const index of indexes) {
+      assert.that(index, value => Number.isInteger(value) && value >= 1 && value <= elements.length, 'Invalid persisted stacking order')
+    }
+  } else {
+    elements.forEach((element, index) => {
+      element.zIndex = index + 1
+    })
+  }
   state.value = nextState
   logger.debug('Layout configured')
 }
 
 function getPresentation (element) {
-  const presentation = element.presentation
-  if (!Object.hasOwn(presentation, 'desktop')) return presentation
-  if (!screen.dense) return presentation.desktop
-  const profile = `mobile-${screen.orientation}`
-  return presentation[profile] ?? presentation.desktop
+  const profile = getPresentationProfile(element)
+  return profile === null ? element.presentation : element.presentation[profile]
+}
+
+export function getPresentationProfile (element) {
+  if (!Object.hasOwn(element.presentation, 'desktop')) return null
+  const profile = screen.dense ? `mobile-${screen.orientation}` : 'desktop'
+  return Object.hasOwn(element.presentation, profile) ? profile : 'desktop'
+}
+
+export function setRequestedGeometry (path, requested) {
+  const element = getElement(path)
+  if (requested === null) delete element.requestedGeometry
+  else element.requestedGeometry = requested
+}
+
+function localStorage () {
+  const storage = globalThis.localStorage
+  if (!storage) throw new Error('localStorage is unavailable')
+  return storage
+}
+
+function createPersistence (option = 'qe-layout') {
+  if (option === false) return null
+  if (typeof option === 'string') {
+    assert.that(option, key => key.trim().length > 0, 'Persistence key must not be empty')
+    return {
+      load: () => JSON.parse(localStorage().getItem(option)),
+      save: configuration => localStorage().setItem(option, JSON.stringify(configuration))
+    }
+  }
+  assert.that(option, is.plainObject, 'Invalid layout persistence option')
+  assert.that(option.load, value => typeof value === 'function', 'Persistence load must be a function')
+  assert.that(option.save, value => typeof value === 'function', 'Persistence save must be a function')
+  return option
+}
+
+function serializableConfiguration (configuration) {
+  return JSON.parse(JSON.stringify(configuration, (key, value) => {
+    if (typeof value === 'function' || typeof value === 'symbol') {
+      throw new TypeError(`Layout property "${key}" cannot be serialized`)
+    }
+    return value
+  }))
+}
+
+async function save () {
+  if (!persistence) return
+  await persistence.save(serializableConfiguration(state.value))
+}
+
+async function load () {
+  if (!persistence) return false
+  const configuration = await persistence.load()
+  if (configuration == null) return false
+  assert.that(configuration, is.plainObject, 'Persisted layout configuration must be a plain object')
+  applyConfiguration(serializableConfiguration(configuration), true)
+  return true
 }
 
 function getElement (path) {
@@ -121,16 +206,63 @@ function getElement (path) {
 }
 
 function show (path) {
-  getElement(path).visible = true
+  const element = getElement(path)
+  if (isWindow(element)) clearMinimized(element)
+  element.visible = true
 }
 
 function hide (path) {
-  getElement(path).visible = false
+  const element = getElement(path)
+  element.visible = false
+  if (isWindow(element)) element.minimized = false
 }
 
 function toggle (path) {
   const element = getElement(path)
+  if (isWindow(element) && element.minimized) {
+    clearMinimized(element)
+    return
+  }
   element.visible = !element.visible
+}
+
+function isWindow (element) {
+  return state.value.page.windows.includes(element)
+}
+
+function getWindow (path) {
+  const element = getElement(path)
+  assert.that(element, isWindow, `Element is not a window: ${path}`)
+  return element
+}
+
+function minimize (path) {
+  const window = getWindow(path)
+  if (window.visible && !window.minimized && getPresentation(window).minimizable === true) {
+    window.minimized = true
+  }
+}
+
+function maximize (path) {
+  const window = getWindow(path)
+  const presentation = getPresentation(window)
+  if (window.visible && !window.minimized && !window.maximized &&
+      (presentation.type ?? 'floating') === 'floating' && presentation.maximizable !== false) {
+    window.maximized = true
+    focusElement(window)
+  }
+}
+
+function clearMinimized (window) {
+  if (!window.minimized) return
+  window.minimized = false
+  focusElement(window)
+}
+
+function restore (path) {
+  const window = getWindow(path)
+  if (window.minimized) clearMinimized(window)
+  else window.maximized = false
 }
 
 function setCurrent (windowId, widgetId) {
@@ -141,8 +273,12 @@ function setCurrent (windowId, widgetId) {
 
 function focus (path) {
   const element = getElement(path)
+  assert.that(element, value => getPageElements(state.value.page).includes(value), `Element cannot be focused: ${path}`)
+  focusElement(element)
+}
+
+function focusElement (element) {
   const elements = getPageElements(state.value.page)
-  assert.that(element, value => elements.includes(value), `Element cannot be focused: ${path}`)
   elements.sort((a, b) => a.zIndex - b.zIndex)
   if (elements.at(-1) === element) return
   elements.splice(elements.indexOf(element), 1)
@@ -155,17 +291,26 @@ function focus (path) {
 const layout = readonly({
   state,
   configure,
+  save,
+  load,
   getPresentation,
   show,
   hide,
   toggle,
+  minimize,
+  maximize,
+  restore,
   setCurrent,
   focus
 })
 
 export function setupLayout (configuration = {}) {
   assert.that(state.value, value => value === null, 'Layout is already initialized')
-  configure(configuration)
+  assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
+  const { persistence: option, ...initialConfiguration } = configuration
+  const implementation = createPersistence(option)
+  configure(initialConfiguration)
+  persistence = implementation
   return layout
 }
 

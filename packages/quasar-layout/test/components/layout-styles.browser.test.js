@@ -76,7 +76,7 @@ describe('layout styles', () => {
   }
 
   function findHandle () {
-    return host.querySelector('.qe-drag-handle')
+    return host.querySelector('.qe-window-draggable, .qe-drag-handle')
   }
 
   function findWindow () {
@@ -117,8 +117,8 @@ describe('layout styles', () => {
   })
 
   describe('drag handle', () => {
-    it.each(['window', 'sticky'])('applies handle styles to a %s', async type => {
-      await mount(type)
+    it('applies handle styles to a sticky', async () => {
+      await mount('sticky')
       const handle = findHandle()
       const style = globalThis.getComputedStyle(handle)
       expect(handle.getBoundingClientRect().height).toBe(20)
@@ -130,8 +130,8 @@ describe('layout styles', () => {
       expect(style.touchAction).toBe('none')
       expect(style.userSelect).toBe('none')
     })
-    it.each(['window', 'sticky'])('renders the grip indicator on a %s', async type => {
-      await mount(type)
+    it('renders the grip indicator on a sticky', async () => {
+      await mount('sticky')
       const style = globalThis.getComputedStyle(findHandle(), '::before')
       expect(style.width).toBe('32px')
       expect(style.height).toBe('4px')
@@ -156,7 +156,10 @@ describe('layout styles', () => {
       await nextTick()
       expect(handle.classList.contains('qe-dragging')).toBe(true)
       expect(globalThis.getComputedStyle(handle).cursor).toBe('grabbing')
-      expect(globalThis.getComputedStyle(handle, '::before').opacity).toBe('0.7')
+      const gripStyle = type === 'window'
+        ? globalThis.getComputedStyle(handle.querySelector('.qe-window-grip'))
+        : globalThis.getComputedStyle(handle, '::before')
+      expect(gripStyle.opacity).toBe('0.7')
       dispatch(handle, 'pointerup', 80, 80)
       await nextTick()
       expect(handle.classList.contains('qe-dragging')).toBe(false)

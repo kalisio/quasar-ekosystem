@@ -100,7 +100,7 @@ describe('useOverlayGeometry', () => {
 
     const Overlay = {
       setup () {
-        overlay = useOverlayGeometry(element, presentation, enabled, resizeOptions)
+        overlay = useOverlayGeometry(element, presentation, enabled, { resizeOptions })
         return () => rendered.value
           ? h('div', {
             key: elementKey.value,

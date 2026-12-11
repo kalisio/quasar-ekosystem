@@ -98,13 +98,14 @@ describe('layout stacking', () => {
     }
   }
 
-  function createWindow () {
+  function createWindow (presentation = {}, id = 'window') {
     return {
-      id: 'window',
+      id,
       presentation: {
         type: 'floating',
         width: '100%',
-        height: '100%'
+        height: '100%',
+        ...presentation
       },
       widgets: [{
         id: 'widget',
@@ -113,14 +114,15 @@ describe('layout stacking', () => {
     }
   }
 
-  function createSticky () {
+  function createSticky (presentation = {}, id = 'sticky') {
     return {
-      id: 'sticky',
+      id,
       component: 'TestContent',
-      props: { label: 'sticky' },
+      props: { label: id },
       presentation: {
         position: 'center',
-        expand: true
+        expand: true,
+        ...presentation
       }
     }
   }
@@ -171,14 +173,14 @@ describe('layout stacking', () => {
     await nextTick()
   }
 
-  async function mount (configuration = {}) {
+  async function mount (configuration = {}, alwaysOnTop = false) {
     layout.configure({
       view: 'hHh Lpr fFf',
-      ...configuration,
       page: {
         windows: [createWindow()],
-        stickies: [createSticky()]
-      }
+        stickies: [alwaysOnTop ? createSticky({ alwaysOnTop }) : createSticky()]
+      },
+      ...configuration
     })
     app = createApp(QeLayout)
     app.use(Quasar)
@@ -198,6 +200,79 @@ describe('layout stacking', () => {
   beforeAll(async () => {
     layout = setupLayout()
     await page.viewport(1000, 800)
+  })
+
+  describe('always-on-top overlays', () => {
+    it('keeps focus order within each level when focusing across levels', async () => {
+      await mount({
+        page: {
+          windows: [createWindow(), createWindow({ alwaysOnTop: true }, 'top-window')],
+          stickies: [createSticky(), createSticky({ alwaysOnTop: true }, 'top-sticky')]
+        }
+      })
+      const [window, topWindow] = host.querySelectorAll('.qe-window')
+      const [sticky, topSticky] = host.querySelectorAll('.qe-sticky')
+      const point = getCenter(window)
+      for (const element of [topWindow, sticky, topSticky]) {
+        expect(containsPoint(element, point)).toBe(true)
+      }
+      await expectOnTop(topSticky, point)
+      await focus('window')
+      await expectOnTop(topSticky, point)
+      layout.focus('page.windows.top-window')
+      await nextTick()
+      await expectOnTop(topWindow, point)
+      await focus('sticky')
+      await expectOnTop(topWindow, point)
+      layout.hide('page.windows.top-window')
+      await nextTick()
+      await expectOnTop(topSticky, point)
+      layout.hide('page.stickies.top-sticky')
+      await nextTick()
+      await expectOnTop(sticky, point)
+      await focus('window')
+      await expectOnTop(window, point)
+    })
+
+    it('keeps a top sticky accessible over a focused maximized window', async () => {
+      await mount({
+        page: {
+          windows: [createWindow({ width: 400, height: 300, maximizable: true, minimizable: true })],
+          stickies: [createSticky({ alwaysOnTop: true })]
+        }
+      })
+      const sticky = find('.qe-sticky')
+      const window = find('.qe-window')
+      layout.maximize('page.windows.window')
+      await nextTick()
+      expectOverlap(sticky)
+      expect(layout.state.page.windows[0].maximized).toBe(true)
+      await expectOnTop(sticky)
+      layout.minimize('page.windows.window')
+      await nextTick()
+      expect(window.getClientRects()).toHaveLength(0)
+      await expectOnTop(sticky)
+      layout.restore('page.windows.window')
+      await nextTick()
+      expectOverlap(sticky)
+      expect(layout.state.page.windows[0]).toMatchObject({ maximized: true, minimized: false, zIndex: 2 })
+      await expectOnTop(sticky)
+    })
+
+    it('updates effective stacking after workspace reconfiguration', async () => {
+      const window = createWindow({ alwaysOnTop: true })
+      const sticky = createSticky()
+      await mount({ page: { windows: [window], stickies: [sticky] } })
+      await expectOnTop(find('.qe-window'))
+      const additional = Array.from({ length: 5 }, (_, index) => createSticky({}, `sticky-${index}`))
+      layout.configure({ page: { windows: [window], stickies: [sticky, ...additional] } })
+      await nextTick()
+      await expectOnTop(find('.qe-window'))
+      expect(layout.state.page.windows[0].zIndex).toBe(1)
+      layout.configure({ page: { windows: [createWindow()], stickies: [sticky] } })
+      await nextTick()
+      await expectOnTop(find('.qe-sticky'))
+    })
   })
 
   beforeEach(() => {
@@ -238,10 +313,10 @@ describe('layout stacking', () => {
   })
 
   describe('header and footer', () => {
-    it('keeps focused overlays below the header', async () => {
+    it.each([false, true])('keeps focused overlays below the header (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({
         header: createContent('header', '60px')
-      })
+      }, alwaysOnTop)
       const header = find('.q-header')
       const workspace = find('.qe-page-workspace')
       await expect.poll(() => {
@@ -253,10 +328,10 @@ describe('layout stacking', () => {
       await focus('sticky')
       await expectOnTop(header)
     })
-    it('keeps focused overlays above the footer', async () => {
+    it.each([false, true])('keeps focused overlays above the footer (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({
         footer: createContent('footer', '50px')
-      })
+      }, alwaysOnTop)
       const footer = find('.q-footer')
       const workspace = find('.qe-page-workspace')
       await expect.poll(() => {
@@ -271,7 +346,9 @@ describe('layout stacking', () => {
   })
 
   describe('overlay drawers', () => {
-    it.each(['left', 'right'])('keeps the %s drawer above focused overlays', async side => {
+    it.each([
+      ['left', false], ['right', false], ['left', true], ['right', true]
+    ])('keeps the %s drawer above focused overlays (alwaysOnTop: %s)', async (side, alwaysOnTop) => {
       await mount({
         drawers: {
           [side]: {
@@ -283,7 +360,7 @@ describe('layout stacking', () => {
             visible: false
           }
         }
-      })
+      }, alwaysOnTop)
       const workspace = find('.qe-page-workspace')
       const initialWidth = workspace.getBoundingClientRect().width
       layout.show(`drawers.${side}`)
@@ -305,8 +382,8 @@ describe('layout stacking', () => {
   })
 
   describe('menu', () => {
-    it('keeps a native menu above focused overlays', async () => {
-      await mount()
+    it.each([false, true])('keeps a native menu above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+      await mount({}, alwaysOnTop)
       await focus('window')
       menu.value = true
       await expect.poll(() => findGlobal('[data-testid="menu"]')).not.toBeNull()
@@ -329,8 +406,8 @@ describe('layout stacking', () => {
   })
 
   describe('dialog', () => {
-    it('keeps a native dialog above focused overlays', async () => {
-      await mount()
+    it.each([false, true])('keeps a native dialog above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+      await mount({}, alwaysOnTop)
       await focus('window')
       dialog.value = true
       await expect.poll(() => findGlobal('[data-testid="dialog"]')).not.toBeNull()
@@ -349,8 +426,8 @@ describe('layout stacking', () => {
       await expect.poll(() => findGlobal('[data-testid="dialog"]')).toBeNull()
       await expectOnTop(find('.qe-sticky'), point)
     })
-    it('keeps the dialog backdrop above the workspace', async () => {
-      await mount()
+    it.each([false, true])('keeps the dialog backdrop above the workspace (alwaysOnTop: %s)', async alwaysOnTop => {
+      await mount({}, alwaysOnTop)
       await focus('window')
       dialog.value = true
       await expect.poll(() => findGlobal('.q-dialog__backdrop')).not.toBeNull()
@@ -371,8 +448,8 @@ describe('layout stacking', () => {
   })
 
   describe('tooltip', () => {
-    it('keeps a native tooltip above focused overlays', async () => {
-      await mount()
+    it.each([false, true])('keeps a native tooltip above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+      await mount({}, alwaysOnTop)
       await focus('window')
       tooltip.value = true
       await expect.poll(() => findGlobal('.q-tooltip')).not.toBeNull()

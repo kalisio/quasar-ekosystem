@@ -1,8 +1,10 @@
+import { page, userEvent } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
+import { QeWindowDock } from '../../src/components/index.js'
 
 describe('QeWindow', () => {
   let app, host, layout
@@ -69,7 +71,7 @@ describe('QeWindow', () => {
   }
 
   async function drag (dx, dy) {
-    const handle = find('.qe-drag-handle')
+    const handle = find('.qe-window-draggable')
     let captured = false
     vi.spyOn(handle, 'setPointerCapture').mockImplementation(() => {
       captured = true
@@ -97,9 +99,9 @@ describe('QeWindow', () => {
     await nextTick()
   }
 
-  async function mount (windows) {
+  async function mount (windows, stickies = []) {
     layout.configure({
-      page: { windows }
+      page: { windows, stickies }
     })
     app = createApp({
       setup () {
@@ -118,6 +120,7 @@ describe('QeWindow', () => {
     })
     app.use(Quasar)
     app.component('TestWidget', TestWidget)
+    app.component('QeWindowDock', QeWindowDock)
     app.mount(host)
     await nextTick()
     await expect.poll(() => {
@@ -150,6 +153,16 @@ describe('QeWindow', () => {
   })
 
   describe('structure', () => {
+    it('renders the window label and icon independently of its widget', async () => {
+      await mount([createWindow({}, { label: 'Window title', icon: 'info' })])
+      expect(find('.qe-window-label').textContent).toBe('Window title')
+      expect(find('.qe-window-title .q-icon').textContent).toBe('info')
+    })
+    it('uses the window id when no label is provided', async () => {
+      await mount([createWindow()])
+      expect(find('.qe-window-label').textContent).toBe('window')
+      expect(find('.qe-window-title .q-icon')).toBeNull()
+    })
     it('renders a window with a single widget', async () => {
       await mount([createWindow()])
       expect(findWindow()).not.toBeNull()
@@ -189,6 +202,125 @@ describe('QeWindow', () => {
       expect(findWindow()).not.toBeNull()
       expect(find('.q-tabs')).toBeNull()
       expect(find('.qe-window-widget')).toBeNull()
+    })
+  })
+
+  describe('closing', () => {
+    it.each(['floating', 'pane', 'bottom-sheet', 'side-sheet'])('closes a %s by default', async type => {
+      await mount([createWindow({ type })])
+      await page.getByRole('button', { name: 'Close window' }).click()
+      expect(layout.state.page.windows[0].visible).toBe(false)
+      expect(findWindow().style.display).toBe('none')
+    })
+    it('allows closing to be disabled on a draggable and resizable window', async () => {
+      await mount([createWindow({ closable: false, draggable: true, resizable: true })])
+      expect(find('[aria-label="Close window"]')).toBeNull()
+      expect(find('.qe-window-grip')).not.toBeNull()
+      expect(find('.qe-resize-handle')).not.toBeNull()
+    })
+    it('closes from the keyboard and preserves widget state when reopened', async () => {
+      await mount([createWindow({ draggable: true, resizable: true })])
+      findWidget('widget').click()
+      const button = find('[aria-label="Close window"]')
+      button.focus()
+      expect(document.activeElement).toBe(button)
+      await userEvent.keyboard('{Enter}')
+      expect(layout.state.page.windows[0].visible).toBe(false)
+      layout.show('page.windows.window')
+      await nextTick()
+      expect(findWidget('widget').textContent).toBe('widget: 1')
+    })
+  })
+
+  describe('title-bar controls', () => {
+    it.each([
+      [false, false, false, []],
+      [false, false, true, ['Close']],
+      [false, true, false, ['Maximize']],
+      [false, true, true, ['Maximize', 'Close']],
+      [true, false, false, ['Minimize']],
+      [true, false, true, ['Minimize', 'Close']],
+      [true, true, false, ['Minimize', 'Maximize']],
+      [true, true, true, ['Minimize', 'Maximize', 'Close']]
+    ])('lays out controls with minimize=%s, maximize=%s, close=%s', async (minimizable, maximizable, closable, actions) => {
+      await mount([createWindow({ minimizable, maximizable, closable })])
+      const controls = find('.qe-window-controls')
+      expect(Boolean(controls)).toBe(actions.length > 0)
+      const buttons = Array.from(controls?.querySelectorAll('button') ?? [])
+      expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(actions.map(action => `${action} window`))
+      expect(find('.qe-window-label').textContent).toBe('window')
+      expect(find('.qe-window-title-area').getBoundingClientRect().height).toBe(28)
+      buttons.forEach((button, index) => {
+        const bounds = button.getBoundingClientRect()
+        const icon = button.querySelector('svg').getBoundingClientRect()
+        expect([bounds.width, bounds.height]).toEqual([24, 24])
+        expect([icon.width, icon.height]).toEqual([16, 16])
+        expect(icon.left - bounds.left).toBeCloseTo(4)
+        expect(icon.top - bounds.top).toBeCloseTo(4)
+        if (index > 0) expect(bounds.left - buttons[index - 1].getBoundingClientRect().right).toBeCloseTo(4)
+      })
+    })
+
+    it('defaults to maximize and close for floating windows', async () => {
+      await mount([createWindow()])
+      await expect.element(page.getByRole('button', { name: 'Maximize window' })).toBeVisible()
+      await expect.element(page.getByRole('button', { name: 'Close window' })).toBeVisible()
+    })
+  })
+
+  describe('minimization', () => {
+    it('requires opting in to show a minimize button', async () => {
+      await mount([createWindow()])
+      await expect.element(page.getByRole('button', { name: 'Minimize window' })).not.toBeInTheDocument()
+    })
+
+    it('restores one window at a time from the dock and preserves pane and widget state', async () => {
+      await mount([
+        createWindow({ type: 'pane', width: 200, minimizable: true }, {
+          id: 'pane',
+          label: 'Toolbox',
+          icon: 'info',
+          widgets: [createWidget('tools'), createWidget('other')],
+          current: 'other'
+        }),
+        createWindow({ minimizable: true })
+      ], [{ id: 'dock', component: 'QeWindowDock', presentation: { draggable: true } }])
+      const content = find('.qe-page-content')
+      const dock = page.getByRole('group', { name: 'Minimized windows' })
+      const [pane, window] = layout.state.page.windows
+      expect(content.getBoundingClientRect().width).toBe(600)
+      findWidget('other').click()
+      await page.getByRole('button', { name: 'Minimize Toolbox' }).click()
+      await page.getByRole('button', { name: 'Minimize window' }).click()
+      expect(pane.minimized).toBe(true)
+      expect(window.minimized).toBe(true)
+      expect(content.getBoundingClientRect().width).toBe(800)
+      const paneButton = dock.getByRole('button', { name: 'Restore Toolbox' })
+      await expect.element(paneButton).toBeVisible()
+      expect(find('.qe-window-dock-button .q-icon').textContent).toBe('info')
+      const sticky = find('.qe-sticky')
+      const grip = sticky.querySelector('.qe-drag-handle')
+      const stickyOffset = () => sticky.getBoundingClientRect().left - content.getBoundingClientRect().left
+      const start = stickyOffset()
+      await userEvent.pointer({ target: grip, keys: '[MouseLeft>]' })
+      try {
+        await userEvent.pointer({ target: grip, coords: { x: 10, y: 5 } })
+      } finally {
+        await userEvent.pointer('[/MouseLeft]')
+      }
+      expect(stickyOffset()).toBeLessThan(start)
+      await paneButton.click()
+      expect(pane.minimized).toBe(false)
+      expect(window.minimized).toBe(true)
+      expect(content.getBoundingClientRect().width).toBe(600)
+      expect(pane.current).toBe('other')
+      expect(findWidget('other').textContent).toBe('other: 1')
+      find('.qe-window-dock-button').focus()
+      await userEvent.keyboard('{Enter}')
+      expect(window.minimized).toBe(false)
+      await page.getByRole('button', { name: 'Close window' }).click()
+      await expect.element(dock.getByRole('button')).not.toBeInTheDocument()
+      expect(layout.state.page.stickies[0].visible).toBe(true)
     })
   })
 
@@ -274,6 +406,67 @@ describe('QeWindow', () => {
   })
 
   describe('widgets', () => {
+    it('uses horizontal tabs by default and shows icons or initials at the same size in vertical tabs', async () => {
+      const widgets = [createWidget('first', 'First'), createWidget('second', 'Second')]
+      const longLabel = 'Production release approvals and outstanding cross-team dependencies'
+      await mount([
+        createWindow({}, { id: 'horizontal', widgets }),
+        createWindow({ navigation: { orientation: 'vertical', props: { dense: true } } }, {
+          widgets: [
+            { ...createWidget('icon', 'Release checks'), icon: 'info', tab: { label: 'Ignored visible label' } },
+            { ...createWidget('initials', longLabel), tab: { label: '' } },
+            createWidget('asset-library', '   ')
+          ]
+        })
+      ])
+      expect(find('.q-tabs--horizontal').getAttribute('aria-orientation')).toBe('horizontal')
+      const vertical = find('.q-tabs--vertical')
+      expect(vertical.getAttribute('aria-orientation')).toBe('vertical')
+      expect(vertical.classList.contains('q-tabs--dense')).toBe(true)
+      const icon = vertical.querySelector('[aria-label="Release checks"]')
+      const initials = vertical.querySelector(`[aria-label="${longLabel}"]`)
+      const fallback = vertical.querySelector('[aria-label="asset-library"]')
+      expect(icon.querySelector('.q-tab__label')).toBeNull()
+      expect(icon.querySelector('.q-tab__icon').textContent).toBe('info')
+      expect(initials.querySelector('.q-tab__label').textContent).toBe('PR')
+      expect(fallback.querySelector('.q-tab__label').textContent).toBe('AL')
+      const size = tab => {
+        const { width, height } = tab.getBoundingClientRect()
+        return { width, height }
+      }
+      expect(size(initials)).toEqual(size(icon))
+      expect(size(fallback)).toEqual(size(icon))
+      const tab = page.getByRole('tab', { name: longLabel })
+      await tab.hover()
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent(longLabel)
+      await tab.click()
+      await nextTick()
+      expect(findWidget(longLabel)).not.toBeNull()
+    })
+
+    it('selects widgets from the dropdown and preserves their local state', async () => {
+      await mount([createWindow({ navigation: { mode: 'menu' } }, {
+        widgets: [createWidget('first', 'First'), createWidget('second', 'Second')]
+      })])
+      expect(find('.q-tabs')).toBeNull()
+      findWidget('First').click()
+      await page.getByRole('button', { name: 'Select widget: First' }).click()
+      const option = page.getByRole('button', { name: 'Second', exact: true })
+      await option.click()
+      await expect.element(page.getByRole('button', { name: 'Select widget: Second' })).toBeVisible()
+      expect(layout.state.page.windows[0].current).toBe('second')
+      expect(findWidget('Second')).not.toBeNull()
+      await page.getByRole('button', { name: 'Select widget: Second' }).click()
+      await page.getByRole('button', { name: 'First', exact: true }).click()
+      await expect.poll(() => findWidget('First')?.textContent).toBe('First: 1')
+    })
+
+    it('hides the dropdown when only one widget is available', async () => {
+      await mount([createWindow({ navigation: { mode: 'menu' } })])
+      expect(find('.qe-window-widget-menu')).toBeNull()
+      expect(findWidget('widget')).not.toBeNull()
+    })
+
     it('selects the first widget by default', async () => {
       await mount([createWindow({}, {
         widgets: [
@@ -367,39 +560,39 @@ describe('QeWindow', () => {
   describe('dragging', () => {
     it('does not render a drag handle by default', async () => {
       await mount([createWindow()])
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
     })
     it('renders a drag handle for draggable floating windows', async () => {
       await mount([createWindow({
         type: 'floating',
         draggable: true
       })])
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
     })
     it('supports dragging with the default presentation type', async () => {
       await mount([createWindow({ draggable: true })])
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
     })
     it('does not render a drag handle for panes', async () => {
       await mount([createWindow({
         type: 'pane',
         draggable: true
       })])
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
     })
     it('does not render a drag handle for bottom sheets', async () => {
       await mount([createWindow({
         type: 'bottom-sheet',
         draggable: true
       })])
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
     })
     it('does not render a drag handle for side sheets', async () => {
       await mount([createWindow({
         type: 'side-sheet',
         draggable: true
       })])
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
     })
     it('moves a floating window', async () => {
       await mount([createWindow({

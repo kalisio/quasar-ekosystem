@@ -1,6 +1,17 @@
-function counter (id, label, description) {
-  return { id, label, component: 'CounterWidget', props: { label, description } }
+function counter (id, label, description, icon) {
+  return { id, label, icon, component: 'CounterWidget', props: { label, description } }
 }
+
+const gridIcon = 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'
+const notesIcon = 'M4 3h16v18H4z M7 7v2h10V7z M7 11v2h10v-2z M7 15v2h7v-2z'
+const chartIcon = 'M3 19h18v2H3z M5 10h3v7H5z M10 3h3v14h-3z M15 7h3v10h-3z'
+const checklistIcon = 'M3 4h3v3H3z M8 4h13v3H8z M3 10h3v3H3z M8 10h13v3H8z M3 16h3v3H3z M8 16h13v3H8z'
+const clockIcon = 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M11 6h2v5h5v2h-7z'
+
+const toolboxWidgets = [
+  counter('tools', 'Asset catalog', 'Count assets reviewed for this release.', gridIcon),
+  counter('favorites', 'Frequently used assets and saved references for the release team', 'Count references added to the release checklist.')
+]
 
 export const initialLayout = {
   view: 'hHh LpR fFf',
@@ -30,36 +41,52 @@ export const initialLayout = {
     windows: [
       {
         id: 'toolbox',
-        widgets: [counter('tools', 'Toolbox', 'This counter lives in a pane. Use Elements to hide and reopen it.')],
+        label: 'Release assets',
+        icon: gridIcon,
+        widgets: toolboxWidgets,
         presentation: {
-          desktop: { type: 'pane', placement: 'left', width: 208 },
-          'mobile-portrait': { type: 'pane', placement: 'top', height: 152 },
-          'mobile-landscape': { type: 'pane', placement: 'left', width: 172 }
+          desktop: { type: 'pane', placement: 'left', width: 208, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
+          'mobile-portrait': { type: 'pane', placement: 'top', height: 152, minimizable: true, navigation: { orientation: 'horizontal', props: { dense: true } } },
+          'mobile-landscape': { type: 'pane', placement: 'left', width: 172, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
         }
       },
       {
         id: 'notes',
-        widgets: [counter('notes', 'Notes', 'On desktop, drag the grip to move this window or drag an edge to resize it.')],
+        label: 'Release handoff: outstanding decisions, approval owners and partner commitments',
+        icon: notesIcon,
+        widgets: [
+          counter('notes', 'Meeting notes', 'Count meetings summarized for the release team.', notesIcon),
+          counter('scratch', 'Unresolved handoff questions and decisions awaiting approval from partner teams', 'Count open questions the team has reviewed.', checklistIcon)
+        ],
         presentation: {
-          desktop: { type: 'floating', placement: 'left', width: '59%', height: 252, draggable: true, resizable: true, minWidth: 200, minHeight: 160 },
-          'mobile-portrait': { type: 'side-sheet', placement: 'right', width: '58%' },
-          'mobile-landscape': { type: 'side-sheet', placement: 'right', width: '45%' }
+          desktop: { type: 'floating', placement: 'left', width: '59%', height: 252, draggable: true, resizable: true, minimizable: true, maximizable: true, minWidth: 200, minHeight: 160, navigation: { mode: 'menu' } },
+          'mobile-portrait': { type: 'side-sheet', placement: 'right', width: '58%', minimizable: true, navigation: { mode: 'menu' } },
+          'mobile-landscape': { type: 'side-sheet', placement: 'right', width: '45%', minimizable: true, navigation: { mode: 'menu' } }
         }
       },
       {
         id: 'activity',
+        label: 'Production deployments and release readiness',
+        icon: chartIcon,
         widgets: [
-          counter('first', 'First', 'Switch to the Second tab and back to see this count preserved.'),
-          counter('second', 'Second', 'This tab has its own counter.')
+          counter('first', 'Overview', 'Count milestones reviewed today.', chartIcon),
+          counter('second', 'Release checklist and outstanding cross-team dependencies', 'Count release dependencies the team has reviewed.'),
+          counter('history', 'Deployment history for production and staging environments', 'Count deployment records investigated.', clockIcon)
         ],
         presentation: {
-          desktop: { type: 'floating', placement: 'right', width: '51%', height: 310, draggable: true, resizable: true, minWidth: 220, minHeight: 180 },
-          'mobile-portrait': { type: 'bottom-sheet', height: '55%' },
-          'mobile-landscape': { type: 'bottom-sheet', height: '58%' }
+          desktop: { type: 'floating', placement: 'right', width: '51%', height: 310, draggable: true, resizable: true, minimizable: true, maximizable: true, minWidth: 220, minHeight: 180, navigation: { orientation: 'auto', props: { dense: true } } },
+          'mobile-portrait': { type: 'bottom-sheet', height: '55%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } },
+          'mobile-landscape': { type: 'bottom-sheet', height: '58%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } }
         }
       }
     ],
     stickies: [
+      {
+        id: 'window-dock',
+        component: 'QeWindowDock',
+        props: { width: 'clamp(180px, 30%, 300px)' },
+        presentation: { position: 'bottom', offset: [0, 12], draggable: true, alwaysOnTop: true }
+      },
       {
         id: 'drag-note',
         component: 'StickyNote',

@@ -3,6 +3,7 @@ import { createApp, h, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
+import { getBreakpoint } from '../../src/runtime/breakpoint.js'
 import QePage from '../../src/components/QePage.vue'
 
 describe('layout resize', () => {
@@ -10,7 +11,12 @@ describe('layout resize', () => {
 
   const TestWidget = {
     setup () {
-      return () => h('div', 'Widget content')
+      const breakpoint = getBreakpoint()
+      return () => h('div', {
+        'data-breakpoint': breakpoint.name,
+        'data-width': breakpoint.width,
+        'data-height': breakpoint.height
+      }, 'Widget content')
     }
   }
 
@@ -79,7 +85,7 @@ describe('layout resize', () => {
   }
 
   async function drag (dx, dy) {
-    await interact(find('.qe-drag-handle'), dx, dy)
+    await interact(find('.qe-window-draggable'), dx, dy)
   }
 
   async function resize (direction, dx, dy) {
@@ -88,10 +94,12 @@ describe('layout resize', () => {
 
   async function mount (
     presentation = { draggable: true, resizable: true },
-    options = {}
+    options = {},
+    pageOptions = {}
   ) {
     layout.configure({
       page: {
+        ...pageOptions,
         windows: [{
           id: 'window',
           presentation: {
@@ -149,7 +157,7 @@ describe('layout resize', () => {
   }
 
   beforeAll(async () => {
-    layout = setupLayout()
+    layout = setupLayout({ persistence: 'test-layout-resize' })
     await page.viewport(1000, 800)
   })
 
@@ -179,7 +187,7 @@ describe('layout resize', () => {
     })
     it('supports resizing without dragging', async () => {
       await mount({ resizable: true })
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
       expect(host.querySelectorAll('.qe-resize-handle')).toHaveLength(8)
       await resize('left', -50, 0)
       expect(getGeometry()).toEqual({
@@ -188,7 +196,7 @@ describe('layout resize', () => {
     })
     it('supports dragging without resizing', async () => {
       await mount({ draggable: true })
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
       expect(host.querySelectorAll('.qe-resize-handle')).toHaveLength(0)
     })
     it.each(['pane', 'bottom-sheet', 'side-sheet'])('does not allow resizing a %s', async type => {
@@ -366,6 +374,137 @@ describe('layout resize', () => {
   })
 
   describe('combined interactions', () => {
+    it('changes automatic navigation at the container boundary without remounting the active widget', async () => {
+      await mount({
+        placement: 'left',
+        resizable: true,
+        navigation: { orientation: 'auto' }
+      }, {
+        widgets: [
+          { id: 'first', component: 'TestWidget' },
+          { id: 'second', label: 'Deployment history', component: 'TestWidget' }
+        ]
+      })
+      const orientation = () => find('.qe-window-tabs').getAttribute('aria-orientation')
+      const tab = () => find('.q-tab[aria-selected="true"] .q-tab__label')
+      await page.getByRole('tab', { name: 'Deployment history' }).click()
+      const activeWidget = find('.qe-window-widget [data-breakpoint]')
+      expect(orientation()).toBe('horizontal')
+      expect(tab().textContent).toBe('Deployment history')
+      await resize('right', 276, 0)
+      expect(getGeometry().width).toBe(476)
+      expect(orientation()).toBe('horizontal')
+      await resize('right', 4, 0)
+      expect(getGeometry().width).toBe(480)
+      await expect.poll(orientation).toBe('vertical')
+      expect(tab().textContent).toBe('DH')
+      expect(find('.qe-window-widget [data-breakpoint]')).toBe(activeWidget)
+      expect(layout.state.page.windows[0].current).toBe('second')
+      await resize('right', -4, 0)
+      await expect.poll(orientation).toBe('horizontal')
+      expect(tab().textContent).toBe('Deployment history')
+      expect(find('.qe-window-widget [data-breakpoint]')).toBe(activeWidget)
+    })
+
+    it('updates the widget panel breakpoint through native window resize and maximize', async () => {
+      await mount({ draggable: true, resizable: true }, {}, { component: 'TestWidget' })
+      const readBreakpoint = selector => {
+        const { breakpoint, width, height } = find(`${selector} [data-breakpoint]`).dataset
+        return { breakpoint, width: Number(width), height: Number(height) }
+      }
+      const widget = () => readBreakpoint('.qe-window-widget')
+      await expect.poll(() => readBreakpoint('.qe-page-content')).toEqual({ breakpoint: 'lg', width: 800, height: 600 })
+      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 200, height: 115 })
+
+      await drag(-250, 150)
+      await resize('bottom-right', 160, 40)
+      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 360, height: 155 })
+
+      await page.getByRole('button', { name: 'Maximize window' }).click()
+      await expect.poll(widget).toEqual({ breakpoint: 'lg', width: 800, height: 565 })
+      await page.getByRole('button', { name: 'Restore window' }).click()
+      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 360, height: 155 })
+      find('.qe-window-widget').style.paddingInline = '24px'
+      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 312, height: 155 })
+
+      layout.configure({
+        page: {
+          component: 'TestWidget',
+          windows: [{
+            id: 'pane',
+            presentation: { type: 'pane', width: 210 },
+            widgets: [{ id: 'widget', component: 'TestWidget' }]
+          }]
+        }
+      })
+      await expect.poll(() => readBreakpoint('.qe-page-content')).toEqual({ breakpoint: 'md', width: 590, height: 600 })
+      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 210, height: 565 })
+    })
+
+    it('saves requested geometry and restores it under different workspace bounds', async () => {
+      globalThis.localStorage.removeItem('test-layout-resize')
+      try {
+        await mountCentered()
+        await resize('bottom-right', 100, 100)
+        const requested = { x: 350, y: 150, width: 300, height: 250 }
+        host.style.width = '200px'
+        host.style.height = '180px'
+        const constrained = { x: 0, y: 0, width: 200, height: 180 }
+        await expect.poll(getGeometry).toEqual(constrained)
+        expect(globalThis.localStorage.getItem('test-layout-resize')).toBeNull()
+        await layout.save()
+        const { page: savedPage } = JSON.parse(globalThis.localStorage.getItem('test-layout-resize'))
+        expect(savedPage.windows[0].requestedGeometry).toMatchObject(requested)
+        expect(savedPage.windows[0].presentation).toMatchObject({ width: 200, height: 150 })
+        layout.configure({})
+        await nextTick()
+        expect(await layout.load()).toBe(true)
+        await expect.poll(getGeometry).toEqual(constrained)
+        host.style.width = '800px'
+        host.style.height = '600px'
+        await expect.poll(getGeometry).toEqual(requested)
+      } finally {
+        globalThis.localStorage.removeItem('test-layout-resize')
+      }
+    })
+
+    it('restores a minimized maximized window before restoring its interactive geometry', async () => {
+      await mountCentered({ minimizable: true, maximizable: true })
+      await resize('bottom-right', 40, 30)
+      const beforeMaximize = getGeometry()
+      await page.getByRole('button', { name: 'Maximize window' }).click()
+      expect(getGeometry()).toEqual({ x: 0, y: 0, width: 800, height: 600 })
+      expect(find('.qe-resize-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
+      await page.getByRole('button', { name: 'Minimize window' }).click()
+      expect(layout.state.page.windows[0]).toMatchObject({ minimized: true, maximized: true })
+      layout.restore('page.windows.window')
+      await nextTick()
+      expect(getGeometry()).toEqual({ x: 0, y: 0, width: 800, height: 600 })
+      await page.getByRole('button', { name: 'Restore window' }).click()
+      expect(getGeometry()).toEqual(beforeMaximize)
+    })
+
+    it.each(['.qe-window-draggable', '.qe-resize-bottom-right'])('interrupts interaction on %s when minimized', async selector => {
+      await mountCentered({ minimizable: true })
+      const target = find(selector)
+      const position = getPosition(target)
+      await press(target)
+      try {
+        await move(position.x + 30, position.y + 30)
+        const beforeMinimize = getGeometry()
+        layout.minimize('page.windows.window')
+        await nextTick()
+        expect(find('.qe-window').style.display).toBe('none')
+        layout.restore('page.windows.window')
+        await nextTick()
+        await move(position.x + 80, position.y + 80)
+        expect(getGeometry()).toEqual(beforeMinimize)
+      } finally {
+        await release()
+      }
+    })
+
     it('preserves resized dimensions when dragging', async () => {
       await mountCentered()
       await resize('bottom-right', 100, 100)

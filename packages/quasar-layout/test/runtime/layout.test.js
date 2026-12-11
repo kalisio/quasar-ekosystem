@@ -56,6 +56,158 @@ describe('Layout', () => {
     })
   })
 
+  describe('persistence', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it.each([
+      [{}, 'qe-layout'],
+      [{ persistence: 'test-layout' }, 'test-layout']
+    ])('uses the configured localStorage key %j', async (options, key) => {
+      const data = new Map()
+      const storage = {
+        getItem: vi.fn(key => data.get(key) ?? null),
+        setItem: vi.fn((key, value) => data.set(key, value))
+      }
+      vi.stubGlobal('localStorage', storage)
+      const layout = setupLayout({ ...options, header: { component: 'Header' } })
+      expect(storage.getItem).not.toHaveBeenCalled()
+      expect(storage.setItem).not.toHaveBeenCalled()
+      expect(layout.state).not.toHaveProperty('persistence')
+      await layout.save()
+      expect(JSON.parse(data.get(key)).header.component).toBe('Header')
+      layout.configure({})
+      expect(await layout.load()).toBe(true)
+      expect(storage.getItem).toHaveBeenCalledExactlyOnceWith(key)
+      expect(storage.setItem).toHaveBeenCalledTimes(1)
+      expect(layout.state.header.component).toBe('Header')
+    })
+
+    it.each([false, true])('round trips state with a custom implementation (async: %s)', async asynchronous => {
+      let saved
+      const persistence = {
+        load: vi.fn(() => asynchronous ? Promise.resolve(saved) : saved),
+        save: vi.fn(configuration => {
+          saved = configuration
+          if (asynchronous) return Promise.resolve()
+        })
+      }
+      const presentation = {
+        desktop: { minimizable: true, alwaysOnTop: true },
+        'mobile-portrait': { type: 'bottom-sheet' }
+      }
+      const layout = setupLayout({ persistence })
+      layout.configure({
+        header: { component: 'Header', visible: false },
+        page: {
+          windows: [{
+            id: 'window',
+            widgets: [{ id: 'one' }, { id: 'two' }],
+            presentation,
+            requestedGeometry: { x: 120, y: 80, width: 250, profile: 'desktop' }
+          }],
+          stickies: [{ id: 'dock', component: 'QeWindowDock', presentation: { alwaysOnTop: true } }]
+        }
+      })
+      const path = 'page.windows.window'
+      layout.setCurrent('window', 'two')
+      layout.maximize(path)
+      layout.minimize(path)
+      layout.hide('page.stickies.dock')
+      screen.dense = true
+      expect(layout.getPresentation(layout.state.page.windows[0]).type).toBe('bottom-sheet')
+      expect(persistence.load).not.toHaveBeenCalled()
+      expect(persistence.save).not.toHaveBeenCalled()
+      await layout.save()
+      expect(saved).toEqual(JSON.parse(JSON.stringify(saved)))
+      expect(saved.page.windows[0]).toMatchObject({
+        current: 'two',
+        visible: true,
+        minimized: true,
+        maximized: true,
+        zIndex: 2,
+        presentation,
+        requestedGeometry: { x: 120, y: 80, width: 250, profile: 'desktop' }
+      })
+      expect(saved.page.stickies[0]).toMatchObject({ visible: false, zIndex: 1 })
+      layout.configure({ page: {} })
+      expect(await layout.load()).toBe(true)
+      expect(layout.state).toEqual(saved)
+      saved.page.windows[0].visible = false
+      expect(layout.state.page.windows[0].visible).toBe(true)
+    })
+
+    it('does nothing when disabled', async () => {
+      const storage = { getItem: vi.fn(), setItem: vi.fn() }
+      vi.stubGlobal('localStorage', storage)
+      const layout = setupLayout({ persistence: false })
+      const previous = layout.state
+      await layout.save()
+      expect(await layout.load()).toBe(false)
+      expect(layout.state).toBe(previous)
+      expect(storage.getItem).not.toHaveBeenCalled()
+      expect(storage.setItem).not.toHaveBeenCalled()
+    })
+
+    it('leaves the live layout intact when nothing is stored', async () => {
+      const layout = setupLayout({ persistence: { load: () => undefined, save: () => {} } })
+      const previous = layout.state
+      expect(await layout.load()).toBe(false)
+      expect(layout.state).toBe(previous)
+    })
+
+    it.each([
+      [],
+      { page: { windows: [{ id: 'window' }, { id: 'window' }] } },
+      { page: { windows: [{ id: 'window', zIndex: 2 }] } },
+      { page: { stickies: [{ id: 'sticky', requestedGeometry: { x: 1, y: 'bad' } }] } }
+    ].map(data => [data]))('rejects invalid snapshots atomically (%j)', async data => {
+      const layout = setupLayout({ persistence: { load: () => data, save: () => {} } })
+      const previous = layout.state
+      await expect(layout.load()).rejects.toThrow()
+      expect(layout.state).toBe(previous)
+    })
+
+    it('rejects malformed JSON and propagates storage failures', async () => {
+      const error = new Error('Storage write failed')
+      vi.stubGlobal('localStorage', {
+        getItem: () => '{',
+        setItem: () => { throw error }
+      })
+      const layout = setupLayout()
+      const previous = layout.state
+      await expect(layout.save()).rejects.toBe(error)
+      await expect(layout.load()).rejects.toBeInstanceOf(SyntaxError)
+      expect(layout.state).toBe(previous)
+    })
+
+    it('initializes without localStorage and rejects explicit storage operations', async () => {
+      vi.stubGlobal('localStorage', undefined)
+      const layout = setupLayout()
+      await expect(layout.save()).rejects.toThrow('localStorage is unavailable')
+      await expect(layout.load()).rejects.toThrow('localStorage is unavailable')
+    })
+
+    it('propagates a custom load rejection', async () => {
+      const error = new Error('Load failed')
+      const layout = setupLayout({ persistence: { load: () => Promise.reject(error), save: () => {} } })
+      await expect(layout.load()).rejects.toBe(error)
+    })
+
+    it('rejects configurations containing inline components when saving', async () => {
+      const save = vi.fn()
+      const layout = setupLayout({ header: { component: () => {} }, persistence: { load: () => null, save } })
+      await expect(layout.save()).rejects.toThrow('cannot be serialized')
+      expect(save).not.toHaveBeenCalled()
+    })
+
+    it.each([true, null, '', {}, { load: () => null }])('rejects invalid persistence options (%j)', persistence => {
+      expect(() => setupLayout({ persistence })).toThrow()
+      expect(() => setupLayout()).not.toThrow()
+    })
+  })
+
   describe('configuration', () => {
     it('creates an empty layout by default', () => {
       const layout = setupLayout()
@@ -286,6 +438,8 @@ describe('Layout', () => {
       expect(layout.state.page.windows[0]).toEqual({
         id: 'window',
         visible: true,
+        minimized: false,
+        maximized: false,
         props: {},
         presentation: {},
         widgets: [],
@@ -686,6 +840,86 @@ describe('Layout', () => {
           }
         }
       })).toThrow()
+    })
+  })
+
+  describe('window management', () => {
+    const path = 'page.windows.window'
+
+    function configure (options = {}) {
+      return setupLayout({
+        page: {
+          windows: [{ id: 'window', presentation: { minimizable: true, maximizable: true }, ...options }],
+          stickies: [{ id: 'sticky' }]
+        }
+      })
+    }
+
+    it('requires an eligible displayed window', () => {
+      const layout = configure({ presentation: { maximizable: false } })
+      const [window] = layout.state.page.windows
+      layout.minimize(path)
+      layout.maximize(path)
+      expect(window).toMatchObject({ minimized: false, maximized: false })
+      expect(() => layout.minimize('page.stickies.sticky')).toThrow()
+      expect(() => layout.restore('page.windows.missing')).toThrow()
+      layout.configure({
+        page: {
+          windows: [{
+            id: 'window', visible: false, minimized: true, presentation: { minimizable: true }
+          }]
+        }
+      })
+      layout.minimize(path)
+      expect(layout.state.page.windows[0].minimized).toBe(false)
+    })
+
+    it('supports programmatic maximization by default on floating windows', () => {
+      const layout = configure({ presentation: {} })
+      layout.maximize(path)
+      expect(layout.state.page.windows[0].maximized).toBe(true)
+      layout.restore(path)
+      expect(layout.state.page.windows[0].maximized).toBe(false)
+    })
+
+    it('restores minimization before maximization and focuses the window', () => {
+      const layout = configure()
+      const [window] = layout.state.page.windows
+      layout.maximize(path)
+      layout.minimize(path)
+      layout.minimize(path)
+      layout.focus('page.stickies.sticky')
+      expect(window).toMatchObject({ visible: true, minimized: true, maximized: true, zIndex: 1 })
+      layout.restore(path)
+      expect(window).toMatchObject({ visible: true, minimized: false, maximized: true, zIndex: 2 })
+      layout.restore(path)
+      layout.restore(path)
+      expect(window.maximized).toBe(false)
+    })
+
+    it.each(['show', 'hide', 'toggle'])('%s clears minimization and preserves maximization', operation => {
+      const layout = configure({ minimized: true, maximized: true })
+      layout[operation](path)
+      expect(layout.state.page.windows[0]).toMatchObject({
+        visible: operation !== 'hide',
+        minimized: false,
+        maximized: true,
+        zIndex: operation === 'hide' ? 1 : 2
+      })
+    })
+
+    it('allows restoration after the active profile stops allowing minimization', () => {
+      const layout = configure({
+        presentation: { desktop: { minimizable: true }, 'mobile-portrait': { type: 'bottom-sheet' } }
+      })
+      const [window] = layout.state.page.windows
+      layout.minimize(path)
+      screen.dense = true
+      expect(window.minimized).toBe(true)
+      layout.restore(path)
+      expect(window.minimized).toBe(false)
+      layout.minimize(path)
+      expect(window.minimized).toBe(false)
     })
   })
 

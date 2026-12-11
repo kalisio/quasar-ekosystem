@@ -174,7 +174,7 @@ describe('layout responsive', () => {
   }
 
   async function dragWindow (dx, dy) {
-    const handle = find('.qe-window .qe-drag-handle')
+    const handle = find('.qe-window .qe-window-draggable')
     const rect = handle.getBoundingClientRect()
     const workspace = find('.qe-page-workspace')
     const bounds = workspace.getBoundingClientRect()
@@ -205,7 +205,7 @@ describe('layout responsive', () => {
 
   beforeAll(() => {
     screen = getScreen()
-    layout = setupLayout()
+    layout = setupLayout({ persistence: 'test-layout-responsive' })
   })
 
   beforeEach(async () => {
@@ -222,7 +222,84 @@ describe('layout responsive', () => {
     host.remove()
   })
 
+  describe('responsive stacking', () => {
+    it('updates both overlay types without rewriting their logical focus order', async () => {
+      const floating = { width: '100%', height: '100%' }
+      const centered = { position: 'center', expand: true }
+      await mount({
+        page: {
+          windows: [createWindow({
+            presentation: {
+              desktop: { ...floating, alwaysOnTop: true },
+              'mobile-portrait': floating,
+              'mobile-landscape': floating
+            }
+          })],
+          stickies: [createSticky({
+            desktop: centered,
+            'mobile-landscape': { ...centered, alwaysOnTop: true }
+          })]
+        }
+      })
+      const [window] = layout.state.page.windows
+      const [sticky] = layout.state.page.stickies
+      const windowElement = find('.qe-window')
+      const stickyElement = find('.qe-sticky')
+      const hitOverlay = () => {
+        const { left, top, width, height } = find('.qe-page-workspace').getBoundingClientRect()
+        return document.elementFromPoint(left + width / 2, top + height / 2)
+          ?.closest('.qe-window, .qe-sticky')
+      }
+
+      expect([window.zIndex, sticky.zIndex]).toEqual([1, 2])
+      expect(hitOverlay()).toBe(windowElement)
+      await resize(portrait)
+      expect(hitOverlay()).toBe(stickyElement)
+      expect([window.zIndex, sticky.zIndex]).toEqual([1, 2])
+      layout.focus('page.windows.window')
+      await nextTick()
+      expect(hitOverlay()).toBe(windowElement)
+      await resize(landscape)
+      expect(hitOverlay()).toBe(stickyElement)
+      expect([window.zIndex, sticky.zIndex]).toEqual([2, 1])
+      await resize(desktop)
+      expect(hitOverlay()).toBe(windowElement)
+      expect([window.zIndex, sticky.zIndex]).toEqual([2, 1])
+    })
+  })
+
   describe('window presentation', () => {
+    it('applies each profile’s controls without clearing maximized state', async () => {
+      const path = 'page.windows.window'
+      await mount({
+        page: {
+          windows: [createWindow({
+            presentation: {
+              desktop: { minimizable: true },
+              'mobile-portrait': { maximizable: false, closable: false },
+              'mobile-landscape': { type: 'side-sheet', maximizable: true }
+            }
+          })]
+        }
+      })
+      const controls = () => Array.from(host.querySelectorAll('.qe-window-controls button'),
+        button => button.getAttribute('aria-label'))
+      expect(controls()).toEqual(['Minimize window', 'Maximize window', 'Close window'])
+      layout.maximize(path)
+      await nextTick()
+      expect(controls()).toEqual(['Minimize window', 'Restore window', 'Close window'])
+      await resize(portrait)
+      expect(find('.qe-window-controls')).toBeNull()
+      expect(layout.state.page.windows[0].maximized).toBe(true)
+      layout.restore(path)
+      await nextTick()
+      expect(layout.state.page.windows[0].maximized).toBe(false)
+      await resize(landscape)
+      expect(controls()).toEqual(['Close window'])
+      await resize(desktop)
+      expect(controls()).toEqual(['Minimize window', 'Maximize window', 'Close window'])
+    })
+
     it('switches between floating and sheet presentations', async () => {
       await mount({
         page: {
@@ -234,24 +311,24 @@ describe('layout responsive', () => {
       await expectGeometry('.qe-window', {
         x: 800, y: 0, width: 200, height: 150
       })
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
       await resize(portrait)
       await expectGeometry('.qe-window', {
         x: 0, y: 350, width: 400, height: 350
       })
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
       expect(find('.qe-window')).toBe(window)
       await resize(landscape)
       await expectGeometry('.qe-window', {
         x: 350, y: 0, width: 200, height: 350
       })
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
       expect(find('.qe-window')).toBe(window)
       await resize(desktop)
       await expectGeometry('.qe-window', {
         x: 800, y: 0, width: 200, height: 150
       })
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
       expect(find('.qe-window')).toBe(window)
       expect(layout.state.page.windows[0].presentation).toBe(presentation)
     })
@@ -500,6 +577,23 @@ describe('layout responsive', () => {
   })
 
   describe('interactive geometry', () => {
+    it('restores saved geometry only in its original presentation profile', async () => {
+      try {
+        await mount({ page: { windows: [createWindow()] } })
+        await dragWindow(-150, 100)
+        const displaced = { x: 650, y: 100, width: 200, height: 150 }
+        await expectGeometry('.qe-window', displaced)
+        await layout.save()
+        await resize(portrait)
+        expect(await layout.load()).toBe(true)
+        await expectGeometry('.qe-window', { x: 0, y: 350, width: 400, height: 350 })
+        await resize(desktop)
+        await expectGeometry('.qe-window', displaced)
+      } finally {
+        globalThis.localStorage.removeItem('test-layout-responsive')
+      }
+    })
+
     it('resets displaced geometry when the presentation changes', async () => {
       await mount({
         page: {
@@ -517,7 +611,7 @@ describe('layout responsive', () => {
       await expectGeometry('.qe-window', {
         x: 0, y: 350, width: 400, height: 350
       })
-      expect(find('.qe-drag-handle')).toBeNull()
+      expect(find('.qe-window-draggable')).toBeNull()
       await resize(landscape)
       await expectGeometry('.qe-window', {
         x: 350, y: 0, width: 200, height: 350
@@ -526,7 +620,7 @@ describe('layout responsive', () => {
       await expectGeometry('.qe-window', {
         x: 800, y: 0, width: 200, height: 150
       })
-      expect(find('.qe-drag-handle')).not.toBeNull()
+      expect(find('.qe-window-draggable')).not.toBeNull()
       await dragWindow(-100, 50)
       await expectGeometry('.qe-window', {
         x: 700, y: 50, width: 200, height: 150
