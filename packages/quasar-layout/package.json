@@ -8,6 +8,10 @@
       "development": "./src/index.js",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./style.css": {
+      "development": "./src/styles/style.css",
+      "default": "./dist/style.css"
     }
   },
   "files": [
@@ -76,7 +80,8 @@
       ".": {
         "import": "./dist/index.mjs",
         "require": "./dist/index.cjs"
-      }
+      },
+      "./style.css": "./dist/style.css"
     }
   }
 }

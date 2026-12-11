@@ -56,6 +56,60 @@ describe('Layout', () => {
     })
   })
 
+  it.each([
+    { class: { invalid: () => true } },
+    { class: new Set(['invalid']) },
+    { style: { color: () => 'red' } },
+    { desktop: {}, 'mobile-portrait': { style: { opacity: Infinity } } }
+  ])('rejects invalid presentation bindings %# without replacing state', presentation => {
+    const layout = setupLayout()
+    const previous = layout.state
+    expect(() => layout.configure({ page: { presentation } })).toThrow(/presentation (class|style)/)
+    expect(layout.state).toBe(previous)
+  })
+
+  it.each(['class', 'style'])('rejects a cyclic %s binding before cloning it', key => {
+    const layout = setupLayout()
+    const previous = layout.state
+    const binding = []
+    binding.push(binding)
+    expect(() => layout.configure({ page: { presentation: { [key]: binding } } }))
+      .toThrow(`Invalid presentation ${key}`)
+    expect(layout.state).toBe(previous)
+  })
+
+  it('rejects cycles and non-serializable values inside class conditions', () => {
+    const layout = setupLayout()
+    const condition = {}
+    condition.self = condition
+    for (const invalid of [condition, [Symbol('invalid')]]) {
+      expect(() => layout.configure({ page: { presentation: { class: { invalid } } } }))
+        .toThrow('Invalid presentation class')
+    }
+  })
+
+  it('persists nested class conditions and CSS fallback values', async () => {
+    let saved
+    const layout = setupLayout({
+      persistence: {
+        save: configuration => { saved = configuration },
+        load: () => saved
+      }
+    })
+    const condition = { values: [true, null, 2, 'active'] }
+    const presentation = {
+      class: ['card', false, null, [{ first: condition, second: condition }]],
+      style: [null, false, { color: ['red', 'oklch(50% 0.1 30)'], opacity: [0.5, 1], borderColor: null }]
+    }
+    layout.configure({ page: { presentation } })
+    await layout.save()
+    layout.configure()
+    expect(await layout.load()).toBe(true)
+    expect(layout.state.page.presentation).toEqual(presentation)
+    expect(() => layout.configure({ page: { presentation: { style: { color: ['red', true] } } } }))
+      .toThrow('Invalid presentation style')
+  })
+
   describe('persistence', () => {
     afterEach(() => {
       vi.unstubAllGlobals()

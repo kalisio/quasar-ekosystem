@@ -3,7 +3,8 @@
     ref="element"
     v-show="displayed"
     class="qe-window"
-    :style="[windowStyle, maximized ? null : geometryStyle]"
+    :class="presentation.class"
+    :style="[visualStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
     @pointerdown.capture="layout.focus(path)"
   >
     <div class="qe-window-titlebar">
@@ -13,7 +14,7 @@
         v-on="draggable ? handlers : {}"
       >
         <div class="qe-window-title">
-          <q-icon v-if="window.icon" :name="window.icon" size="16px" />
+          <q-icon v-if="window.icon" class="qe-window-icon" :name="window.icon" size="16px" />
           <span class="qe-window-label">{{ label }}<q-tooltip>{{ label }}</q-tooltip></span>
         </div>
         <span v-if="draggable" class="qe-window-grip" aria-hidden="true" />
@@ -58,6 +59,7 @@
       <div v-if="minimizable || maximizable || closable" class="qe-window-controls">
         <q-btn
           v-if="minimizable"
+          class="qe-window-control qe-window-control--minimize"
           flat
           dense
           round
@@ -71,6 +73,7 @@
         </q-btn>
         <q-btn
           v-if="maximizable"
+          class="qe-window-control qe-window-control--maximize"
           flat
           dense
           round
@@ -85,6 +88,7 @@
         </q-btn>
         <q-btn
           v-if="closable"
+          class="qe-window-control qe-window-control--close"
           flat
           dense
           round
@@ -109,6 +113,7 @@
         <q-tab
           v-for="widget in window.widgets"
           :key="widget.id"
+          class="qe-window-tab"
           :label="widget.label ?? widget.id"
           :icon="widget.icon"
           :aria-label="widget.tab?.['aria-label'] ?? (widget.tab?.label === '' ? widget.label ?? widget.id : undefined)"
@@ -129,7 +134,7 @@
           v-for="widget in window.widgets"
           :key="widget.id"
           :name="widget.id"
-          class="qe-window-widget"
+          class="qe-window-widget qe-window-panel"
         >
           <component
             :is="widget.component"
@@ -155,6 +160,7 @@
 import { string } from '@kalisio/common-core/utilities'
 import { ref, computed } from 'vue'
 import { QBtn, QBtnDropdown, QIcon, QItem, QItemSection, QList, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
+import { visualStyle } from '../utilities/presentation-style.js'
 import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'
@@ -322,7 +328,6 @@ function setCurrent (current) {
   align-items: center;
   column-gap: 8px;
   padding: 6px 12px 0;
-  border-bottom: 1px solid rgba(127, 127, 127, 0.3);
 }
 
 .qe-window-title-area {
@@ -339,11 +344,9 @@ function setCurrent (current) {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
-.qe-window-title .q-icon {
+.qe-window-icon {
   flex-shrink: 0;
 }
 
@@ -375,15 +378,7 @@ function setCurrent (current) {
   transform: translateX(-50%);
   width: min(32px, 100%);
   height: 4px;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.3;
   pointer-events: none;
-}
-
-.qe-window-draggable:hover .qe-window-grip,
-.qe-dragging .qe-window-grip {
-  opacity: 0.7;
 }
 
 .qe-window-draggable.qe-dragging {
@@ -406,7 +401,7 @@ function setCurrent (current) {
   gap: 4px;
 }
 
-.qe-window-controls > .q-btn {
+.qe-window-controls > .qe-window-control {
   width: 24px;
   height: 24px;
   min-width: 24px;
@@ -419,8 +414,6 @@ function setCurrent (current) {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

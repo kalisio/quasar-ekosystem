@@ -1,16 +1,15 @@
 import { defineConfig, mergeConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { quasar, transformAssetUrls } from '@quasar/vite-plugin'
+import { transformAssetUrls } from '@quasar/vite-plugin'
 import { baseConfig } from '../../vite.base-config.js'
 
 export default mergeConfig(baseConfig, defineConfig({
-  plugins: [
-    vue({ template: { transformAssetUrls } }),
-    quasar()
-  ],
+  // Keep the explicit Quasar imports on its public entry point in the library build.
+  plugins: [vue({ template: { transformAssetUrls } })],
   root: import.meta.dirname,
   build: {
     lib: {
+      cssFileName: 'style',
       entry: {
         index: 'src/index.js'
       }

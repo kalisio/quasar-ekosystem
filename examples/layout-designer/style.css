@@ -55,8 +55,8 @@ body.body--dark {
   font-size: 0.75rem;
 }
 
-.qe-page-content {
-  background-color: var(--designer-workspace);
+.designer-workspace-grid {
+  --qe-page-content-background: var(--designer-workspace);
   background-image:
     linear-gradient(var(--designer-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--designer-grid) 1px, transparent 1px);
@@ -65,18 +65,18 @@ body.body--dark {
 
 .qe-window {
   --qe-window-background: var(--designer-surface);
-  border: 1px solid var(--designer-line);
-  border-radius: 8px;
-  box-shadow: 0 3px 12px #111f331f;
+  --qe-window-border: 1px solid var(--designer-line);
+  --qe-window-radius: 8px;
+  --qe-window-shadow: 0 3px 12px #111f331f;
+  --qe-window-titlebar-border: 1px solid var(--designer-line);
 }
 
-.qe-window-titlebar,
 .qe-window-tabs,
 .qe-drag-handle {
   border-bottom: 1px solid var(--designer-line);
 }
 
-.qe-window-panels .q-tab-panel {
+.qe-window-panel {
   background: var(--designer-surface);
 }
 
@@ -86,9 +86,9 @@ body.body--dark {
 }
 
 .qe-sticky {
-  background: var(--designer-sticky);
-  border-radius: 6px;
-  border: 1px solid var(--designer-line);
+  --qe-sticky-background: var(--designer-sticky);
+  --qe-sticky-radius: 6px;
+  --qe-sticky-border: 1px solid var(--designer-line);
 }
 
 .sticky-note {

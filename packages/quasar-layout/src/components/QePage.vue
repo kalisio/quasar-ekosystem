@@ -1,7 +1,7 @@
 <template>
   <q-page
     class="qe-page"
-    v-bind="presentation"
+    v-bind="pageProps"
     :style-fn="computePageStyle"
   >
     <div
@@ -13,6 +13,8 @@
       <div
         ref="content"
         class="qe-page-content"
+        :class="presentation.class"
+        :style="visualStyle(presentation.style)"
       >
         <component
           v-if="page.visible && page.component"
@@ -45,9 +47,10 @@ import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'
 import { useWorkspace, WORKSPACE_KEY } from '../composables/use-workspace.js'
+import { visualStyle } from '../utilities/presentation-style.js'
 import QeWindow from './QeWindow.vue'
 import QeSticky from './QeSticky.vue'
-import '../styles/layout.css'
+import '../styles/style.css'
 
 // Data
 const layout = getLayout()
@@ -66,6 +69,10 @@ provide(WORKSPACE_KEY, workspaceContext)
 // Computed
 const page = computed(() => layout.state.page)
 const presentation = computed(() => layout.getPresentation(page.value))
+const pageProps = computed(() => {
+  const { class: classes, style, ...props } = presentation.value
+  return props
+})
 const overlayCount = computed(() => page.value.windows.length + page.value.stickies.length)
 
 // Functions

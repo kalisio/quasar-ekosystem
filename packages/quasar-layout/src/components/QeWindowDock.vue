@@ -38,6 +38,7 @@
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
 import { QBtn, QTooltip, useQuasar } from 'quasar'
+import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
 import { WORKSPACE_KEY } from '../composables/use-workspace.js'
 
@@ -176,6 +177,5 @@ watch(measurement, (element, previous, onCleanup) => {
 
 .qe-window-dock-empty {
   padding-inline: 4px;
-  font-size: 0.75rem;
 }
 </style>

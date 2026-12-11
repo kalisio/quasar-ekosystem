@@ -15,8 +15,11 @@ const toolboxWidgets = [
 
 export const initialLayout = {
   view: 'hHh LpR fFf',
-  header: { component: 'DesignerToolbar' },
-  footer: { component: 'ScreenStatus' },
+  header: { component: 'DesignerToolbar', presentation: { class: 'text-weight-medium' } },
+  footer: {
+    component: 'ScreenStatus',
+    presentation: { style: { backgroundColor: '#17253b' } }
+  },
   drawers: {
     left: {
       component: 'DrawerControls',
@@ -38,6 +41,7 @@ export const initialLayout = {
     }
   },
   page: {
+    presentation: { class: 'designer-workspace-grid' },
     windows: [
       {
         id: 'toolbox',
@@ -85,7 +89,13 @@ export const initialLayout = {
         id: 'window-dock',
         component: 'QeWindowDock',
         props: { width: 'clamp(180px, 30%, 300px)' },
-        presentation: { position: 'bottom', offset: [0, 12], draggable: true, alwaysOnTop: true }
+        presentation: {
+          position: 'bottom',
+          offset: [0, 12],
+          draggable: true,
+          alwaysOnTop: true,
+          style: { '--qe-sticky-background': 'var(--designer-surface)' }
+        }
       },
       {
         id: 'drag-note',

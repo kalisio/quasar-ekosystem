@@ -9,6 +9,7 @@ import CounterWidget from './components/CounterWidget.vue'
 import StickyNote from './components/StickyNote.vue'
 import { initializeLayout } from './persistence.js'
 import 'quasar/dist/quasar.css'
+import '@kalisio/quasar-layout/style.css'
 import './style.css'
 
 const app = createApp(QeLayout)

@@ -1,0 +1,82 @@
+/* Fallbacks live at the point of use so overrides can inherit from any ancestor. */
+.qe-window {
+  background: var(--qe-window-background, var(--qe-window-default-background, white));
+  color: var(--qe-window-color, inherit);
+  border: var(--qe-window-border, none);
+  border-radius: var(--qe-window-radius, 0);
+  box-shadow: var(--qe-window-shadow, none);
+}
+
+.body--dark .qe-window {
+  --qe-window-default-background: var(--q-dark, #1d1d1d);
+}
+
+.qe-page-content {
+  background-color: var(--qe-page-content-background, transparent);
+  color: var(--qe-page-content-color, inherit);
+}
+
+.qe-sticky {
+  background: var(--qe-sticky-background, transparent);
+  color: var(--qe-sticky-color, inherit);
+  border: var(--qe-sticky-border, none);
+  border-radius: var(--qe-sticky-radius, 0);
+  box-shadow: var(--qe-sticky-shadow, none);
+}
+
+.qe-window-titlebar {
+  background: var(--qe-window-titlebar-background, transparent);
+  color: var(--qe-window-titlebar-color, inherit);
+  border-bottom: var(--qe-window-titlebar-border, 1px solid rgba(127, 127, 127, 0.3));
+}
+
+.qe-window-title {
+  font-size: var(--qe-window-title-font-size, 0.875rem);
+  font-weight: var(--qe-window-title-font-weight, 500);
+}
+
+.qe-window-control.q-btn {
+  background: var(--qe-window-control-background, transparent);
+  color: var(--qe-window-control-color, inherit);
+  border-radius: var(--qe-window-control-radius, 50%);
+}
+
+.qe-window-control-icon {
+  stroke: currentColor;
+  stroke-width: var(--qe-window-control-stroke-width, 1.5);
+}
+
+.qe-drag-handle::before,
+.qe-window-grip {
+  background: var(--qe-drag-handle-background, currentColor);
+  border-radius: var(--qe-drag-handle-radius, 2px);
+  opacity: var(--qe-drag-handle-opacity, 0.3);
+}
+
+.qe-drag-handle:hover::before,
+.qe-drag-handle.qe-dragging::before,
+.qe-window-draggable:hover .qe-window-grip,
+.qe-dragging .qe-window-grip {
+  opacity: var(--qe-drag-handle-active-opacity, 0.7);
+}
+
+.qe-window-dock {
+  background: var(--qe-window-dock-background, transparent);
+  color: var(--qe-window-dock-color, inherit);
+  border: var(--qe-window-dock-border, none);
+  border-radius: var(--qe-window-dock-radius, 0);
+  box-shadow: var(--qe-window-dock-shadow, none);
+}
+
+.qe-window-dock-button.q-btn {
+  color: var(--qe-window-dock-button-color, inherit);
+}
+
+.qe-window-dock-button.q-btn--outline::before {
+  background: var(--qe-window-dock-button-background, transparent);
+  border: var(--qe-window-dock-button-border, 1px solid currentColor);
+}
+
+.qe-window-dock-empty {
+  font-size: var(--qe-window-dock-empty-font-size, 0.75rem);
+}

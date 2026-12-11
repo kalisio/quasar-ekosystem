@@ -2,6 +2,7 @@ import { ref, readonly } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { object } from '@kalisio/common-core/utilities'
 import { getLogger } from '@kalisio/common-core/runtime'
+import { isPresentationClass, isPresentationStyle } from '../utilities/presentation-style.js'
 import { getScreen } from './screen.js'
 
 const logger = getLogger(['quasar-layout', 'layout'])
@@ -12,15 +13,22 @@ let persistence
 
 function createPresentation (presentation = {}) {
   assert.that(presentation, is.plainObject, 'Presentation must be a plain object')
+  validatePresentationStyle(presentation)
   if (profiles.some(profile => Object.hasOwn(presentation, profile))) {
     assert.that(presentation.desktop, is.plainObject, 'Desktop presentation is required')
     profiles.forEach(profile => {
       if (Object.hasOwn(presentation, profile)) {
         assert.that(presentation[profile], is.plainObject, `Invalid presentation: ${profile}`)
+        validatePresentationStyle(presentation[profile])
       }
     })
   }
   return presentation
+}
+
+function validatePresentationStyle ({ class: classes, style }) {
+  if (classes !== undefined) assert.that(classes, isPresentationClass, 'Invalid presentation class')
+  if (style !== undefined) assert.that(style, isPresentationStyle, 'Invalid presentation style')
 }
 
 function createElement (element) {
@@ -113,7 +121,8 @@ function configure (configuration = {}) {
 
 function applyConfiguration (configuration, restoreOrder = false) {
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
-  const nextState = createState(object.clone(configuration))
+  // Validate presentation bindings before cloning, so cyclic data is rejected explicitly.
+  const nextState = object.clone(createState(configuration))
   const elements = getPageElements(nextState.page)
   if (restoreOrder && elements.some(element => Object.hasOwn(element, 'zIndex'))) {
     const indexes = new Set(elements.map(element => element.zIndex))

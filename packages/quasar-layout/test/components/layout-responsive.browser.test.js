@@ -214,6 +214,80 @@ describe('layout responsive', () => {
     document.body.appendChild(host)
   })
 
+  it('updates and persists presentation styling while keeping layout geometry and stacking', async () => {
+    const classes = ['styled', { enabled: true, disabled: false }]
+    const style = [
+      'color: rgb(20, 40, 60); inset: 12px !important; height: 1px; -WEBKIT-TRANSFORM: scale(2) !important',
+      {
+        backgroundColor: ['rgb(220, 230, 240)', 'unsupported-color'],
+        position: 'fixed',
+        maxWidth: '1px',
+        zIndex: 9000,
+        '--qe-window-dock-width': '1px',
+        '--q-drawer-width': '1px',
+        '--custom-accent': 'teal'
+      }
+    ]
+    const presentation = {
+      desktop: { class: classes, style },
+      'mobile-portrait': { class: 'portrait-style', style: { color: 'rgb(80, 90, 100)' } }
+    }
+    await mount({
+      header: createSection('header', '30px', presentation),
+      footer: createSection('footer', '30px', presentation),
+      drawers: { left: createSection('drawer', '20px', { class: classes, style, width: 150, behavior: 'desktop' }) },
+      page: {
+        ...createSection('page', '50px', presentation),
+        windows: [createWindow({
+          presentation: {
+            desktop: { ...presentation.desktop, width: 200, height: 150, placement: 'right' },
+            'mobile-portrait': { ...presentation['mobile-portrait'], type: 'bottom-sheet' }
+          }
+        })],
+        stickies: [createSticky({ class: classes, style, alwaysOnTop: true })]
+      }
+    })
+    for (const selector of ['.qe-header', '.qe-footer', '.qe-drawer', '.qe-page-content', '.qe-window', '.qe-sticky']) {
+      const element = find(selector)
+      const computed = globalThis.getComputedStyle(element)
+      expect(element.classList.contains('styled')).toBe(true)
+      expect(element.classList.contains('enabled')).toBe(true)
+      expect(element.classList.contains('disabled')).toBe(false)
+      expect(computed.color).toBe('rgb(20, 40, 60)')
+      expect(computed.backgroundColor).toBe('rgb(220, 230, 240)')
+      expect(element.style.height).not.toBe('1px')
+      expect(element.style.maxWidth).not.toBe('1px')
+      expect(element.style.position).not.toBe('fixed')
+      expect(element.style.inset).toBe('')
+      expect(element.style.transform).toBe('')
+      expect(element.style.getPropertyValue('--qe-window-dock-width')).toBe('')
+      expect(element.style.getPropertyValue('--q-drawer-width')).toBe('')
+      expect(element.style.getPropertyValue('--custom-accent')).toBe('teal')
+    }
+    expect(find('.qe-window').getBoundingClientRect().width).toBe(200)
+    expect(find('.qe-window').getBoundingClientRect().height).toBe(150)
+    expect(find('.qe-window').style.zIndex).toBe('1')
+    expect(find('.qe-sticky').style.zIndex).toBe('4')
+
+    await layout.save()
+    layout.configure()
+    expect(await layout.load()).toBe(true)
+    await nextTick()
+    expect(find('.qe-window').classList.contains('styled')).toBe(true)
+    expect(find('.qe-window').style.backgroundColor).toBe('rgb(220, 230, 240)')
+
+    await resize(portrait)
+    for (const selector of ['.qe-header', '.qe-footer', '.qe-page-content', '.qe-window']) {
+      const element = find(selector)
+      expect(element.classList.contains('portrait-style')).toBe(true)
+      expect(element.classList.contains('styled')).toBe(false)
+      expect(element.style.backgroundColor).toBe('')
+      expect(element.style.color).toBe('rgb(80, 90, 100)')
+    }
+    await resize(landscape)
+    expect(find('.qe-window').classList.contains('styled')).toBe(true)
+  })
+
   afterEach(() => {
     if (app) {
       app.unmount()

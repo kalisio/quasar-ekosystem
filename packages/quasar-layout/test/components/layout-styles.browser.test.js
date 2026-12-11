@@ -18,14 +18,15 @@ describe('layout styles', () => {
     }
   }
 
-  async function mount (type) {
+  async function mount (type, customization = {}) {
     const page = {
       windows: type === 'window'
         ? [{
             id: 'window',
             presentation: {
               type: 'floating',
-              draggable: true
+              draggable: true,
+              ...customization
             },
             widgets: [{
               id: 'widget',
@@ -188,6 +189,28 @@ describe('layout styles', () => {
       await nextTick()
       expect(document.body.classList.contains('body--light')).toBe(true)
       expect(globalThis.getComputedStyle(findWindow()).backgroundColor).toBe('rgb(255, 255, 255)')
+    })
+    it('inherits global tokens and applies local tokens to internal parts in both modes', async () => {
+      await mount('window', {
+        style: {
+          '--qe-window-background': '#224466',
+          '--qe-window-titlebar-color': '#f0f8ff',
+          '--qe-drag-handle-background': '#112233'
+        }
+      })
+      host.style.setProperty('--qe-window-background', '#123456')
+      host.style.setProperty('--qe-window-control-radius', '4px')
+      host.style.setProperty('--qe-window-titlebar-background', '#334455')
+      for (const mode of [false, true]) {
+        dark.set(mode)
+        await nextTick()
+        const computed = selector => globalThis.getComputedStyle(host.querySelector(selector))
+        expect(computed('.qe-window').backgroundColor).toBe('rgb(34, 68, 102)')
+        expect(computed('.qe-window-titlebar').backgroundColor).toBe('rgb(51, 68, 85)')
+        expect(computed('.qe-window-label').color).toBe('rgb(240, 248, 255)')
+        expect(computed('.qe-window-control').borderRadius).toBe('4px')
+        expect(computed('.qe-window-grip').backgroundColor).toBe('rgb(17, 34, 51)')
+      }
     })
     it('supports a custom background in both themes', async () => {
       await mount('window')

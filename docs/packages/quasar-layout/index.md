@@ -31,6 +31,80 @@ yarn add @kalisio/quasar-layout
 
 :::
 
+## Styling layout elements
+
+Import Quasar CSS and `@kalisio/quasar-layout/style.css` before your application styles. The same import works with workspace-linked source and published packages. With the `development` export condition, the stylesheet loads the shared layout and theme rules and Vue loads scoped styles from the source components. The published stylesheet bundles all three.
+
+Set optional `class` and `style` fields on the presentation for a header, footer, drawer, page, window or sticky. The bindings apply to the element container. For a drawer this is Quasar's scrolling content root inside the positioned drawer. For a page it is `.qe-page-content`, the grid cell that hosts page content.
+
+- `class` accepts a string, a class-to-condition object, or an array of these values.
+- `style` accepts a CSS declaration string, a property-to-value object, or an array of these values. Object keys can use camelCase, kebab-case or CSS custom property names. Property values can be strings, finite numbers, or arrays of fallback strings or numbers.
+- Use JSON-serializable values in both bindings. Responsive profiles carry their own bindings. The active profile replaces the desktop presentation when present and falls back to desktop when absent. Saving and loading a layout preserves the bindings in every profile.
+- The layout reserves inline properties for positioning, sizing, stacking, grid and flex placement, visibility, transforms, and related behavior. Those declarations are filtered from `presentation.style`, including shorthands and declarations marked `!important`. Set geometry using presentation fields such as `width`, `height`, `placement` and `alwaysOnTop`. Classes follow the normal CSS cascade, so keep geometry rules out of theme classes.
+
+```js
+presentation: {
+  desktop: {
+    width: 360,
+    class: ['text-weight-medium', { 'review-window': true }],
+    style: [
+      'color: var(--app-foreground)',
+      { '--qe-window-titlebar-background': 'var(--app-accent-surface)' }
+    ]
+  },
+  'mobile-portrait': {
+    type: 'bottom-sheet',
+    class: 'review-window',
+    style: { '--qe-window-titlebar-background': 'var(--app-mobile-surface)' }
+  }
+}
+```
+
+### Public CSS classes
+
+| Surface | Classes |
+| --- | --- |
+| Layout | `qe-layout`, `qe-page-container`, `qe-page`, `qe-page-workspace`, `qe-page-content` |
+| Marginals | `qe-header`, `qe-footer`, `qe-drawer` |
+| Window | `qe-window`, `qe-window-body` |
+| Window title | `qe-window-titlebar`, `qe-window-title-area`, `qe-window-title`, `qe-window-label`, `qe-window-icon` |
+| Window controls | `qe-window-controls`, `qe-window-control`, `qe-window-control--minimize`, `qe-window-control--maximize` (also restores), `qe-window-control--close`, `qe-window-control-icon` |
+| Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`), `qe-window-widget-menu`, `qe-window-widget-option-label` |
+| Sticky | `qe-sticky` |
+| Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle) |
+| Resize handles | `qe-resize-handle` and `qe-resize-{direction}`, where direction is `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
+| Window dock | `qe-window-dock`, `qe-window-dock--vertical`, `qe-window-dock--hidden`, `qe-window-dock-button`, `qe-window-dock-label`, `qe-window-dock-empty` |
+
+### CSS custom properties
+
+Set custom properties globally on `:root`, on a layout ancestor for one layout, or on an element through its presentation. CSS inheritance carries the value to the relevant parts. Use `.body--dark` to define dark-mode overrides. Header, footer and drawer retain Quasar's defaults and can be styled through their presentation bindings or public classes. Quasar popup menus and tooltips can render outside the layout tree, so style those using Quasar's APIs or application-level CSS.
+
+| Surface | Supported properties and defaults |
+| --- | --- |
+| Page content | `--qe-page-content-background` (transparent), `--qe-page-content-color` (inherited) |
+| Window | `--qe-window-background` (white in light mode, Quasar `--q-dark` or `#1d1d1d` in dark mode), `--qe-window-color` (inherited), `--qe-window-border` (none), `--qe-window-radius` (0), `--qe-window-shadow` (none) |
+| Title bar | `--qe-window-titlebar-background` (transparent), `--qe-window-titlebar-color` (inherited), `--qe-window-titlebar-border` (bottom edge, `1px solid rgba(127, 127, 127, 0.3)`), `--qe-window-title-font-size` (`0.875rem`), `--qe-window-title-font-weight` (500) |
+| Window controls | `--qe-window-control-background` (transparent), `--qe-window-control-color` (inherited), `--qe-window-control-radius` (50%), `--qe-window-control-stroke-width` (1.5) |
+| Sticky | `--qe-sticky-background` (transparent), `--qe-sticky-color` (inherited), `--qe-sticky-border` (none), `--qe-sticky-radius` (0), `--qe-sticky-shadow` (none) |
+| Drag indicators | `--qe-drag-handle-background` (current color), `--qe-drag-handle-radius` (2px), `--qe-drag-handle-opacity` (0.3), `--qe-drag-handle-active-opacity` (0.7 on hover or while dragging) |
+| Window dock | `--qe-window-dock-background` (transparent), `--qe-window-dock-color` (inherited), `--qe-window-dock-border` (none), `--qe-window-dock-radius` (0), `--qe-window-dock-shadow` (none), `--qe-window-dock-empty-font-size` (`0.75rem`) |
+| Dock buttons | `--qe-window-dock-button-background` (transparent), `--qe-window-dock-button-color` (inherited), `--qe-window-dock-button-border` (`1px solid currentColor`) |
+
+```css
+:root {
+  --qe-window-radius: 8px;
+  --qe-window-titlebar-background: #eef4fa;
+}
+
+.body--dark {
+  --qe-window-titlebar-background: #263648;
+}
+
+.review-window {
+  --qe-window-border: 1px solid currentColor;
+}
+```
+
 ## Container breakpoints
 
 `useBreakpoint(element, options?)` observes an element's content box with `ResizeObserver`. Pass a DOM element, a Vue template ref, or a getter. The returned object is reactive and read-only. Its `width` and `height` are in CSS pixels and start at zero until the element is measured.

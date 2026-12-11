@@ -3,7 +3,8 @@
     ref="element"
     v-show="sticky.visible"
     class="qe-sticky"
-    :style="[stickyStyle, geometryStyle]"
+    :class="presentation.class"
+    :style="[visualStyle(presentation.style), stickyStyle, geometryStyle]"
     @pointerdown.capture="layout.focus(path)"
   >
     <!-- Drag handle -->
@@ -23,6 +24,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { visualStyle } from '../utilities/presentation-style.js'
 import { getLayout } from '../runtime/layout.js'
 import { useOverlayGeometry } from '../composables/use-overlay-geometry.js'
 
