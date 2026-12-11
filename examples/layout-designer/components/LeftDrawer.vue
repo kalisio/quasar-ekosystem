@@ -1,9 +1,5 @@
 <template>
-  <nav class="drawer-controls" aria-labelledby="elements-title">
-    <div class="drawer-heading">
-      <h2 id="elements-title">Workspace elements</h2>
-      <q-btn flat dense no-caps label="Close" @click="layout.hide('drawers.left')" />
-    </div>
+  <nav class="drawer-controls" aria-label="Workspace elements">
     <div class="q-pa-sm">
       <q-select
         v-model="selectedTheme"

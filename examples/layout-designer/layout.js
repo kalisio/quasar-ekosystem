@@ -15,14 +15,14 @@ const toolboxWidgets = [
 
 export const initialLayout = {
   view: 'hHh LpR fFf',
-  header: { component: 'DesignerToolbar', presentation: { class: 'text-weight-medium' } },
+  header: { component: 'Header', presentation: { class: 'text-weight-medium' } },
   footer: {
-    component: 'ScreenStatus',
+    component: 'Footer',
     presentation: { style: { backgroundColor: '#17253b' } }
   },
   drawers: {
     left: {
-      component: 'DrawerControls',
+      component: 'LeftDrawer',
       visible: false,
       presentation: {
         desktop: { behavior: 'desktop', width: 256, bordered: true },
@@ -31,7 +31,7 @@ export const initialLayout = {
       }
     },
     right: {
-      component: 'StateInspector',
+      component: 'RightDrawer',
       visible: false,
       presentation: {
         desktop: { behavior: 'desktop', width: 320, bordered: true },

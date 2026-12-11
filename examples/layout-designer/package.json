@@ -17,10 +17,11 @@
   "license": "MIT",
   "devDependencies": {
     "@kalisio/quasar-layout": "workspace:*",
+    "@quasar/extras": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "quasar": "catalog:",
-    "vue": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vue": "catalog:"
   },
   "engines": {
     "node": ">=24"

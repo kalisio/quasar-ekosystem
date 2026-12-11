@@ -41,9 +41,22 @@ function updateExampleLabels (windows) {
   }
 }
 
+function updateExampleComponents (configuration) {
+  const regions = [
+    [configuration?.header, 'DesignerToolbar', initialLayout.header.component],
+    [configuration?.footer, 'ScreenStatus', initialLayout.footer.component],
+    [configuration?.drawers?.left, 'DrawerControls', initialLayout.drawers.left.component],
+    [configuration?.drawers?.right, 'StateInspector', initialLayout.drawers.right.component]
+  ]
+  for (const [region, previous, current] of regions) {
+    if (region?.component === previous) region.component = current
+  }
+}
+
 function loadConfiguration () {
   const key = restoringSavedLayout ? savedKey : currentKey
   const configuration = JSON.parse(globalThis.localStorage.getItem(key))
+  updateExampleComponents(configuration)
   const dock = configuration?.page?.stickies?.find(sticky => sticky.id === 'window-dock')
   if (dock) {
     const defaults = initialLayout.page.stickies.find(sticky => sticky.id === 'window-dock')

@@ -1,23 +1,24 @@
 import { createApp } from 'vue'
 import { Quasar, AppFullscreen, Notify } from 'quasar'
 import { QeLayout, QeWindowDock, setupScreen } from '@kalisio/quasar-layout'
-import DesignerToolbar from './components/DesignerToolbar.vue'
-import DrawerControls from './components/DrawerControls.vue'
-import ScreenStatus from './components/ScreenStatus.vue'
-import StateInspector from './components/StateInspector.vue'
+import Header from './components/Header.vue'
+import LeftDrawer from './components/LeftDrawer.vue'
+import Footer from './components/Footer.vue'
+import RightDrawer from './components/RightDrawer.vue'
 import CounterWidget from './components/CounterWidget.vue'
 import StickyNote from './components/StickyNote.vue'
 import { initializeLayout } from './persistence.js'
+import '@quasar/extras/material-icons/material-icons.css'
 import 'quasar/dist/quasar.css'
 import '@kalisio/quasar-layout/style.css'
 import './style.css'
 
 const app = createApp(QeLayout)
 app.use(Quasar, { plugins: { AppFullscreen, Notify } })
-app.component('DesignerToolbar', DesignerToolbar)
-app.component('DrawerControls', DrawerControls)
-app.component('ScreenStatus', ScreenStatus)
-app.component('StateInspector', StateInspector)
+app.component('Header', Header)
+app.component('LeftDrawer', LeftDrawer)
+app.component('Footer', Footer)
+app.component('RightDrawer', RightDrawer)
 app.component('CounterWidget', CounterWidget)
 app.component('StickyNote', StickyNote)
 app.component('QeWindowDock', QeWindowDock)

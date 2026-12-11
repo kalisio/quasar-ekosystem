@@ -31,6 +31,15 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     await dock.getByRole('button', { name: `Restore ${deployments.label}` }).waitFor()
     assert.equal(await saved(), null)
     assert.equal(await notifications.count(), 0)
+    await page.evaluate(() => {
+      const key = 'qe-layout-designer:current'
+      const configuration = JSON.parse(globalThis.localStorage.getItem(key))
+      configuration.header.component = 'DesignerToolbar'
+      configuration.footer.component = 'ScreenStatus'
+      configuration.drawers.left.component = 'DrawerControls'
+      configuration.drawers.right.component = 'StateInspector'
+      globalThis.localStorage.setItem(key, JSON.stringify(configuration))
+    })
     await page.reload()
     await dock.getByRole('button', { name: `Restore ${deployments.label}` }).waitFor()
     assert.equal(await notifications.count(), 0)
@@ -39,7 +48,11 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     await notifications.getByText('Layout saved', { exact: true }).waitFor()
     assert.equal(await button('Restore layout').isEnabled(), true)
     const snapshot = await saved()
-    assert.ok(snapshot)
+    const { header, footer, drawers } = JSON.parse(snapshot)
+    assert.equal(header.component, 'Header')
+    assert.equal(footer.component, 'Footer')
+    assert.equal(drawers.left.component, 'LeftDrawer')
+    assert.equal(drawers.right.component, 'RightDrawer')
     await button(`Restore ${deployments.label}`).click()
     await dock.waitFor({ state: 'hidden' })
     await button(`Minimize ${assets.label}`).click()

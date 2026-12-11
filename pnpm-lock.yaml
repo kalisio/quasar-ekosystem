@@ -18,6 +18,9 @@ catalogs:
     '@kalisio/vitepress-theme':
       specifier: 2.2.1
       version: 2.2.1
+    '@quasar/extras':
+      specifier: 2.1.0
+      version: 2.1.0
     '@quasar/quasar-app-extension-testing-unit-vitest':
       specifier: 3.0.0
       version: 3.0.0
@@ -225,6 +228,9 @@ importers:
       '@kalisio/quasar-layout':
         specifier: workspace:*
         version: link:../../packages/quasar-layout
+      '@quasar/extras':
+        specifier: 'catalog:'
+        version: 2.1.0
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.10(vite@8.3.5(@types/node@25.3.3)(esbuild@0.27.7)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.51.2)(yaml@2.8.2))(vue@3.5.30)
@@ -1663,6 +1669,9 @@ packages:
 
   '@quasar/art@1.0.0':
     resolution: {integrity: sha512-IAV8Qg2QM3U2alywUcCELyOlHCUNbJYmiVDRTLgcgmyBlQwo3Wk33eHAyT9cpnV5CqlmuYXe6UZt0Ybi1m0lMA==}
+
+  '@quasar/extras@2.1.0':
+    resolution: {integrity: sha512-WCqHXr3loA9bP1DUuzmCwuNXnHa9GKosAtjwJnr1DpngO68a0JoiyVuoXzc760tCBArdFLD/YAUHvItPbk6V2Q==}
 
   '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0':
     resolution: {integrity: sha512-7qPU1S2l0ggCQLEl2Q3RCBP6UpLBGkr8fIGhFT3M6VoNVUiZjpXxzM5RngPetFr9ZRs7I+5pAwrOp+J5CSg6JQ==}
@@ -6763,6 +6772,8 @@ snapshots:
       - yaml
 
   '@quasar/art@1.0.0': {}
+
+  '@quasar/extras@2.1.0': {}
 
   '@quasar/quasar-app-extension-testing-unit-vitest@3.0.0(@quasar/app-vite@3.10.3(@types/node@25.3.3)(esbuild@0.27.7)(quasar@2.35.2)(sass@1.106.1)(terser@5.51.2)(vue-router@5.0.3(@vue/compiler-sfc@3.5.31)(vue@3.5.30))(vue@3.5.30)(yaml@2.8.2))(@vitest/ui@5.1.0)(@vue/test-utils@2.4.6)(quasar@2.35.2)(vitest@5.1.0)(vue@3.5.30)':
     dependencies:
