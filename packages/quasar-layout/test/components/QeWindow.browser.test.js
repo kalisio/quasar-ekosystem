@@ -168,9 +168,10 @@ describe('QeWindow', () => {
       expect(findWindow()).not.toBeNull()
       expect(findWidget('widget')).not.toBeNull()
     })
-    it('does not render tabs for a single widget', async () => {
-      await mount([createWindow()])
+    it.each(['horizontal', 'vertical', 'auto'])('does not render %s tabs for a single widget', async orientation => {
+      await mount([createWindow({ navigation: { orientation } })])
       expect(find('.q-tabs')).toBeNull()
+      expect(findWidget('widget')).not.toBeNull()
     })
     it('renders tabs for multiple widgets', async () => {
       await mount([createWindow({}, {
@@ -284,7 +285,7 @@ describe('QeWindow', () => {
           current: 'other'
         }),
         createWindow({ minimizable: true })
-      ], [{ id: 'dock', component: 'QeWindowDock', presentation: { draggable: true } }])
+      ], [{ id: 'dock', component: 'QeWindowDock', props: { mode: 'expanded' }, presentation: { draggable: true, dragHandle: 'always' } }])
       const content = find('.qe-page-content')
       const dock = page.getByRole('group', { name: 'Minimized windows' })
       const [pane, window] = layout.state.page.windows
@@ -442,29 +443,6 @@ describe('QeWindow', () => {
       await tab.click()
       await nextTick()
       expect(findWidget(longLabel)).not.toBeNull()
-    })
-
-    it('selects widgets from the dropdown and preserves their local state', async () => {
-      await mount([createWindow({ navigation: { mode: 'menu' } }, {
-        widgets: [createWidget('first', 'First'), createWidget('second', 'Second')]
-      })])
-      expect(find('.q-tabs')).toBeNull()
-      findWidget('First').click()
-      await page.getByRole('button', { name: 'Select widget: First' }).click()
-      const option = page.getByRole('button', { name: 'Second', exact: true })
-      await option.click()
-      await expect.element(page.getByRole('button', { name: 'Select widget: Second' })).toBeVisible()
-      expect(layout.state.page.windows[0].current).toBe('second')
-      expect(findWidget('Second')).not.toBeNull()
-      await page.getByRole('button', { name: 'Select widget: Second' }).click()
-      await page.getByRole('button', { name: 'First', exact: true }).click()
-      await expect.poll(() => findWidget('First')?.textContent).toBe('First: 1')
-    })
-
-    it('hides the dropdown when only one widget is available', async () => {
-      await mount([createWindow({ navigation: { mode: 'menu' } })])
-      expect(find('.qe-window-widget-menu')).toBeNull()
-      expect(findWidget('widget')).not.toBeNull()
     })
 
     it('selects the first widget by default', async () => {

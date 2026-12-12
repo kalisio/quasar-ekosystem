@@ -7,6 +7,21 @@
   box-shadow: var(--qe-window-shadow, none);
 }
 
+.qe-window--pane {
+  border-radius: var(--qe-pane-radius, var(--qe-window-radius, 0));
+  box-shadow: var(--qe-pane-shadow, var(--qe-window-shadow, none));
+}
+
+.qe-window--bottom-sheet {
+  border-radius: var(--qe-bottom-sheet-radius, var(--qe-window-radius, 0));
+  box-shadow: var(--qe-bottom-sheet-shadow, var(--qe-window-shadow, none));
+}
+
+.qe-window--side-sheet {
+  border-radius: var(--qe-side-sheet-radius, var(--qe-window-radius, 0));
+  box-shadow: var(--qe-side-sheet-shadow, var(--qe-window-shadow, none));
+}
+
 .body--dark .qe-window {
   --qe-window-default-background: var(--q-dark, #1d1d1d);
 }
@@ -61,8 +76,11 @@
 }
 
 .qe-window-dock {
-  background: var(--qe-window-dock-background, transparent);
   color: var(--qe-window-dock-color, inherit);
+}
+
+.qe-window-dock:not(.qe-window-dock--collapsible) {
+  background: var(--qe-window-dock-background, transparent);
   border: var(--qe-window-dock-border, none);
   border-radius: var(--qe-window-dock-radius, 0);
   box-shadow: var(--qe-window-dock-shadow, none);

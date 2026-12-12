@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
-test('theme presets style Quasar controls and layout windows, and Default restores both', { timeout: 30000 }, async () => {
+test('theme presets style controls and windows and sticky content keeps its own appearance', { timeout: 30000 }, async () => {
   const server = await createServer({
     root: resolve(import.meta.dirname, '..'),
     server: { host: '127.0.0.1', port: 0 }
@@ -16,38 +16,79 @@ test('theme presets style Quasar controls and layout windows, and Default restor
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
     page.setDefaultTimeout(5000)
     await page.goto(server.resolvedUrls.local[0])
-    await page.getByRole('button', { name: 'Elements', exact: true }).click()
+    const button = name => page.getByRole('button', { name, exact: true })
+    const background = element => globalThis.getComputedStyle(element).backgroundColor
+    const readWindows = () => page.locator('.qe-window').evaluateAll(windows => windows.map(window => {
+      const style = globalThis.getComputedStyle(window)
+      const title = globalThis.getComputedStyle(window.querySelector('.qe-window-titlebar'))
+      return [style.backgroundColor, style.borderRadius, style.boxShadow, title.backgroundColor]
+    }))
 
-    const toggle = page.getByRole('switch', { name: 'Release assets', exact: true }).locator('.q-toggle__inner')
-    const window = page.locator('.qe-window').filter({ has: page.getByRole('button', { name: 'Minimize Release assets', exact: true }) })
-    const titlebar = window.locator('.qe-window-titlebar')
-
-    const readAppearance = async () => ({
-      primary: await toggle.evaluate(element => globalThis.getComputedStyle(element).color),
-      titlebar: await titlebar.evaluate(element => globalThis.getComputedStyle(element).backgroundColor),
-      radius: await window.evaluate(element => globalThis.getComputedStyle(element).borderTopLeftRadius)
-    })
-
-    const choose = async name => {
+    async function chooseTheme (name) {
+      await button('Elements').click()
       await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
       await page.getByRole('option', { name, exact: true }).click()
+      if (name !== 'Default') {
+        const toggle = page.getByRole('switch', { name: 'Release assets', exact: true }).locator('.q-toggle__inner')
+        assert.equal(await toggle.evaluate(el => globalThis.getComputedStyle(el).color),
+          name === 'Ocean' ? 'rgb(0, 111, 136)' : 'rgb(85, 115, 40)')
+      }
+      await button('Elements').click()
     }
 
-    const original = await readAppearance()
-    await choose('Ocean')
-    assert.deepEqual(await readAppearance(), {
-      primary: 'rgb(0, 111, 136)',
-      titlebar: 'rgb(214, 241, 248)',
-      radius: '12px'
-    })
-    await choose('Orchard')
-    assert.deepEqual(await readAppearance(), {
-      primary: 'rgb(85, 115, 40)',
-      titlebar: 'rgb(232, 239, 216)',
-      radius: '4px'
-    })
-    await choose('Default')
-    assert.deepEqual(await readAppearance(), original)
+    async function desktop () {
+      await page.setViewportSize({ width: 1200, height: 800 })
+      await page.getByText('Desktop', { exact: true }).waitFor()
+    }
+
+    await desktop()
+    const original = await readWindows()
+    const originalHeader = await page.locator('.qe-header').evaluate(background)
+    for (const [theme, radius] of [['Default', '0px'], ['Ocean', '12px'], ['Orchard', '8px']]) {
+      await desktop()
+      await chooseTheme(theme)
+      for (const dark of [false, true]) {
+        await desktop()
+        const themeToggle = button(dark ? 'Dark' : 'Light')
+        if (await themeToggle.isVisible()) await themeToggle.click()
+        await page.locator(dark ? 'body.body--dark' : 'body.body--light').waitFor()
+        const [pane, floating] = await readWindows()
+        assert.equal(pane[1], '0px')
+        assert.equal(pane[2], 'none')
+        assert.equal(floating[1], radius)
+        assert.equal(floating[2] === 'none', theme === 'Default')
+        assert.equal(floating[3] === 'rgba(0, 0, 0, 0)', theme === 'Default')
+        assert.equal(await page.locator('.qe-header').evaluate(background), await page.locator('.qe-footer').evaluate(background))
+        await button('State Editor').click()
+        await page.getByRole('textbox', { name: 'Layout state JSON' }).waitFor()
+        await button('State Editor').click()
+        await button('Minimize Release assets').click()
+        const dock = button('Minimized windows (1)')
+        assert.equal(await dock.evaluate(background), {
+          Default: 'rgb(38, 57, 77)',
+          Ocean: 'rgb(0, 111, 136)',
+          Orchard: 'rgb(85, 115, 40)'
+        }[theme])
+        assert.equal(await dock.evaluate(element => globalThis.getComputedStyle(element).color), 'rgb(255, 255, 255)')
+        await dock.click()
+        await button('Restore Release assets').click()
+        await page.setViewportSize({ width: 420, height: 720 })
+        await page.getByText('Mobile portrait', { exact: true }).waitFor()
+        await page.locator('.qe-window--side-sheet').waitFor()
+        const [, sideSheet, bottomSheet] = await readWindows()
+        assert.equal(sideSheet[1], theme === 'Default' ? '0px' : `${radius} 0px 0px ${radius}`)
+        assert.equal(bottomSheet[1], theme === 'Default' ? '0px' : `${radius} ${radius} 0px 0px`)
+        await button('Quick actions').waitFor()
+        const stickyBackgrounds = await page.locator('.qe-sticky').evaluateAll(elements =>
+          elements.map(element => globalThis.getComputedStyle(element).backgroundColor))
+        assert.deepEqual(stickyBackgrounds, Array(5).fill('rgba(0, 0, 0, 0)'))
+      }
+    }
+    await desktop()
+    await button('Light').click()
+    await chooseTheme('Default')
+    assert.deepEqual(await readWindows(), original)
+    assert.equal(await page.locator('.qe-header').evaluate(background), originalHeader)
   } finally {
     await browser?.close()
     await server.close()

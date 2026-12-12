@@ -53,14 +53,36 @@ function updateExampleComponents (configuration) {
   }
 }
 
+function addQuickActions (configuration) {
+  if (!configuration || configuration.designerVersion !== undefined) return
+  configuration.designerVersion = initialLayout.designerVersion
+  const page = configuration.page ??= {}
+  const stickies = page.stickies ??= []
+  if (stickies.some(sticky => sticky.id === 'quick-actions')) return
+
+  const defaults = initialLayout.page.stickies.find(sticky => sticky.id === 'quick-actions')
+  const overlays = [...(page.windows ?? []), ...stickies]
+  const quickActions = { ...defaults }
+  if (overlays.some(overlay => Object.hasOwn(overlay, 'zIndex'))) {
+    quickActions.zIndex = overlays.length + 1
+  }
+  stickies.push(quickActions)
+}
+
 function loadConfiguration () {
   const key = restoringSavedLayout ? savedKey : currentKey
   const configuration = JSON.parse(globalThis.localStorage.getItem(key))
   updateExampleComponents(configuration)
-  const dock = configuration?.page?.stickies?.find(sticky => sticky.id === 'window-dock')
-  if (dock) {
-    const defaults = initialLayout.page.stickies.find(sticky => sticky.id === 'window-dock')
-    dock.props = { ...defaults.props, ...dock.props }
+  addQuickActions(configuration)
+  const footerStyle = configuration?.footer?.presentation?.style
+  if (configuration?.footer?.component === 'Footer' && footerStyle?.backgroundColor === '#17253b') {
+    delete footerStyle.backgroundColor
+  }
+  const dock = configuration?.page?.stickies?.find(sticky => sticky.id === 'window-dock' && sticky.component === 'QeWindowDock')
+  const dockStyle = dock?.presentation?.style
+  // Older Designer snapshots painted the entire sticky behind the dock.
+  if (dockStyle?.['--qe-sticky-background'] === 'var(--designer-surface)') {
+    delete dockStyle['--qe-sticky-background']
   }
   const windows = configuration?.page?.windows ?? []
   updateExampleLabels(windows)

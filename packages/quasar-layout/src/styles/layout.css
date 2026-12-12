@@ -4,10 +4,26 @@
   justify-content: center;
   flex-shrink: 0;
   box-sizing: border-box;
+  width: 100%;
   height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: grab;
+  pointer-events: auto;
   touch-action: none;
   user-select: none;
+}
+
+.qe-drag-handle--hidden:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qe-drag-handle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .qe-drag-handle::before {

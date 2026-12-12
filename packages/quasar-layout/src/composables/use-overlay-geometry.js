@@ -61,6 +61,11 @@ export function useOverlayGeometry (element, presentation, enabled, {
     requestedGeometry.value = { ...requested, x, y }
   }
 
+  function moveBy (dx, dy) {
+    const { x, y } = getGeometry()
+    updatePosition({ x: x + dx, y: y + dy })
+  }
+
   function updateDimensions (rect, direction) {
     const { x, y, width, height } = geometry.constrainResize(
       rect,
@@ -191,6 +196,7 @@ export function useOverlayGeometry (element, presentation, enabled, {
     resizing,
     handlers,
     resizeHandlers,
+    moveBy,
     effectiveGeometry,
     geometryStyle
   }

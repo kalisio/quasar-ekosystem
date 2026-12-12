@@ -215,6 +215,13 @@ describe('useDraggable', () => {
   })
 
   describe('lifecycle', () => {
+    it('releases pointer capture when the browser loses focus', () => {
+      pointerDown()
+      pointerMove({ clientX: 150 })
+      globalThis.dispatchEvent(new globalThis.Event('blur'))
+      expect(draggable.dragging.value).toBe(false)
+      expect(element.releasePointerCapture).toHaveBeenCalledWith(1)
+    })
     it('stops dragging programmatically', () => {
       pointerDown()
       pointerMove({ clientX: 150 })

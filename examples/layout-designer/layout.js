@@ -14,12 +14,10 @@ const toolboxWidgets = [
 ]
 
 export const initialLayout = {
+  designerVersion: 1,
   view: 'hHh LpR fFf',
-  header: { component: 'Header', presentation: { class: 'text-weight-medium' } },
-  footer: {
-    component: 'Footer',
-    presentation: { style: { backgroundColor: '#17253b' } }
-  },
+  header: { component: 'Header' },
+  footer: { component: 'Footer' },
   drawers: {
     left: {
       component: 'LeftDrawer',
@@ -41,7 +39,6 @@ export const initialLayout = {
     }
   },
   page: {
-    presentation: { class: 'designer-workspace-grid' },
     windows: [
       {
         id: 'toolbox',
@@ -49,9 +46,9 @@ export const initialLayout = {
         icon: gridIcon,
         widgets: toolboxWidgets,
         presentation: {
-          desktop: { type: 'pane', placement: 'left', width: 208, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
-          'mobile-portrait': { type: 'pane', placement: 'top', height: 152, minimizable: true, navigation: { orientation: 'horizontal', props: { dense: true } } },
-          'mobile-landscape': { type: 'pane', placement: 'left', width: 172, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
+          desktop: { type: 'pane', width: 208, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
+          'mobile-portrait': { type: 'pane', placement: 'top', height: 152, minimizable: true, navigation: { props: { dense: true } } },
+          'mobile-landscape': { type: 'pane', width: 172, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
         }
       },
       {
@@ -63,9 +60,9 @@ export const initialLayout = {
           counter('scratch', 'Unresolved handoff questions and decisions awaiting approval from partner teams', 'Count open questions the team has reviewed.', checklistIcon)
         ],
         presentation: {
-          desktop: { type: 'floating', placement: 'left', width: '59%', height: 252, draggable: true, resizable: true, minimizable: true, maximizable: true, minWidth: 200, minHeight: 160, navigation: { mode: 'menu' } },
-          'mobile-portrait': { type: 'side-sheet', placement: 'right', width: '58%', minimizable: true, navigation: { mode: 'menu' } },
-          'mobile-landscape': { type: 'side-sheet', placement: 'right', width: '45%', minimizable: true, navigation: { mode: 'menu' } }
+          desktop: { placement: 'left', width: '59%', height: 252, draggable: true, resizable: true, minimizable: true, minWidth: 200, minHeight: 160, navigation: { orientation: 'auto', props: { dense: true } } },
+          'mobile-portrait': { type: 'side-sheet', width: '58%', minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
+          'mobile-landscape': { type: 'side-sheet', width: '45%', minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
         }
       },
       {
@@ -78,7 +75,7 @@ export const initialLayout = {
           counter('history', 'Deployment history for production and staging environments', 'Count deployment records investigated.', clockIcon)
         ],
         presentation: {
-          desktop: { type: 'floating', placement: 'right', width: '51%', height: 310, draggable: true, resizable: true, minimizable: true, maximizable: true, minWidth: 220, minHeight: 180, navigation: { orientation: 'auto', props: { dense: true } } },
+          desktop: { width: '51%', height: 310, draggable: true, resizable: true, minimizable: true, minWidth: 220, minHeight: 180, navigation: { orientation: 'auto', props: { dense: true } } },
           'mobile-portrait': { type: 'bottom-sheet', height: '55%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } },
           'mobile-landscape': { type: 'bottom-sheet', height: '58%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } }
         }
@@ -88,20 +85,18 @@ export const initialLayout = {
       {
         id: 'window-dock',
         component: 'QeWindowDock',
-        props: { width: 'clamp(180px, 30%, 300px)' },
         presentation: {
           position: 'bottom',
           offset: [0, 12],
           draggable: true,
-          alwaysOnTop: true,
-          style: { '--qe-sticky-background': 'var(--designer-surface)' }
+          alwaysOnTop: true
         }
       },
       {
         id: 'drag-note',
         component: 'StickyNote',
         props: { label: 'Drag this sticky' },
-        presentation: { position: 'bottom-right', offset: [12, 12], draggable: true }
+        presentation: { offset: [88, 12], draggable: true }
       },
       {
         id: 'pin',
@@ -117,6 +112,16 @@ export const initialLayout = {
           desktop: { position: 'top', offset: [0, 330] },
           'mobile-portrait': { position: 'top-left', offset: [12, 8] },
           'mobile-landscape': { position: 'top-left', offset: [12, 8] }
+        }
+      },
+      {
+        id: 'quick-actions',
+        component: 'QuickActions',
+        presentation: {
+          offset: [16, 16],
+          alwaysOnTop: true,
+          draggable: true,
+          class: 'designer-quick-actions-sticky'
         }
       }
     ]

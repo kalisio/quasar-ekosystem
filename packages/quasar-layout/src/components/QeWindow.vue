@@ -3,7 +3,7 @@
     ref="element"
     v-show="displayed"
     class="qe-window"
-    :class="presentation.class"
+    :class="[presentation.class, `qe-window--${type}`]"
     :style="[visualStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
     @pointerdown.capture="layout.focus(path)"
   >
@@ -19,43 +19,6 @@
         </div>
         <span v-if="draggable" class="qe-window-grip" aria-hidden="true" />
       </div>
-      <q-btn-dropdown
-        v-if="showNavigation && menuNavigation"
-        class="qe-window-widget-menu"
-        flat
-        dense
-        no-caps
-        auto-close
-        dropdown-icon="M7 10l5 5 5-5z"
-        :content-style="{ maxWidth: 'min(24rem, calc(100vw - 24px))' }"
-        :toggle-aria-label="`Select widget: ${currentWidget.label ?? currentWidget.id}`"
-      >
-        <template #label>
-          <span class="ellipsis">{{ currentWidget.label ?? currentWidget.id }}</span>
-        </template>
-        <template #toggle>
-          <q-tooltip>{{ currentWidget.label ?? currentWidget.id }}</q-tooltip>
-        </template>
-        <q-list dense role="group" aria-label="Widgets">
-          <q-item
-            v-for="widget in window.widgets"
-            :key="widget.id"
-            clickable
-            role="button"
-            :active="widget.id === window.current"
-            :aria-pressed="widget.id === window.current"
-            @click="setCurrent(widget.id)"
-          >
-            <q-item-section v-if="widget.icon" avatar>
-              <q-icon :name="widget.icon" />
-            </q-item-section>
-            <q-item-section>
-              <span class="block ellipsis qe-window-widget-option-label">{{ widget.label ?? widget.id }}</span>
-              <q-tooltip>{{ widget.label ?? widget.id }}</q-tooltip>
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-btn-dropdown>
       <div v-if="minimizable || maximizable || closable" class="qe-window-controls">
         <q-btn
           v-if="minimizable"
@@ -103,7 +66,7 @@
     </div>
     <div ref="body" class="qe-window-body" :class="{ 'qe-window-body--vertical': verticalTabs }">
       <q-tabs
-        v-if="showNavigation && !menuNavigation"
+        v-if="showNavigation"
         v-bind="navigation.props"
         class="qe-window-tabs"
         :vertical="verticalTabs"
@@ -159,7 +122,7 @@
 <script setup>
 import { string } from '@kalisio/common-core/utilities'
 import { ref, computed } from 'vue'
-import { QBtn, QBtnDropdown, QIcon, QItem, QItemSection, QList, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
+import { QBtn, QIcon, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
 import { visualStyle } from '../utilities/presentation-style.js'
 import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
@@ -186,21 +149,18 @@ const props = defineProps({
 const presentation = computed(() => layout.getPresentation(props.window))
 const navigation = computed(() => presentation.value.navigation ?? {})
 const showNavigation = computed(() => props.window.widgets.length > 1)
-const menuNavigation = computed(() => navigation.value.mode === 'menu')
 const verticalTabs = computed(() => {
-  if (!showNavigation.value || menuNavigation.value) return false
+  if (!showNavigation.value) return false
   const { orientation } = navigation.value
   return orientation === 'vertical' || (orientation === 'auto' && breakpoint.gt.sm)
 })
-const currentWidget = computed(() => props.window.widgets.find(widget => widget.id === props.window.current))
 const path = computed(() => `page.windows.${props.window.id}`)
 const label = computed(() => props.window.label ?? props.window.id)
 const displayed = computed(() => props.window.visible && !props.window.minimized)
 const closable = computed(() => presentation.value.closable !== false)
 const minimizable = computed(() => presentation.value.minimizable === true)
-const floating = computed(() => {
-  return (presentation.value.type ?? 'floating') === 'floating'
-})
+const type = computed(() => presentation.value.type ?? 'floating')
+const floating = computed(() => type.value === 'floating')
 const maximizable = computed(() => floating.value && presentation.value.maximizable !== false)
 const maximized = computed(() => floating.value && props.window.maximized)
 const maximizeAction = computed(() => maximized.value ? 'Restore' : 'Maximize')
@@ -226,12 +186,11 @@ const windowStyle = computed(() => {
     return { ...overlayStyle(), inset: 0 }
   }
   const {
-    type = 'floating',
     placement,
     width,
     height
   } = presentation.value
-  switch (type) {
+  switch (type.value) {
     case 'pane':
       return {
         gridArea: placement ?? 'left'
@@ -416,24 +375,6 @@ function setCurrent (current) {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.qe-window-widget-menu {
-  min-width: 0;
-  max-width: min(40%, max(36px, calc(100% - 144px)));
-}
-
-.qe-window-widget-menu :deep(.q-btn__content) {
-  min-width: 0;
-  flex-wrap: nowrap;
-}
-
-.qe-window-widget-menu :deep(.q-icon) {
-  flex-shrink: 0;
-}
-
-.qe-window-widget-option-label {
-  max-width: min(20rem, calc(100vw - 100px));
 }
 
 .qe-window-body {

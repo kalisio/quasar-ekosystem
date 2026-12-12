@@ -7,6 +7,7 @@ import Footer from './components/Footer.vue'
 import RightDrawer from './components/RightDrawer.vue'
 import CounterWidget from './components/CounterWidget.vue'
 import StickyNote from './components/StickyNote.vue'
+import QuickActions from './components/QuickActions.vue'
 import { initializeLayout } from './persistence.js'
 import '@quasar/extras/material-icons/material-icons.css'
 import 'quasar/dist/quasar.css'
@@ -21,6 +22,7 @@ app.component('Footer', Footer)
 app.component('RightDrawer', RightDrawer)
 app.component('CounterWidget', CounterWidget)
 app.component('StickyNote', StickyNote)
+app.component('QuickActions', QuickActions)
 app.component('QeWindowDock', QeWindowDock)
 
 setupScreen({ dense: 'md' })

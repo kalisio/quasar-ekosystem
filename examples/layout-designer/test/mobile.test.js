@@ -55,7 +55,10 @@ test('touch minimization releases the pane track and restores widget state on sm
           return element.contains(document.elementFromPoint(x, y))
         }, point), true, `Minimize must receive the tap in ${orientation}`)
         await page.touchscreen.tap(point.x, point.y)
-        const restore = page.getByRole('group', { name: 'Minimized windows' })
+        const dock = page.getByRole('group', { name: 'Minimized windows' })
+        const list = page.locator('.qe-window-dock-fab .q-fab__actions--opened')
+        await dock.getByRole('button', { name: 'Minimized windows (1)' }).tap()
+        const restore = list
           .getByRole('button', { name: `Restore ${assets.label}`, exact: true })
         await restore.waitFor()
         await pane.waitFor({ state: 'hidden' })
@@ -71,30 +74,27 @@ test('touch minimization releases the pane track and restores widget state on sm
         if (orientation === 'landscape') await page.setViewportSize({ width: 568, height: 360 })
         await pane.getByRole('button', { name: `Increment ${widgetLabel} counter, currently 1` }).waitFor()
 
-        const dock = page.getByRole('group', { name: 'Minimized windows' })
         await page.getByRole('button', { name: `Minimize ${handoff.label}`, exact: true }).tap()
         await page.getByRole('button', { name: `Minimize ${deployments.label}`, exact: true }).tap()
-        const handoffButton = dock.getByRole('button', { name: `Restore ${handoff.label}`, exact: true })
-        const deploymentsButton = dock.getByRole('button', { name: `Restore ${deployments.label}`, exact: true })
-        await page.waitForFunction(() => {
-          const dock = document.querySelector('.qe-window-dock')
-          return dock.style.getPropertyValue('--qe-window-dock-width') === '180px'
-        })
+        await dock.getByRole('button', { name: 'Minimized windows (2)' }).tap()
+        const handoffButton = list.getByRole('button', { name: `Restore ${handoff.label}`, exact: true })
+        const deploymentsButton = list.getByRole('button', { name: `Restore ${deployments.label}`, exact: true })
+        await list.waitFor()
+        await list.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)))
         const [first, second] = await Promise.all([handoffButton.boundingBox(), deploymentsButton.boundingBox()])
-        assert.equal(first.width, second.width)
-        if (orientation === 'portrait') {
-          assert.equal(first.x, second.x)
-          assert.ok(first.y < second.y)
-        } else {
-          assert.ok(first.x < second.x)
-          assert.equal(first.y, second.y)
-        }
+        const align = await list.evaluate(element => globalThis.getComputedStyle(element).alignItems)
+        if (align === 'flex-end') assert.ok(Math.abs((first.x + first.width) - (second.x + second.width)) < 1)
+        else assert.equal(first.x, second.x)
+        const opensUp = await list.evaluate(element => element.classList.contains('q-fab__actions--up'))
+        const [upper, lower] = opensUp ? [second, first] : [first, second]
+        assert.ok(Math.abs(lower.y - (upper.y + upper.height) - 8) < 1)
         assert.ok(await handoffButton.locator('.qe-window-dock-label').evaluate(label => label.scrollWidth > label.clientWidth))
-        const dockBounds = await dock.boundingBox()
+        const listBounds = await list.boundingBox()
         const available = await content.boundingBox()
-        assert.ok(dockBounds.x >= available.x && dockBounds.x + dockBounds.width <= available.x + available.width)
+        assert.ok(listBounds.x >= available.x && listBounds.x + listBounds.width <= available.x + available.width)
         await deploymentsButton.tap()
-        await deploymentsButton.waitFor({ state: 'hidden' })
+        await list.waitFor({ state: 'hidden' })
+        await dock.getByRole('button', { name: 'Minimized windows (1)' }).tap()
         await handoffButton.tap()
         await dock.waitFor({ state: 'hidden' })
       } finally {

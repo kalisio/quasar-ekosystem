@@ -17,6 +17,7 @@ export function useDraggable (getPosition, onMove) {
       x: position.x,
       y: position.y
     }
+    globalThis.addEventListener('blur', stop)
   }
 
   function onPointerMove (event) {
@@ -36,6 +37,7 @@ export function useDraggable (getPosition, onMove) {
     const { target, pointerId } = interaction
     interaction = null
     dragging.value = false
+    globalThis.removeEventListener('blur', stop)
     if (target.hasPointerCapture(pointerId)) {
       target.releasePointerCapture(pointerId)
     }

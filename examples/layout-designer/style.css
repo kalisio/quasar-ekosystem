@@ -1,27 +1,3 @@
-body {
-  --qe-window-radius: 8px;
-  --designer-grid: #d7e1ef;
-  --designer-workspace: #eff4fa;
-  --designer-line: #b8c8db;
-  --designer-surface: #f7faff;
-  --designer-sticky: #ffedb5;
-  font-family: system-ui, sans-serif;
-}
-
-body.body--dark {
-  --designer-grid: #2e4056;
-  --designer-workspace: #1b2839;
-  --designer-line: #4a6078;
-  --designer-surface: #202e40;
-  --designer-sticky: #59491e;
-}
-
-.designer-toolbar,
-.screen-status {
-  background: #17253b;
-  color: #f1f6ff;
-}
-
 .designer-toolbar {
   flex-wrap: wrap;
   gap: 4px 20px;
@@ -61,7 +37,7 @@ body.body--dark {
 }
 
 .designer-toolbar .q-btn[aria-pressed="true"] {
-  background: #334866;
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .screen-status {
@@ -69,44 +45,54 @@ body.body--dark {
   font-size: 0.75rem;
 }
 
-.designer-workspace-grid {
-  --qe-page-content-background: var(--designer-workspace);
-  background-image:
-    linear-gradient(var(--designer-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--designer-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.qe-window {
-  --qe-window-background: var(--designer-surface);
-  --qe-window-border: 1px solid var(--designer-line);
-  --qe-window-shadow: 0 3px 12px #111f331f;
-  --qe-window-titlebar-border: 1px solid var(--designer-line);
-}
-
-.qe-window-tabs,
-.qe-drag-handle {
-  border-bottom: 1px solid var(--designer-line);
-}
-
-.qe-window-panel {
-  background: var(--designer-surface);
-}
-
-.qe-window-tabs.q-tabs--vertical {
-  border-bottom: 0;
-  border-inline-end: 1px solid var(--designer-line);
-}
-
-.qe-sticky {
-  --qe-sticky-background: var(--designer-sticky);
-  --qe-sticky-radius: 6px;
-  --qe-sticky-border: 1px solid var(--designer-line);
-}
-
 .sticky-note {
   padding: 4px 10px;
   font-size: 0.75rem;
+  background: color-mix(in srgb, var(--q-primary) 12%, white);
+  color: #17212b;
+  border: 1px solid color-mix(in srgb, var(--q-primary) 32%, transparent);
+  border-radius: 6px;
+}
+
+.designer-quick-actions-sticky {
+  pointer-events: none;
+}
+
+.designer-quick-actions-sticky > .qe-drag-handle {
+  width: 64px;
+  margin-left: auto;
+}
+
+.designer-quick-actions {
+  /* Reserve the leftward action footprint so expansion leaves the FAB anchored. */
+  display: flex;
+  padding: 0 4px 4px 120px;
+}
+
+.designer-quick-actions .q-btn {
+  touch-action: manipulation;
+}
+
+.designer-quick-actions .q-fab > .q-btn {
+  pointer-events: auto;
+}
+
+.designer-quick-actions .q-fab::before {
+  /* Keep the grip reachable while the pointer crosses the transparent spacing. */
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 4px;
+  pointer-events: auto;
+}
+
+.designer-fab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .counter-widget {
@@ -130,7 +116,6 @@ body.body--dark {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: var(--designer-surface);
 }
 
 .drawer-controls {
@@ -143,7 +128,7 @@ body.body--dark {
   align-items: center;
   gap: 4px 10px;
   padding: 10px 24px;
-  border-bottom: 1px solid var(--designer-line);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .state-editor-status {

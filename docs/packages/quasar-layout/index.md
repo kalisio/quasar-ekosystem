@@ -69,7 +69,7 @@ presentation: {
 | Window | `qe-window`, `qe-window-body` |
 | Window title | `qe-window-titlebar`, `qe-window-title-area`, `qe-window-title`, `qe-window-label`, `qe-window-icon` |
 | Window controls | `qe-window-controls`, `qe-window-control`, `qe-window-control--minimize`, `qe-window-control--maximize` (also restores), `qe-window-control--close`, `qe-window-control-icon` |
-| Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`), `qe-window-widget-menu`, `qe-window-widget-option-label` |
+| Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`) |
 | Sticky | `qe-sticky` |
 | Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle) |
 | Resize handles | `qe-resize-handle` and `qe-resize-{direction}`, where direction is `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
@@ -83,12 +83,14 @@ Set custom properties globally on `:root`, on a layout ancestor for one layout, 
 | --- | --- |
 | Page content | `--qe-page-content-background` (transparent), `--qe-page-content-color` (inherited) |
 | Window | `--qe-window-background` (white in light mode, Quasar `--q-dark` or `#1d1d1d` in dark mode), `--qe-window-color` (inherited), `--qe-window-border` (none), `--qe-window-radius` (0), `--qe-window-shadow` (none) |
+| Pane, bottom sheet, side sheet | `--qe-pane-radius`, `--qe-pane-shadow`, `--qe-bottom-sheet-radius`, `--qe-bottom-sheet-shadow`, `--qe-side-sheet-radius`, `--qe-side-sheet-shadow`. Each falls back to its corresponding window property. |
 | Title bar | `--qe-window-titlebar-background` (transparent), `--qe-window-titlebar-color` (inherited), `--qe-window-titlebar-border` (bottom edge, `1px solid rgba(127, 127, 127, 0.3)`), `--qe-window-title-font-size` (`0.875rem`), `--qe-window-title-font-weight` (500) |
 | Window controls | `--qe-window-control-background` (transparent), `--qe-window-control-color` (inherited), `--qe-window-control-radius` (50%), `--qe-window-control-stroke-width` (1.5) |
 | Sticky | `--qe-sticky-background` (transparent), `--qe-sticky-color` (inherited), `--qe-sticky-border` (none), `--qe-sticky-radius` (0), `--qe-sticky-shadow` (none) |
 | Drag indicators | `--qe-drag-handle-background` (current color), `--qe-drag-handle-radius` (2px), `--qe-drag-handle-opacity` (0.3), `--qe-drag-handle-active-opacity` (0.7 on hover or while dragging) |
 | Window dock | `--qe-window-dock-background` (transparent), `--qe-window-dock-color` (inherited), `--qe-window-dock-border` (none), `--qe-window-dock-radius` (0), `--qe-window-dock-shadow` (none), `--qe-window-dock-empty-font-size` (`0.75rem`) |
-| Dock buttons | `--qe-window-dock-button-background` (transparent), `--qe-window-dock-button-color` (inherited), `--qe-window-dock-button-border` (`1px solid currentColor`) |
+| Dock buttons | `--qe-window-dock-button-background`, `--qe-window-dock-button-color`, `--qe-window-dock-button-border`. Expanded buttons default to a transparent background, inherited text color and an outline. Collapsible actions default to the launcher colors, with the dock text color available as an override. |
+| Collapsible dock trigger | `--qe-window-dock-trigger-background` (`#26394d`), `--qe-window-dock-trigger-color` (white), `--qe-window-dock-badge-background` (Quasar `--q-primary`), `--qe-window-dock-badge-color` (white) |
 
 ```css
 :root {
@@ -160,25 +162,23 @@ In a descendant's setup, call `getBreakpoint()` to retrieve the nearest ancestor
 
 ## Widget navigation
 
-Windows with two or more widgets display horizontal tabs by default. Configure `presentation.navigation` on a window or in an individual responsive presentation profile.
+Windows with two or more widgets display a horizontal Activity Bar by default. A single widget displays directly. Configure `presentation.navigation` on a window or in an individual responsive presentation profile.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `mode` | `'tabs'` | Use `'tabs'` for Quasar tabs or `'menu'` for a dropdown in the window title bar. |
-| `orientation` | `'horizontal'` | For tabs, use `'horizontal'`, `'vertical'`, or `'auto'`. Automatic tabs are horizontal at `xs` and `sm`, and vertical at `md` and above. |
+| `orientation` | `'horizontal'` | Use `'horizontal'`, `'vertical'`, or `'auto'`. Automatic tabs are horizontal at `xs` and `sm`, and vertical at `md` and above. |
 | `props` | — | Quasar `QTabs` props, such as `dense`, `activeColor`, and `indicatorColor`. |
 
 ```js
 presentation: {
   navigation: {
-    mode: 'tabs',
     orientation: 'auto',
     props: { dense: true, activeColor: 'primary' }
   }
 }
 ```
 
-Set a widget's `tab` object to pass Quasar `QTab` props. Vertical tabs use a compact, fixed-width activity bar. Each tab displays its icon or up to two initials from the widget label, using its ID when the label is missing or blank. The full widget label or ID is used for the tooltip and accessible name. Horizontal tabs keep their configured labels and icons, and the dropdown uses the widget labels and icons directly.
+Set a widget's `tab` object to pass Quasar `QTab` props. Vertical tabs use a compact, fixed-width Activity Bar. Each tab displays its icon or up to two initials from the widget label, using its ID when the label is missing or blank. The full widget label or ID is used for the tooltip and accessible name. Horizontal tabs display their configured labels and icons.
 
 Automatic orientation uses the window content width before the navigation rail takes up space. The selected widget and its local state survive orientation changes.
 
@@ -212,6 +212,29 @@ Set the property in a responsive presentation profile to change levels with the 
 
 Both levels stay inside the workspace stacking context. Quasar drawers and overlays such as menus, dialogs, and tooltips retain their existing stacking behavior.
 
+## Sticky drag handles
+
+A sticky positions its hosted component in the workspace. Its default surface is transparent with no border, corner rounding, or shadow. Set the sticky CSS custom properties with the Theme runtime or locally through `presentation.style` to style the container.
+
+Stickies default to `draggable: false`, `dragHandle: 'auto'`, and `alwaysOnTop: false`. Set `draggable: true` to enable the grip. Each responsive presentation can set its own handle mode.
+
+| Mode | Visibility |
+| --- | --- |
+| `always` | Always visible. |
+| `hover` | Appears after 600 ms of pointer hover. |
+| `long-press` | Appears after 600 ms of holding a primary pointer on the sticky. |
+| `auto` | Default. Uses hover for mouse and hovering pen input and long press for touch. |
+
+```js
+presentation: {
+  position: 'bottom-right',
+  offset: [16, 16],
+  draggable: true
+}
+```
+
+After a long press, release the pointer and start a new press on the grip to drag. The grip stays visible briefly after release and throughout the drag. The grip reserves the same space when hidden so the hosted component stays in place. Press Tab to focus and reveal the grip, then use the arrow keys to move the sticky in 10 px steps within the workspace.
+
 ## Window dock
 
 `QeWindowDock` lists visible, minimized windows. Select a window in the dock to restore it.
@@ -219,9 +242,14 @@ Both levels stay inside the workspace stacking context. Quasar drawers and overl
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hideIfEmpty` | Boolean | `true` | Hides the dock when no windows are minimized. Set to `false` to show the “No minimized windows” message. |
-| `width` | Number or string | `240` | Nominal button width in a row, or nominal dock width in a column. Numbers are CSS pixels. Strings accept browser-resolved widths such as `'15rem'`, `'30%'`, or `'clamp(180px, 30%, 300px)'`. |
+| `mode` | String | `'collapsible'` | Shows a 48 px launcher with a rounded grid icon, a count badge, and a vertical popup list. Set `'expanded'` to display the adaptive dock directly. |
+| `width` | Number or string | Natural sizing in collapsible mode, `240` in expanded mode | Caps the collapsible action strip or sets the nominal expanded button or column width. Numbers are CSS pixels. Strings accept browser-resolved widths such as `'15rem'`, `'30%'`, or `'clamp(180px, 30%, 300px)'`. |
 
-The dock uses a row when all buttons fit and switches to a column otherwise. Percentage widths resolve against the workspace content width, or the screen width outside a workspace. Buttons align icons and labels to the left and fill the column in vertical mode. Hover over a truncated label to read its full text.
+In expanded mode, the dock uses a row when all buttons fit and switches to a column otherwise. Percentage widths resolve against the workspace content width, or the screen width outside a workspace. Buttons align icons and labels to the left and fill the column in vertical mode. Hover over a truncated label to read its full text.
+
+Collapsible mode uses Quasar's `QFab` and `QFabAction`. Click the trigger or activate it with Enter or Space, then use Tab to reach the actions. The list opens above or below the trigger on the side with more room and scrolls within the workspace content area. It uses Quasar's action animations and honors reduced-motion preferences. Selecting a window restores it and closes the list. Escape closes the list and returns focus to the trigger. Clicking outside also closes it. The actions share the sticky's stacking level, the trigger stays in place, and the open state stays local to the dock.
+
+Each action sizes to its label. The dock aligns the actions to the trigger edge that gives them more horizontal room and recalculates the available width after resizing or moving. Labels stay on one line and truncate only when they exceed the available width or an explicit cap. Tooltips show the full label.
 
 When a sticky hosts the dock directly, the empty dock hides the whole sticky, including its drag handle. Its position and stacking level are preserved when it reappears. Pass `hideIfEmpty` in the sticky's component props to opt out.
 

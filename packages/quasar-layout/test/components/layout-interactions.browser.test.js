@@ -49,6 +49,7 @@ describe('layout interactions', () => {
         position: 'top-right',
         offset: [20, 30],
         draggable: true,
+        dragHandle: 'always',
         ...presentation
       }
     }

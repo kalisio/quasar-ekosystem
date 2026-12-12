@@ -20,16 +20,17 @@ describe('QeWindowDock', () => {
     dock?.unmount()
   })
 
-  it('defaults to 240 pixels and updates the CSS width when the prop changes', async () => {
+  it('uses natural sizing by default and updates the nominal width when the prop changes', async () => {
     dock = mount(QeWindowDock, { global: { plugins: [Quasar] } })
-    expect(dock.props('width')).toBe(240)
+    expect(dock.props('width')).toBeUndefined()
+    expect(dock.props('mode')).toBe('collapsible')
     expect(dock.element.style.getPropertyValue('--qe-window-dock-width')).toBe('240px')
     await dock.setProps({ width: 180 })
     expect(dock.element.style.getPropertyValue('--qe-window-dock-width')).toBe('180px')
   })
 
   it('restores minimized windows and hides the empty dock', async () => {
-    dock = mount(QeWindowDock, { global: { plugins: [Quasar] } })
+    dock = mount(QeWindowDock, { props: { mode: 'expanded' }, global: { plugins: [Quasar] } })
     expect(dock.classes()).toContain('qe-window-dock--hidden')
     layout.minimize('page.windows.notes')
     await nextTick()

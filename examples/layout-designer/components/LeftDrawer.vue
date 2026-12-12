@@ -30,27 +30,40 @@ import { getLayout, getTheme } from '@kalisio/quasar-layout'
 
 const layout = getLayout()
 const theme = getTheme()
+const themedSurfaces = {
+  '--qe-page-content-background': 'color-mix(in srgb, var(--q-primary) 8%, transparent)',
+  '--qe-window-titlebar-background': 'color-mix(in srgb, var(--q-primary) 14%, white)',
+  '--qe-window-titlebar-color': '#17212b',
+  '--qe-window-titlebar-border': '1px solid color-mix(in srgb, var(--q-primary) 32%, transparent)',
+  '--qe-window-shadow': '0 4px 14px rgb(0 0 0 / 22%)',
+  '--qe-pane-radius': '0',
+  '--qe-pane-shadow': 'none',
+  '--qe-window-dock-trigger-background': 'var(--q-primary)',
+  '--qe-window-dock-badge-background': 'color-mix(in srgb, var(--q-primary) 64%, black)'
+}
 const themes = {
-  Default: {},
   Ocean: {
+    ...themedSurfaces,
     '--q-primary': '#006f88',
-    '--q-secondary': '#376997',
-    '--qe-window-titlebar-background': '#d6f1f8',
-    '--qe-window-titlebar-color': '#123646',
-    '--qe-window-radius': '12px'
+    '--q-dark': '#172c35',
+    '--qe-window-radius': '12px',
+    '--qe-bottom-sheet-radius': '12px 12px 0 0',
+    '--qe-side-sheet-radius': '12px 0 0 12px'
   },
   Orchard: {
+    ...themedSurfaces,
     '--q-primary': '#557328',
-    '--q-secondary': '#805e32',
-    '--qe-window-titlebar-background': '#e8efd8',
-    '--qe-window-titlebar-color': '#293814',
-    '--qe-window-radius': '4px'
+    '--q-dark': '#252f1e',
+    '--qe-window-radius': '8px',
+    '--qe-bottom-sheet-radius': '8px 8px 0 0',
+    '--qe-side-sheet-radius': '8px 0 0 8px'
   }
 }
-const themeOptions = Object.keys(themes)
+const themeOptions = ['Default', ...Object.keys(themes)]
 const selectedTheme = ref('Default')
 const labels = {
   'window-dock': 'Window dock',
+  'quick-actions': 'Quick actions',
   'drag-note': 'Draggable sticky',
   pin: 'Bottom-left sticky',
   marker: 'Workspace marker'
@@ -64,7 +77,8 @@ const elements = computed(() => ['windows', 'stickies'].flatMap(group =>
 ))
 
 function applyTheme (name) {
-  theme.apply(themes[name])
+  if (name === 'Default') theme.reset()
+  else theme.apply(themes[name])
 }
 
 function setAllVisible (visible) {

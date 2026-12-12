@@ -29,7 +29,7 @@ test('Activity updates stale horizontal navigation and adapts on resize', { time
     for (const presentation of Object.values(activityConfig.presentation)) {
       presentation.navigation = { orientation: 'horizontal', props: { dense: true } }
     }
-    activityConfig.requestedGeometry = { x: 40, y: 20, width: 878, height: 310, profile: 'desktop' }
+    activityConfig.requestedGeometry = { x: 40, y: 20, width: 876, height: 310, profile: 'desktop' }
 
     await page.goto(server.resolvedUrls.local[0])
     await page.getByRole('button', { name: `Minimize ${activityLabel}` }).waitFor()

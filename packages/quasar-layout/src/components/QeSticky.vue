@@ -5,13 +5,23 @@
     class="qe-sticky"
     :class="presentation.class"
     :style="[visualStyle(presentation.style), stickyStyle, geometryStyle]"
-    @pointerdown.capture="layout.focus(path)"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+    @pointerdown.capture="onPointerDown"
+    @pointerup.capture="onPointerRelease"
+    @pointercancel.capture="onPointerCancel"
+    @lostpointercapture.capture="onLostPointerCapture"
   >
     <!-- Drag handle -->
-    <div
+    <button
       v-if="draggable"
+      ref="handle"
+      type="button"
+      aria-label="Move sticky"
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
       class="qe-drag-handle"
-      :class="{ 'qe-dragging': dragging }"
+      :class="{ 'qe-dragging': dragging, 'qe-drag-handle--hidden': !handleVisible && !dragging }"
+      @keydown="onHandleKeyDown"
       v-on="handlers"
     />
     <!-- Content -->
@@ -27,10 +37,12 @@ import { ref, computed } from 'vue'
 import { visualStyle } from '../utilities/presentation-style.js'
 import { getLayout } from '../runtime/layout.js'
 import { useOverlayGeometry } from '../composables/use-overlay-geometry.js'
+import { useStickyDragHandle } from '../composables/use-sticky-drag-handle.js'
 
 // Data
 const layout = getLayout()
 const element = ref(null)
+const handle = ref(null)
 
 // Props
 const props = defineProps({
@@ -86,10 +98,37 @@ const stickyStyle = computed(() => {
   }
   return style
 })
-const { dragging, handlers, geometryStyle } = useOverlayGeometry(element, presentation, draggable, {
+const { dragging, handlers, geometryStyle, moveBy } = useOverlayGeometry(element, presentation, draggable, {
   overlay: computed(() => props.sticky),
   path
 })
+const {
+  visible: handleVisible,
+  onPointerEnter,
+  onPointerLeave,
+  onPointerDown: pressHandle,
+  onPointerRelease,
+  onPointerCancel,
+  onLostPointerCapture
+} = useStickyDragHandle(presentation, draggable)
+const movement = {
+  ArrowLeft: [-10, 0],
+  ArrowRight: [10, 0],
+  ArrowUp: [0, -10],
+  ArrowDown: [0, 10]
+}
+
+function onPointerDown (event) {
+  layout.focus(path.value)
+  pressHandle(event, event.target === handle.value)
+}
+
+function onHandleKeyDown (event) {
+  if (!Object.hasOwn(movement, event.key)) return
+  event.preventDefault()
+  layout.focus(path.value)
+  moveBy(...movement[event.key])
+}
 </script>
 
 <style scoped>
@@ -100,6 +139,10 @@ const { dragging, handlers, geometryStyle } = useOverlayGeometry(element, presen
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+.qe-sticky > .qe-drag-handle {
+  margin-bottom: 4px;
 }
 
 :global(.qe-sticky:has(> .qe-window-dock:not(.qe-window-dock--hidden))) {

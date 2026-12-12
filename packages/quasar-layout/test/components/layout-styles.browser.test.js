@@ -39,7 +39,8 @@ describe('layout styles', () => {
             id: 'sticky',
             component: 'TestContent',
             presentation: {
-              draggable: true
+              draggable: true,
+              ...customization
             }
           }]
         : []
@@ -166,10 +167,54 @@ describe('layout styles', () => {
       expect(handle.classList.contains('qe-dragging')).toBe(false)
       expect(globalThis.getComputedStyle(handle).cursor).toBe('grab')
     })
-    it('includes the handle height in sticky dimensions', async () => {
+    it('includes the handle height and 4 px spacing in sticky dimensions', async () => {
       await mount('sticky')
       const sticky = host.querySelector('.qe-sticky')
-      expect(sticky.getBoundingClientRect().height).toBe(70)
+      expect(sticky.getBoundingClientRect().height).toBe(74)
+      expect(sticky.lastElementChild.getBoundingClientRect().top - findHandle().getBoundingClientRect().bottom).toBe(4)
+    })
+  })
+
+  describe('sticky appearance', () => {
+    it('uses a transparent, unframed surface in light and dark mode', async () => {
+      await mount('sticky', { draggable: false })
+      for (const mode of [false, true]) {
+        dark.set(mode)
+        await nextTick()
+        const style = globalThis.getComputedStyle(host.querySelector('.qe-sticky'))
+        expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+        expect(style.borderTopStyle).toBe('none')
+        expect(style.borderRadius).toBe('0px')
+        expect(style.boxShadow).toBe('none')
+      }
+    })
+
+    it('inherits application theme tokens and honors local presentation styles', async () => {
+      await mount('sticky', {
+        style: { '--qe-sticky-background': '#224466', '--qe-sticky-radius': '5px' }
+      })
+      const theme = getTheme()
+      try {
+        theme.apply({
+          '--qe-sticky-background': '#123456',
+          '--qe-sticky-color': '#fedcba',
+          '--qe-sticky-border': '2px solid currentColor',
+          '--qe-sticky-radius': '9px',
+          '--qe-sticky-shadow': '0 1px 2px #123456'
+        })
+        const style = globalThis.getComputedStyle(host.querySelector('.qe-sticky'))
+        expect(style.backgroundColor).toBe('rgb(34, 68, 102)')
+        expect(style.color).toBe('rgb(254, 220, 186)')
+        expect(style.borderTopWidth).toBe('2px')
+        expect(style.borderRadius).toBe('5px')
+        expect(style.boxShadow).not.toBe('none')
+        theme.reset()
+        expect(style.backgroundColor).toBe('rgb(34, 68, 102)')
+        expect(style.borderTopStyle).toBe('none')
+        expect(style.boxShadow).toBe('none')
+      } finally {
+        theme.reset()
+      }
     })
   })
 
