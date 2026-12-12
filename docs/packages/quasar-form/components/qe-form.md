@@ -5,20 +5,18 @@ description: Render a schema-driven form and manage its validation lifecycle.
 
 # QeForm
 
-## Description
-
 Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md). QeForm renders the registered fields and their validation feedback. The parent provides actions such as validation and submission. See [field definitions](../schema.md#field-definitions) for component registration.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `schema` | `object` | Required | Enriched JSON Schema. |
-| `values` | `object` | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
-| `fields` | `array` | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
-| `fieldProps` | `object` | `undefined` | Shared props for grouped and ungrouped fields in every layout. |
-| `handlers` | `object` | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
-| `layout` | string | `'flat'` | Group presentation. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `schema` | `object` | Yes | — | Enriched JSON Schema. |
+| `values` | `object` | No | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
+| `fields` | `array` | No | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
+| `fieldProps` | `object` | No | `undefined` | Shared props for grouped and ungrouped fields in every layout. |
+| `handlers` | `object` | No | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
+| `layout` | string | No | `'flat'` | Group presentation. |
 
 The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
 
@@ -28,7 +26,7 @@ Pass `fieldProps` to set defaults for each field component. QeForm shallowly mer
 
 Shared props update reactively and leave the schema and field descriptors intact. Slot components get their props from their own descriptors. If a field uses a different Quasar appearance, explicitly set the shared appearance flag to `false` on that field and enable the desired flag.
 
-```vue
+```html
 <QeForm :schema="schema" :values="values" :field-props="{ outlined: true, dense: true, hideBottomSpace: true }" />
 ```
 
@@ -52,7 +50,7 @@ QeForm passes the following bindings to the registered field component alongside
 | `error` | boolean | Whether the field has validation errors. |
 | `errorMessage` | string or undefined | Message from the first error. |
 
-| Event | Payload | Description |
+| Name | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | any | New field value. |
 | `update:loading` | boolean | Optional field loading state. |
@@ -81,7 +79,7 @@ Access these members on a QeForm template ref. Vue unwraps exposed refs on the c
 
 The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a validation obsolete, whether its validator resolves or rejects. It waits on the operation queue independently of field-reported loading.
 
-After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. See [useSubmit](../composables/use-submit.md#description) for the submission lifecycle.
+After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. See [useSubmit](../composables/use-submit.md) for the submission lifecycle.
 
 ## Examples
 

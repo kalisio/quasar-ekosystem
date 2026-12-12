@@ -1,86 +1,33 @@
 ---
-title: vDropFile
-description: Directive that enables drag-and-drop file handling on any element.
+title: v-drop-file
 ---
 
-# vDropFile
+# v-drop-file
 
-Directive that enables drag-and-drop file handling on any element. Displays an overlay during drag operations with visual feedback, and validates files before passing them to a callback.
+Displays a drag overlay on a relatively positioned host. Configure Vue I18n and Quasar Notify for feedback. The directive awaits each accepted file callback in sequence. A rejection interrupts processing. Install the [core plugin](../plugin.md#examples) before using this directive.
+
+The overlay uses the drag item count and reported MIME types for feedback. On drop, MIME filtering runs before the combined size check. An oversized batch stops processing. An oversized individual file is skipped with a notification. Replace the binding object to update options. The overlay font size is set at mount.
 
 ## Usage
-
-### Signature
 
 ```html
 <div v-drop-file="options" />
 ```
 
-### Options
+## Value
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `dropCallback` | `function` | — | **Required.** Called with each accepted `File` object after drop. |
-| `mimeTypes` | `string[]` | `undefined` | List of accepted MIME types. If omitted, all file types are accepted. |
-| `maxFiles` | `number` | `undefined` | Maximum number of files allowed in a single drop. |
-| `maxFileSize` | `number` | `undefined` | Maximum size in bytes for a single file. |
-| `maxTotalSize` | `number` | `undefined` | Maximum combined size in bytes for all dropped files. |
-| `fontSize` | `string` | `'2rem'` | Font size of the overlay message. |
-| `enabled` | `boolean` | `true` | Whether the directive is active. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `dropCallback` | `function` | Yes | — | Called with each accepted `File` object after drop. |
+| `mimeTypes` | `string[]` | No | `undefined` | List of accepted MIME types. If omitted, all file types are accepted. |
+| `maxFiles` | `number` | No | `undefined` | Item count limit checked on drag entry. |
+| `maxFileSize` | `number` | No | `undefined` | Maximum size in bytes for a single file. |
+| `maxTotalSize` | `number` | No | `undefined` | Combined byte limit checked only for multiple MIME-matched files. |
+| `fontSize` | `string` | No | `'2rem'` | Font size of the overlay message. |
+| `enabled` | `boolean` | No | `true` | Enable drag entry feedback and acceptance checks. |
 
-### Examples
-
-```html
-<div v-drop-file="{ dropCallback: onFileDrop }">
-  Drop files here
-</div>
-```
+## Examples
 
 ```html
-<div v-drop-file="{
-  dropCallback: onFileDrop,
-  mimeTypes: ['image/png', 'image/jpeg'],
-  maxFiles: 3,
-  maxFileSize: 5 * 1024 * 1024,
-  maxTotalSize: 10 * 1024 * 1024
-}">
-  Drop images here
-</div>
-```
-
-```js
-async function onFileDrop (file) {
-  const text = await file.text()
-  console.log(text)
-}
-```
-
-## Behavior
-
-### Overlay
-
-An overlay is displayed while files are being dragged over the element. The border color reflects the validity of the dragged files:
-
-- **Positive** — all files are accepted
-- **Warning** — some files are rejected (unsupported type)
-- **Negative** — all files are rejected, or the file count exceeds `maxFiles`
-
-The overlay uses a drag counter to handle nested elements correctly — it stays visible when dragging over child elements.
-
-### Validation
-
-Validation happens in two phases:
-
-- **On drag enter** — file count and MIME type are checked to show feedback in the overlay.
-- **On drop** — file size (`maxFileSize`) and total size (`maxTotalSize`) are checked. Files exceeding `maxFileSize` are skipped individually with a notification. If the total size exceeds `maxTotalSize`, the entire drop is aborted with a notification.
-
-### Callback
-
-`dropCallback` receives a native `File` object for each accepted file. Reading the file content is left to the caller:
-
-```js
-async function onFileDrop (file) {
-  const buffer = await file.arrayBuffer()
-  // or
-  const text = await file.text()
-}
+<div v-drop-file="{ dropCallback: file => console.log(file.name), mimeTypes: ['image/png'] }">Drop PNG files here</div>
 ```

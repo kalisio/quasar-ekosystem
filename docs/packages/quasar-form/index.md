@@ -15,9 +15,11 @@ _Build validated Quasar forms from enriched JSON Schema._
 - Composables for [managing form state](./composables/use-form.md) and [submitting validated values](./composables/use-submit.md)
 - Utilities for [adapting controls](./utilities/field.md) and [processing form schemas](./utilities/schema.md)
 
+Try the [form sandbox](../../playground/form-sandbox.md) to explore the form renderer.
+
 ## Installation
 
-The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode.
+The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode. The manifest also declares `@kalisio/common-core` and `@kalisio/quasar-core` as peers.
 
 ::: code-group
 

@@ -5,25 +5,23 @@ description: Mask password input and offer optional password generation.
 
 # QePasswordField
 
-## Description
-
 Import `QePasswordField` from `@kalisio/quasar-form`. It starts masked and provides a button to show or hide the current value.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| number \| null` | `undefined` | Input value passed to QInput. Bind with `v-model`. |
-| `disable` | `boolean` | `false` | Disables the input and both password buttons. |
-| `readonly` | `boolean` | `false` | Prevents editing and generation. The visibility button remains available. |
-| `generate` | `boolean` | `false` | Shows a button that generates and replaces the password when activated. The button is disabled when the input is disabled or readonly. |
-| `passwordOptions` | `object` | `undefined` | Options passed directly to [common-core's `random.password()`](https://kalisio.github.io/common-ekosystem/packages/common-core/utilities/random.html#password). Common-core supplies the defaults. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string \| number \| null` | No | `undefined` | Input value passed to QInput. Bind with `v-model`. |
+| `disable` | `boolean` | No | `false` | Disables the input and both password buttons. |
+| `readonly` | `boolean` | No | `false` | Prevents editing and generation. The visibility button remains available. |
+| `generate` | `boolean` | No | `false` | Shows a button that generates and replaces the password when activated. The button is disabled when the input is disabled or readonly. |
+| `passwordOptions` | `object` | No | `undefined` | Options passed directly to [common-core's `random.password()`](https://kalisio.github.io/common-ekosystem/packages/common-core/utilities/random.html#password). Common-core supplies the defaults. |
 
-Additional attributes pass through to QInput. The component controls `type` and keeps `autogrow` disabled.
+Additional attributes pass through to [QInput](https://quasar.dev/vue-components/input/). The component controls `type` and keeps `autogrow` disabled.
 
 ## Events
 
-| Event | Payload | Description |
+| Name | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `string \| number \| null` | Value emitted by QInput, or the generated password string. |
 

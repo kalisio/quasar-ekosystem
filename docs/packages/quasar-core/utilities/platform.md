@@ -16,6 +16,8 @@ The module exposes a singleton `Platform` object that must be initialized before
 Initialize the platform with the application build mode:
 
 ```js
+import { Platform } from '@kalisio/quasar-core'
+
 Platform.initialize('PWA')
 ```
 
@@ -56,6 +58,8 @@ The `is` property is copied from Quasar Platform to allow additional application
 The module extends `Platform.is` with a `pwa` boolean:
 
 ```js
+import { Platform } from '@kalisio/quasar-core'
+
 Platform.initialize('PWA')
 
 Platform.is.pwa // true
@@ -95,6 +99,8 @@ The module retains references to Quasar's capability objects, preserving their d
 WebGL capabilities are automatically detected during initialization and exposed through `Platform.webgl`.
 
 ```js
+import { Platform } from '@kalisio/quasar-core'
+
 Platform.initialize('PWA')
 
 if (Platform.webgl.supported) {
@@ -179,9 +185,11 @@ WebGL detection requires a browser environment with access to `document` and the
 
 Because initialization performs WebGL detection, it is recommended to initialize the platform once during application startup, before other application modules consume its properties.
 
-## Example
+## Examples
 
 ```js
+import { Platform } from '@kalisio/quasar-core'
+
 Platform.initialize('PWA')
 
 // Application environment
@@ -199,5 +207,3 @@ if (Platform.webgl.supported) {
   console.warn('WebGL is not available')
 }
 ```
-
-

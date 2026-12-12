@@ -9,7 +9,7 @@ _An extended Quasar layout for Kalisio applications_
 
 ## Overview
 
-[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./runtime/configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets into tabs. Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls.
+[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./runtime/configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./runtime/configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls.
 
 The [layout runtime](./runtime/layout.md) manages visibility, focus, widget selection and optional persistence. Use [screen settings](./runtime/screen.md) to switch presentations with the viewport and [container breakpoints](./composables/use-breakpoint.md) to adapt each widget to its available space.
 

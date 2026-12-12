@@ -5,23 +5,23 @@ description: Composable that provides access to the I18n utility.
 
 # useI18n
 
-Composable that provides access to the `I18n` utility from within a component setup.
+Inject the plugin’s translation utility. Configure Vue I18n before calling `tie(key, params?)`. It returns the key when the active locale has no translation.
 
-## Usage
+Call during component setup. Without a provider, Vue returns `undefined`. The injected object is shared and requires no cleanup.
 
-### Signature
+## Signature
 
 ```js
 const i18n = useI18n()
 ```
 
-### Returns
+## Returns
 
 | Type | Description |
 | --- | --- |
-| object | Injected i18n utility. See [plugin i18n setup](../plugin.md#accessing-i18n). |
+| `object` or `undefined` | Injected i18n utility. See [plugin i18n setup](../plugin.md#accessing-i18n). |
 
-### Examples
+## Examples
 
 ```js
 import { useI18n } from '@kalisio/quasar-core'

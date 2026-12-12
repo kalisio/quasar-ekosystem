@@ -50,13 +50,13 @@ Register `QInput` and [adapt and register `QToggle`](./utilities/field.md#exampl
 
 ## Field definitions
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `component` | string | yes | Registered Vue component name. |
-| `props` | object | no | Component bindings. Defaults to `{}`. |
-| `class` | Vue class binding | no | Wrapper classes. Defaults to `col-12`. |
-| `slots` | object | no | Component descriptors keyed by slot name. |
-| `messages` | object | no | Custom validation messages keyed by JSON Schema keyword. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `component` | string | Yes | — | Registered Vue component name. |
+| `props` | object | No | `{}` | Component bindings. |
+| `class` | Vue class binding | No | `col-12` | Wrapper classes. |
+| `slots` | object | No | — | Component descriptors keyed by slot name. |
+| `messages` | object | No | — | Custom validation messages keyed by JSON Schema keyword. |
 
 The form derives the field path from the property location. QeForm supplies values and validation feedback through the [field contract](./components/qe-form.md#field-contract). Register components by name with `app.component()`. Vue resolves both PascalCase and kebab-case names.
 

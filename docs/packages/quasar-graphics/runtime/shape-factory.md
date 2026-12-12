@@ -5,8 +5,6 @@ description: Provide a shape factory to descendant QeShape components.
 
 # shapeFactoryKey
 
-## Description
-
 `shapeFactoryKey` is the exported Vue injection symbol used by [QeShape](../components/qe-shape.md). Provide a `ShapeFactory` from an ancestor's setup or at application level to share custom registrations with descendants. Without a provider, QeShape uses the package's shared factory with built-in shapes.
 
 ## Examples

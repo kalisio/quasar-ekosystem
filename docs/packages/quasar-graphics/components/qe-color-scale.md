@@ -5,16 +5,14 @@ description: Render a continuous or discrete color scale as SVG.
 
 # QeColorScale
 
-## Description
-
 Use QeColorScale to display a legend from a `ColorScale` instance. Configure the colors, domain and optional classes when constructing the scale. Configure the SVG presentation through the component's `options` prop.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `scale` | `ColorScale` | Required | Scale instance from `@kalisio/common-graphics`. |
-| `options` | `object` | `{}` | Rendering options passed to `scale.toSVG()`. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `scale` | `ColorScale` | Yes | — | Scale instance from `@kalisio/common-graphics`. |
+| `options` | `object` | No | `{}` | Rendering options passed to `scale.toSVG()`. |
 
 A horizontal scale without an explicit `options.width` uses the component's measured width, with a fallback of 200 px before measurement. A vertical scale uses the dimensions supplied to the renderer or its defaults.
 

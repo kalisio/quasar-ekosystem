@@ -4,7 +4,7 @@
     v-show="displayed"
     class="qe-window"
     :class="[presentation.class, `qe-window--${type}`]"
-    :style="[visualStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
+    :style="[filterStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
     @pointerdown.capture="layout.focus(path)"
   >
     <div class="qe-window-titlebar">
@@ -123,7 +123,7 @@
 import { string } from '@kalisio/common-core/utilities'
 import { ref, computed } from 'vue'
 import { QBtn, QIcon, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
-import { visualStyle } from '../utilities/presentation-style.js'
+import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'

@@ -19,7 +19,7 @@ _Graphical components, interactions and utilities for Quasar._
 
 ## Installation
 
-The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar. The color scale examples also import `ColorScale` from the peer dependency `@kalisio/common-graphics`.
+The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar. The other peer dependencies are `vue-i18n`, `@kalisio/common-core` and `@kalisio/common-graphics`. The color scale examples import `ColorScale` from `@kalisio/common-graphics`.
 
 ::: code-group
 
@@ -39,10 +39,16 @@ yarn add @kalisio/quasar-graphics
 
 ## Usage
 
-### Imports
+Display a Quasar icon with a theme color. Load the icon set configured for your application.
 
-```js
-import { QeIcon, QeImage, usePanZoom, PanZoom, palette, shapeFactoryKey } from '@kalisio/quasar-graphics'
+```vue
+<script setup>
+import { QeIcon } from '@kalisio/quasar-graphics'
+</script>
+
+<template>
+  <QeIcon name="place" color="primary" size="2rem" />
+</template>
 ```
 
 See the individual references for examples. To apply custom colors to Quasar components, follow the [palette stylesheet setup](./utilities/palette.md#css-for-custom-color-bindings).

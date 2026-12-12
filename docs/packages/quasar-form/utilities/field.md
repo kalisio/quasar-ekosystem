@@ -11,14 +11,6 @@ The `field` namespace is exported from `@kalisio/quasar-form`.
 
 ## adapt
 
-### Signature
-
-```js
-field.adapt(component)
-```
-
-### Description
-
 Returns a field component that renders `component` in the `control` slot of a `QField`, so that a control without the Quasar field contract, such as `QToggle` or `QSlider`, has the label, the hint, the validation errors, the loading state and the styling of the other fields. Quasar fields such as `QInput`, `QSelect` and `QFile` already follow the field contract and are used without adaptation.
 
 - The attributes of the field, such as `label`, `stackLabel`, `hint`, `error`, `errorMessage`, `loading`, `outlined` or `clearable`, configure the `QField`, which is rendered as a `div`.
@@ -30,11 +22,17 @@ Returns a field component that renders `component` in the `control` slot of a `Q
 
 The component may be asynchronous, as created by `defineAsyncComponent()`. Each call returns a new component, to register in the application with `app.component()`.
 
+### Signature
+
+```js
+field.adapt(component)
+```
+
 ### Parameters
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `component` | `object` \| `function` | yes | The Vue component to render in the field |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `component` | `object` \| `function` | Yes | — | The Vue component to render in the field |
 
 ### Returns
 
@@ -67,21 +65,28 @@ app.component('QToggleField', field.adapt(QToggle))
 app.component('QSliderField', field.adapt(QSlider))
 ```
 
+Use the registered slider in a schema. This example assumes the app also registers an `InfoButton` component for the append slot.
+
 ```js
-frequency: {
-  type: 'integer',
-  minimum: 1,
-  maximum: 7,
-  field: {
-    component: 'QSliderField',
-    props: {
-      label: 'Newsletters per week',
-      stackLabel: true,
-      outlined: true,
-      controlProps: { min: 1, max: 7, markers: true }
-    },
-    slots: {
-      append: { component: 'InfoButton', props: { tooltip: 'Available once subscribed to the newsletter' } }
+const schema = {
+  type: 'object',
+  properties: {
+    frequency: {
+      type: 'integer',
+      minimum: 1,
+      maximum: 7,
+      field: {
+        component: 'QSliderField',
+        props: {
+          label: 'Newsletters per week',
+          stackLabel: true,
+          outlined: true,
+          controlProps: { min: 1, max: 7, markers: true }
+        },
+        slots: {
+          append: { component: 'InfoButton', props: { tooltip: 'Available once subscribed to the newsletter' } }
+        }
+      }
     }
   }
 }

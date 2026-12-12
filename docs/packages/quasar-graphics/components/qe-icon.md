@@ -5,24 +5,22 @@ description: Display a Quasar icon with an optional overlay.
 
 # QeIcon
 
-## Description
-
-QeIcon wraps Quasar's QIcon. Pass attributes such as `name` and `size` to configure the base icon.
+QeIcon wraps Quasar's [QIcon](https://quasar.dev/vue-components/icon/). Pass attributes such as `name` and `size` to configure the base icon.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `color` | `string` | `undefined` | Base icon color. See [palette](../utilities/palette.md) for color formats and CSS setup. |
-| `overlay` | `object` | `undefined` | Overlay icon configuration. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `color` | `string` | No | `undefined` | Base icon color. See [palette](../utilities/palette.md) for color formats and CSS setup. |
+| `overlay` | `object` | No | `undefined` | Overlay icon configuration. |
 
 The overlay accepts QIcon props such as `name`, `size` and `color`. Set `rotation` in degrees. Choose glyph names from the icon set configured in your Quasar application.
 
 ## Slots
 
-| Name | Description |
-| --- | --- |
-| `default` | Content rendered inside the base QIcon, before the overlay. |
+| Name | Scope | Description |
+| --- | --- | --- |
+| `default` | — | Content rendered inside the base QIcon, before the overlay. |
 
 ## Examples
 

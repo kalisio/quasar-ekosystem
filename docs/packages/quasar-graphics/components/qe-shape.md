@@ -5,16 +5,14 @@ description: Render an SVG marker from a shape descriptor.
 
 # QeShape
 
-## Description
-
 QeShape builds an SVG using a `ShapeFactory` from `@kalisio/common-graphics`.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `object` | Required | Descriptor passed to `ShapeFactory.build()`. |
-| `tooltip` | `string` | `undefined` | Text shown in a Quasar tooltip when provided. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `options` | `object` | Yes | — | Descriptor passed to `ShapeFactory.build()`. |
+| `tooltip` | `string` | No | `undefined` | Text shown in a Quasar tooltip when provided. |
 
 Set `options.shape` to a registered name and supply the fields for that shape. For custom registrations, [provide a shape factory](../runtime/shape-factory.md).
 

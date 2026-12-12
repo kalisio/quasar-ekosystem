@@ -4,7 +4,7 @@
     v-show="sticky.visible"
     class="qe-sticky"
     :class="presentation.class"
-    :style="[visualStyle(presentation.style), stickyStyle, geometryStyle]"
+    :style="[filterStyle(presentation.style), stickyStyle, geometryStyle]"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
     @pointerdown.capture="onPointerDown"
@@ -34,7 +34,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { visualStyle } from '../utilities/presentation-style.js'
+import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { useOverlayGeometry } from '../composables/use-overlay-geometry.js'
 import { useStickyDragHandle } from '../composables/use-sticky-drag-handle.js'

@@ -4,7 +4,7 @@
     <q-header
       v-if="state.header"
       class="qe-header"
-      v-bind="presentationBindings(layout.getPresentation(state.header))"
+      v-bind="getPresentationBindings(layout.getPresentation(state.header))"
       :model-value="state.header.visible"
     >
       <component
@@ -16,7 +16,7 @@
     <q-footer
       v-if="state.footer"
       class="qe-footer"
-      v-bind="presentationBindings(layout.getPresentation(state.footer))"
+      v-bind="getPresentationBindings(layout.getPresentation(state.footer))"
       :model-value="state.footer.visible"
     >
       <component
@@ -29,7 +29,7 @@
       <q-drawer
         v-if="drawer"
         class="qe-drawer"
-        v-bind="presentationBindings(layout.getPresentation(drawer))"
+        v-bind="getPresentationBindings(layout.getPresentation(drawer))"
         :side="side"
         :model-value="drawer.visible"
         @update:model-value="setDrawerVisible(side, $event)"
@@ -51,7 +51,7 @@
 import { computed } from 'vue'
 import { QLayout, QHeader, QFooter, QDrawer, QPageContainer } from 'quasar'
 import { getLayout } from '../runtime/layout.js'
-import { presentationBindings } from '../utilities/presentation-style.js'
+import { getPresentationBindings } from '../utilities/presentation.js'
 import QePage from './QePage.vue'
 
 // Data

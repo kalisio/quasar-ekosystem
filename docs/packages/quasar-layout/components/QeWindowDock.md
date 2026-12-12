@@ -12,7 +12,7 @@ Collapsible mode uses Quasar's [QFab and QFabAction](https://quasar.dev/vue-comp
 
 Each action sizes to its label. The dock aligns the actions to the trigger edge that gives them more horizontal room and recalculates the available width after resizing or moving. Labels stay on one line and truncate only when they exceed the available width or an explicit cap. Tooltips show the full label.
 
-When a sticky hosts the dock directly, the empty dock hides the whole sticky, including its drag handle. Its position and stacking level are preserved when it reappears. Pass `hideIfEmpty` in the sticky's component props to opt out.
+When a sticky hosts the dock directly, the empty dock hides the whole sticky, including its drag handle. Its position and stacking level are preserved when it reappears. Pass `hideIfEmpty: false` in the sticky's component props to opt out.
 
 ## Props
 

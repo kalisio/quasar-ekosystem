@@ -5,24 +5,22 @@ description: Manage form values, validation, change handlers and schema patches.
 
 # useForm
 
+Creates a form model from an [enriched schema](../schema.md). Import it from `@kalisio/quasar-form` to manage a form directly from Vue. [QeForm](../components/qe-form.md) uses it internally.
+
 ## Signature
 
 ```js
 useForm(source, initialValues, options = {})
 ```
 
-## Description
-
-Creates a form model from an [enriched schema](../schema.md). Import it from `@kalisio/quasar-form` to manage a form directly from Vue. [QeForm](../components/qe-form.md) uses it internally.
-
 ## Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `source` | object | yes | Enriched form schema. |
-| `initialValues` | object | no | Starting values. |
-| `options.fields` | string[] | no | JSON Pointers for [field selection](../schema.md#field-selection). |
-| `options.handlers` | object | no | [Change handlers](#change-handlers) keyed by JSON Pointer. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `source` | object | Yes | — | Enriched form schema. |
+| `initialValues` | object | No | — | Starting values. |
+| `options.fields` | string[] | No | — | JSON Pointers for [field selection](../schema.md#field-selection). |
+| `options.handlers` | object | No | — | [Change handlers](#change-handlers) keyed by JSON Pointer. |
 
 ## Returns
 

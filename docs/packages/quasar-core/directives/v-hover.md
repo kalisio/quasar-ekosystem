@@ -1,48 +1,27 @@
 ---
-title: vHover
-description: Vue directive that binds hover event listeners on non-touch devices.
+title: v-hover
 ---
 
-# vHover
+# v-hover
 
-Vue directive that binds hover event listeners on non-touch devices. On touch platforms, the directive is a no-op.
+Binds mouse listeners when the element mounts and removes them on unmount. Replacing the binding later leaves the original handlers attached. Install the [core plugin](../plugin.md#examples) before using this directive.
 
 ## Usage
 
-### Signature
-
-```js
-v-hover="{ enter, over, leave }"
+```html
+<div v-hover="{ enter, over, leave }" />
 ```
 
-### Description
+## Value
 
-Attaches `mouseenter`, `mouseover`, and `mouseleave` event listeners to the host element. All three handlers are optional. The directive does nothing on touch devices.
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `enter` | `function` | No | — | Handler called when the mouse enters the element (`mouseenter`) |
+| `over` | `function` | No | — | Handler called when the mouse moves over the element (`mouseover`) |
+| `leave` | `function` | No | — | Handler called when the mouse leaves the element (`mouseleave`) |
 
-### Binding value
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `enter` | `function` | no | Handler called when the mouse enters the element (`mouseenter`) |
-| `over` | `function` | no | Handler called when the mouse moves over the element (`mouseover`) |
-| `leave` | `function` | no | Handler called when the mouse leaves the element (`mouseleave`) |
-
-### Examples
+## Examples
 
 ```html
-<!-- Full usage -->
-<div v-hover="{ enter: onEnter, over: onOver, leave: onLeave }" />
-
-<!-- Enter and leave only -->
-<div v-hover="{ enter: onEnter, leave: onLeave }" />
-
-<!-- Single handler -->
-<div v-hover="{ enter: () => console.log('hovered') }" />
-```
-
-```js
-// Registering the directive globally
-import { vHover } from './directives/hover.js'
-
-app.directive('hover', vHover)
+<div v-hover="{ enter: () => console.log('Entered') }">Details</div>
 ```

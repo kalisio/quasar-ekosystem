@@ -2,7 +2,7 @@ import { ref, readonly } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { object } from '@kalisio/common-core/utilities'
 import { getLogger } from '@kalisio/common-core/runtime'
-import { isPresentationClass, isPresentationStyle } from '../utilities/presentation-style.js'
+import { isPresentationClass, isPresentationStyle } from '../utilities/presentation.js'
 import { getScreen } from './screen.js'
 
 const logger = getLogger(['quasar-layout', 'layout'])

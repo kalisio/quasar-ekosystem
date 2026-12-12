@@ -14,7 +14,7 @@
         ref="content"
         class="qe-page-content"
         :class="presentation.class"
-        :style="visualStyle(presentation.style)"
+        :style="filterStyle(presentation.style)"
       >
         <component
           v-if="page.visible && page.component"
@@ -47,7 +47,7 @@ import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'
 import { useWorkspace, WORKSPACE_KEY } from '../composables/use-workspace.js'
-import { visualStyle } from '../utilities/presentation-style.js'
+import { filterStyle } from '../utilities/presentation.js'
 import QeWindow from './QeWindow.vue'
 import QeSticky from './QeSticky.vue'
 import '../styles/style.css'

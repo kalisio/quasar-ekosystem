@@ -9,21 +9,19 @@ Import `palette` from `@kalisio/quasar-graphics` to work with Quasar color names
 
 ## isQuasarColor
 
+Checks the trimmed name against Quasar brand and static palette names. Empty and non-string values return `false`.
+
 ### Signature
 
 ```js
 palette.isQuasarColor(value)
 ```
 
-### Description
-
-Checks the trimmed name against Quasar brand and static palette names.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `string` | yes | Color name or value. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string` | Yes | — | Color name or value. |
 
 ### Returns
 
@@ -34,11 +32,15 @@ Checks the trimmed name against Quasar brand and static palette names.
 ### Examples
 
 ```js
+import { palette } from '@kalisio/quasar-graphics'
+
 palette.isQuasarColor('primary') // true
 palette.isQuasarColor('dark-page') // false
 ```
 
 ## resolve
+
+Resolves Quasar shades and CSS colors. Resolve brand colors and `dark-page` in the browser after the theme is available, since these use CSS variables.
 
 ### Signature
 
@@ -46,15 +48,11 @@ palette.isQuasarColor('dark-page') // false
 palette.resolve(value)
 ```
 
-### Description
-
-Resolves Quasar shades and CSS colors. Resolve brand colors and `dark-page` in the browser after the theme is available, since these use CSS variables.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `string` | yes | Color name or value. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string` | Yes | — | Color name or value. |
 
 ### Returns
 
@@ -65,11 +63,15 @@ Resolves Quasar shades and CSS colors. Resolve brand colors and `dark-page` in t
 ### Examples
 
 ```js
+import { palette } from '@kalisio/quasar-graphics'
+
 palette.resolve('blue-6') // '#2196f3'
 palette.resolve('rgb(15, 118, 110)') // '#0f766e'
 ```
 
 ## bind
+
+Builds bindings for a Quasar component that accepts `color` and optionally `textColor`. The two colors resolve independently. Unrecognized colors are omitted. A `dark-page` binding keeps a live reference to `var(--q-dark-page)`. See [CSS for custom color bindings](#css-for-custom-color-bindings).
 
 ### Signature
 
@@ -77,16 +79,12 @@ palette.resolve('rgb(15, 118, 110)') // '#0f766e'
 palette.bind(value, { textColor } = {})
 ```
 
-### Description
-
-Builds bindings for a Quasar component that accepts `color` and optionally `textColor`. Unrecognized colors are omitted. See [CSS for custom color bindings](#css-for-custom-color-bindings).
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | string | yes | Background or component color. |
-| `options.textColor` | string | no | Text color. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | string | Yes | — | Background or component color. |
+| `options.textColor` | string | No | — | Text color. |
 
 ### Returns
 

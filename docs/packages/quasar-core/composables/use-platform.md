@@ -7,21 +7,21 @@ description: Composable that provides access to the Platform utility.
 
 Composable that provides access to the `Platform` utility. Wraps `inject('platform')` for convenient use in components.
 
-## Usage
+Call during component setup. Without a provider, Vue returns `undefined`. The injected object is shared and requires no cleanup.
 
-### Signature
+## Signature
 
 ```js
 const platform = usePlatform()
 ```
 
-### Returns
+## Returns
 
 | Type | Description |
 |------|-------------|
-| `object` | The initialized `Platform` singleton. See [Platform](../utilities/platform.md) |
+| `object` or `undefined` | The initialized `Platform` singleton. See [Platform](../utilities/platform.md) |
 
-### Examples
+## Examples
 
 ```js
 import { usePlatform } from '@kalisio/quasar-core'

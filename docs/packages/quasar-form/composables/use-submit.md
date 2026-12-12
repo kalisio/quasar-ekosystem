@@ -5,14 +5,6 @@ description: Submit the values validated by a form, with optional preparation an
 
 # useSubmit
 
-## Signature
-
-```js
-useSubmit(form, options)
-```
-
-## Description
-
 Validates a form, then submits the validated values. The form is a [useForm](./use-form.md) instance, a [QeForm](../components/qe-form.md) instance, or a ref to either instance. The ref is read when the submission starts, so the composable can be created before QeForm is mounted.
 
 Concurrent calls to `submit()` share the same promise. The call validates the form first. If validation returns an invalid result or no result, the promise resolves to `undefined`. Validation, hook, and action failures reject the promise.
@@ -21,21 +13,27 @@ On success, `before()` can transform the [validated values](./use-form.md#valida
 
 Resetting or unmounting QeForm can cancel pending validation. Once `useSubmit()` receives a valid result, the hooks and action run independently of subsequent form changes.
 
+## Signature
+
+```js
+useSubmit(form, options)
+```
+
 ## Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `form` | object or ref | yes | Form instance or ref to a form instance. |
-| `options.before` | function | no | Receives the validated values and returns the payload. |
-| `options.action` | function | yes | Receives the payload and performs the submission. |
-| `options.after` | function | no | Receives the result of the action after a successful submission. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `form` | object or ref | Yes | — | Form instance or ref to a form instance. |
+| `options.before` | function | No | — | Receives the validated values and returns the payload. |
+| `options.action` | function | Yes | — | Receives the payload and performs the submission. |
+| `options.after` | function | No | — | Receives the result of the action after a successful submission. |
 
 ## Returns
 
-| Property | Description |
+| Type | Description |
 | --- | --- |
-| `submit()` | Starts a submission, or returns the running one. Resolves to the result of the action, or `undefined` when nothing is submitted. |
-| `submitting` | Read-only ref indicating whether a submission is running. |
+| `() => Promise<unknown>` | `submit()` starts a submission, or returns the running one. Resolves to the result of the action, or `undefined` when nothing is submitted. |
+| `Readonly<Ref<boolean>>` | `submitting` indicates whether a submission is running. |
 
 ## Throws
 

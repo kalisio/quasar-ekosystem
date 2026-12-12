@@ -5,28 +5,26 @@ description: Display an image with optional pan and zoom.
 
 # QeImage
 
-## Description
-
 QeImage centers a native image within its viewport while preserving its aspect ratio. Give the component a height when the image needs to fit within a fixed vertical space.
 
 ## Props
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | `string` | Required | Image URL. |
-| `alt` | `string` | Required | Alternative text. |
-| `panZoom` | `boolean` | `false` | Enables PanZoom once the current image has loaded. |
-| `panZoomOptions` | `object` | `{}` | [PanZoom options](../models/pan-zoom.md). |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | Yes | — | Image URL. |
+| `alt` | `string` | Yes | — | Alternative text. |
+| `panZoom` | `boolean` | No | `false` | Enables PanZoom once the current image has loaded. |
+| `panZoomOptions` | `object` | No | `{}` | [PanZoom options](../models/pan-zoom.md). |
 
 An empty image URL leaves the component idle. Use empty alternative text for a decorative image. QeImage captures `panZoomOptions` during setup, supplies its own viewport, and enables pan and zoom after the image loads.
 
 ## Events
 
-| Event | Payload |
-| --- | --- |
-| `load` | Native load event for the current image. |
-| `error` | Native error event for the current image. |
-| `transform` | Frozen `{ x, y, scale }` snapshot when the transform changes. |
+| Name | Payload | Description |
+| --- | --- | --- |
+| `load` | `Event` | Native load event for the current image. |
+| `error` | `Event` | Native error event for the current image. |
+| `transform` | `{ x, y, scale }` | Emits a frozen snapshot when the transform changes. |
 
 Changing `src` replaces the image and discards its PanZoom instance. An image already complete when mounted can update the displayed state without emitting a corresponding native event.
 

@@ -113,7 +113,7 @@ Use a flat object or a set of profiles. When [screen.dense](./screen.md) is true
 | --- | --- | --- | --- | --- |
 | `desktop` | `Object` | With profiles | — | Base presentation. |
 | `mobile-portrait`, `mobile-landscape` | `Object` | No | `desktop` | Dense viewport overrides. |
-| `class`, `style` | `string`, `Object` or `Array` | No | — | [Presentation bindings](../styles/styling.md) inside a profile or flat presentation. |
+| `class`, `style` | `string`, `Object`, `Array`, `false` or `null` | No | — | [Presentation bindings](../styles/styling.md) inside a profile or flat presentation. |
 | `alwaysOnTop` | `boolean` | No | `false` | Upper stacking level for windows and stickies. |
 
 Other presentation fields on [headers and footers](https://quasar.dev/layout/header-and-footer/), [drawers](https://quasar.dev/layout/drawer/) and [pages](https://quasar.dev/layout/page/) pass through to Quasar. The layout controls visibility, drawer side and page sizing.

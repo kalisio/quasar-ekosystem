@@ -9,21 +9,19 @@ The `schema` namespace from `@kalisio/quasar-form` works with [enriched form sch
 
 ## getFields
 
+Discovers fields using the [schema discovery rules](../schema.md#nested-properties-and-defaults). Each descriptor includes the field metadata, its data-relative JSON Pointer in `path`, and `props` defaulting to `{}`.
+
 ### Signature
 
 ```js
 schema.getFields(source)
 ```
 
-### Description
-
-Discovers fields using the [schema discovery rules](../schema.md#nested-properties-and-defaults). Each descriptor includes the field metadata, its data-relative JSON Pointer in `path`, and `props` defaulting to `{}`.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `source` | object | yes | Enriched form schema. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `source` | object | Yes | — | Enriched form schema. |
 
 ### Returns
 
@@ -45,22 +43,20 @@ fields.map(field => field.path) // ['/personal/firstName', '/newsletter']
 
 ## getGroups
 
+Resolves [group definitions](../schema.md#groups) against the supplied field descriptors.
+
 ### Signature
 
 ```js
 schema.getGroups(source, fields)
 ```
 
-### Description
-
-Resolves [group definitions](../schema.md#groups) against the supplied field descriptors.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `source` | object | yes | Enriched form schema. |
-| `fields` | object[] | yes | Field descriptors from `getFields()`. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `source` | object | Yes | — | Enriched form schema. |
+| `fields` | object[] | Yes | — | Field descriptors from `getFields()`. |
 
 ### Returns
 
@@ -78,22 +74,20 @@ ungrouped[0].path // '/newsletter'
 
 ## getFieldErrors
 
+Matches errors at or below the field path. For a required error, matching appends `params.missingProperty` to the error’s `instancePath`.
+
 ### Signature
 
 ```js
 schema.getFieldErrors(errors, fieldPath)
 ```
 
-### Description
-
-Matches errors at or below the field path. For a required error, matching appends `params.missingProperty` to the error’s `instancePath`.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `errors` | object[] | yes | Ajv validation errors. |
-| `fieldPath` | string | yes | Field JSON Pointer. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `errors` | object[] | Yes | — | Ajv validation errors. |
+| `fieldPath` | string | Yes | — | Field JSON Pointer. |
 
 ### Returns
 
@@ -114,21 +108,19 @@ schema.getFieldErrors([error], '/personal/firstName') // [error]
 
 ## omitMetadata
 
+Clones the schema, removing root `groups` and `field` metadata along named properties.
+
 ### Signature
 
 ```js
 schema.omitMetadata(source)
 ```
 
-### Description
-
-Clones the schema, removing root `groups` and `field` metadata along named properties.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `source` | object | yes | Enriched form schema. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `source` | object | Yes | — | Enriched form schema. |
 
 ### Returns
 
@@ -145,22 +137,20 @@ validationSchema.properties.personal.properties.firstName // { type: 'string', m
 
 ## projectValues
 
+Copies values along each requested path. Missing properties stay absent and explicit null or undefined values are preserved. An intermediate value other than a plain object is copied as is so validation can report it.
+
 ### Signature
 
 ```js
 schema.projectValues(source, paths)
 ```
 
-### Description
-
-Copies values along each requested path. Missing properties stay absent and explicit null or undefined values are preserved. An intermediate value other than a plain object is copied as is so validation can report it.
-
 ### Parameters
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| `source` | object | yes | Source values. |
-| `paths` | string[] | yes | Paths to copy. |
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `source` | object | Yes | — | Source values. |
+| `paths` | string[] | Yes | — | Paths to copy. |
 
 ### Returns
 
