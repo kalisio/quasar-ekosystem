@@ -183,7 +183,8 @@ function validate () {
     await Promise.resolve()
     try {
       let result
-      while (validation === request) {
+      while (true) {
+        if (validation !== request) return
         if (form.loading.value) {
           await whenIdle(cancelled)
         } else if (result !== undefined && form.valid.value !== undefined) {

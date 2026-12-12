@@ -105,7 +105,8 @@ function resolveSlots (field) {
   assert.that(field.slots, value => value === undefined || is.plainObject(value), `Invalid slots for the field '${field.path}'`)
   const slots = []
   for (const [name, value] of Object.entries(field.slots ?? {})) {
-    const descriptors = is.array(value) ? value : is.nil(value) ? [] : [value]
+    if (is.nil(value)) continue
+    const descriptors = is.array(value) ? value : [value]
     // A slot without components is not provided, so that the field component keeps its own content for it
     if (descriptors.length > 0) slots.push({ name, components: descriptors.map(descriptor => resolveInjected(field, name, descriptor)) })
   }
