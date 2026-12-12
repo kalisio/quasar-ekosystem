@@ -70,7 +70,9 @@ provide(WORKSPACE_KEY, workspaceContext)
 const page = computed(() => layout.state.page)
 const presentation = computed(() => layout.getPresentation(page.value))
 const pageProps = computed(() => {
-  const { class: classes, style, ...props } = presentation.value
+  const props = { ...presentation.value }
+  delete props.class
+  delete props.style
   return props
 })
 const overlayCount = computed(() => page.value.windows.length + page.value.stickies.length)

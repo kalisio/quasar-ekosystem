@@ -2,7 +2,17 @@ import { normalizeStyle } from 'vue'
 import { is } from '@kalisio/common-core/predicates'
 
 // These properties can override the layout's grid, overlay geometry or visibility.
-const structuralProperty = /^(all|position|display|visibility|inset|top|right|bottom|left|z-index|isolation|float|clear|transform|translate|rotate|scale|perspective|offset|zoom|(?:min-|max-)?(?:width|height|inline-size|block-size)|aspect-ratio|box-sizing|grid|flex|order|align-self|justify-self|place-self|margin|overflow|contain|container|content-visibility|writing-mode|direction|transition|animation|will-change)(?:-|$)/
+const structuralProperties = [
+  'all', 'position', 'display', 'visibility', 'inset', 'top', 'right', 'bottom', 'left',
+  'z-index', 'isolation', 'float', 'clear', 'transform', 'translate', 'rotate', 'scale',
+  'perspective', 'offset', 'zoom',
+  'width', 'height', 'inline-size', 'block-size',
+  'min-width', 'min-height', 'min-inline-size', 'min-block-size',
+  'max-width', 'max-height', 'max-inline-size', 'max-block-size',
+  'aspect-ratio', 'box-sizing', 'grid', 'flex', 'order', 'align-self', 'justify-self',
+  'place-self', 'margin', 'overflow', 'contain', 'container', 'content-visibility',
+  'writing-mode', 'direction', 'transition', 'animation', 'will-change'
+]
 
 export function filterStyle (style) {
   // Wrapping a CSS string in an array makes Vue normalize it to a property map.
@@ -11,7 +21,7 @@ export function filterStyle (style) {
     if (key.startsWith('--')) return !key.startsWith('--q-drawer-') && key !== '--qe-window-dock-width'
     const name = key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
       .replace(/^-?(webkit|moz|ms|o)-/, '')
-    return !structuralProperty.test(name)
+    return !structuralProperties.some(prefix => name === prefix || name.startsWith(`${prefix}-`))
   }))
 }
 

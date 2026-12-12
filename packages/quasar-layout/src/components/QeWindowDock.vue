@@ -1,5 +1,5 @@
 <template>
-  <div
+  <fieldset
     v-show="!hidden"
     class="qe-window-dock"
     :style="{ '--qe-window-dock-width': `${nominalWidth}px` }"
@@ -8,7 +8,6 @@
       'qe-window-dock--vertical': !collapsible && vertical,
       'qe-window-dock--collapsible': collapsible
     }"
-    role="group"
     aria-label="Minimized windows"
   >
     <span v-if="typeof width === 'string' && !hidden && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
@@ -72,7 +71,7 @@
       </q-btn>
       <span v-if="!hideIfEmpty && !windows.length" class="qe-window-dock-empty">No minimized windows</span>
     </template>
-  </div>
+  </fieldset>
 </template>
 
 <script setup>
@@ -259,6 +258,8 @@ watch(measurement, (element, previous, onCleanup) => {
   max-width: 100%;
   max-height: 100%;
   gap: 4px;
+  margin: 0;
+  border: 0;
   padding: 4px;
   overflow: auto;
 }

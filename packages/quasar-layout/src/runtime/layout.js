@@ -63,14 +63,15 @@ function createElements (elements, create, name) {
 function createOverlay (element) {
   const overlay = createElement(element)
   const requested = overlay.requestedGeometry
-  if (requested === undefined) return overlay
-  assert.that(requested, is.plainObject, 'Requested geometry must be a plain object')
-  const { x, y, width, height, profile = null } = requested
-  assert.that(x, Number.isFinite, 'Invalid requested x position')
-  assert.that(y, Number.isFinite, 'Invalid requested y position')
-  assert.that(profile, value => value === null || profiles.includes(value), 'Invalid geometry profile')
-  for (const size of [width, height]) {
-    assert.that(size, value => value === undefined || (Number.isFinite(value) && value >= 0), 'Invalid requested dimension')
+  if (requested !== undefined) {
+    assert.that(requested, is.plainObject, 'Requested geometry must be a plain object')
+    const { x, y, width, height, profile = null } = requested
+    assert.that(x, is.number, 'Invalid requested x position')
+    assert.that(y, is.number, 'Invalid requested y position')
+    assert.that(profile, value => value === null || profiles.includes(value), 'Invalid geometry profile')
+    for (const size of [width, height]) {
+      assert.that(size, value => value === undefined || is.nonNegative(value), 'Invalid requested dimension')
+    }
   }
   return overlay
 }
@@ -163,17 +164,17 @@ function localStorage () {
 }
 
 function createPersistence (option = 'qe-layout') {
-  if (option === false) return null
-  if (typeof option === 'string') {
-    assert.that(option, key => key.trim().length > 0, 'Persistence key must not be empty')
+  if (is.booleanFalse(option)) return null
+  if (is.string(option)) {
+    assert.that(option.trim(), is.nonEmptyString, 'Persistence key must not be empty')
     return {
       load: () => JSON.parse(localStorage().getItem(option)),
       save: configuration => localStorage().setItem(option, JSON.stringify(configuration))
     }
   }
   assert.that(option, is.plainObject, 'Invalid layout persistence option')
-  assert.that(option.load, value => typeof value === 'function', 'Persistence load must be a function')
-  assert.that(option.save, value => typeof value === 'function', 'Persistence save must be a function')
+  assert.that(option.load, is.function, 'Persistence load must be a function')
+  assert.that(option.save, is.function, 'Persistence save must be a function')
   return option
 }
 
