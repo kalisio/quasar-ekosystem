@@ -105,14 +105,14 @@ const history = { id: 'history', component: 'HistoryList', tab: { icon: 'history
 
 ## Presentation
 
-Use a flat object or a set of profiles. When [screen.dense](./screen.md) is true, the layout selects `mobile-portrait` or `mobile-landscape` by orientation. Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation.
+Use a flat object or a set of profiles. The layout selects the presentation matching [screen.profile](./screen.md). Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation.
 
 ### Options
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `desktop` | `Object` | With profiles | — | Base presentation. |
-| `mobile-portrait`, `mobile-landscape` | `Object` | No | `desktop` | Dense viewport overrides. |
+| `mobile-portrait`, `mobile-landscape` | `Object` | No | `desktop` | Orientation overrides for phones and tablets. |
 | `class`, `style` | `string`, `Object`, `Array`, `false` or `null` | No | — | [Presentation bindings](../styles/styling.md) inside a profile or flat presentation. |
 | `alwaysOnTop` | `boolean` | No | `false` | Upper stacking level for windows and stickies. |
 

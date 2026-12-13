@@ -147,7 +147,7 @@ function getPresentation (element) {
 
 export function getPresentationProfile (element) {
   if (!Object.hasOwn(element.presentation, 'desktop')) return null
-  const profile = screen.dense ? `mobile-${screen.orientation}` : 'desktop'
+  const { profile } = screen
   return Object.hasOwn(element.presentation, profile) ? profile : 'desktop'
 }
 

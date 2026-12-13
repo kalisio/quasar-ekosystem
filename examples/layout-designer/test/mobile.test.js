@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, devices } from 'playwright'
 import { createServer } from 'vite'
 import { initialLayout } from '../layout.js'
 
@@ -25,12 +25,13 @@ test('touch minimization releases the pane track and restores widget state on sm
       const viewport = { width, height }
       const page = await browser.newPage({
         viewport: orientation === 'portrait' ? viewport : { width: 568, height: 360 },
+        userAgent: devices['Pixel 5'].userAgent,
         hasTouch: true,
         isMobile: true
       })
       try {
         await page.goto(server.resolvedUrls.local[0])
-        await page.getByText(`Mobile ${orientation}`, { exact: true }).waitFor()
+        await page.getByText(`mobile-${orientation}`, { exact: true }).waitFor()
         const minimize = page.getByRole('button', { name: `Minimize ${assets.label}`, exact: true })
         const pane = page.locator('.qe-window').filter({ has: minimize })
         await pane.getByRole('tab', { name: widgetLabel, exact: true }).tap()

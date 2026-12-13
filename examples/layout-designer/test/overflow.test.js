@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, devices } from 'playwright'
 import { createServer } from 'vite'
 import { initialLayout } from '../layout.js'
 
@@ -110,15 +110,25 @@ test('realistic labels fit the Designer during resize, maximize and minimize', {
     await assertTitleBarFits()
 
     await page.setViewportSize({ width: 420, height: 720 })
-    await button(`Maximize ${notesConfig.label}`).waitFor({ state: 'hidden' })
-    const tablist = notes.locator('[role="tablist"][aria-orientation="vertical"]')
+    await page.getByText('desktop', { exact: true }).waitFor()
+    const mobile = await browser.newPage({
+      userAgent: devices['Pixel 5'].userAgent,
+      viewport: { width: 420, height: 720 }
+    })
+    await mobile.goto(server.resolvedUrls.local[0])
+    await mobile.getByText('mobile-portrait', { exact: true }).waitFor()
+    const mobileNotes = mobile.locator('.qe-window').filter({
+      has: mobile.getByRole('button', { name: `Minimize ${notesConfig.label}`, exact: true })
+    })
+    await mobile.getByRole('button', { name: `Maximize ${notesConfig.label}` }).waitFor({ state: 'hidden' })
+    const tablist = mobileNotes.locator('[role="tablist"][aria-orientation="vertical"]')
     await tablist.waitFor()
     const widgetLabel = notesConfig.widgets[1].label
     const widget = tablist.getByRole('tab', { name: widgetLabel, exact: true })
     await widget.hover()
-    await tooltip(widgetLabel).waitFor()
+    await mobile.getByRole('tooltip').filter({ hasText: widgetLabel }).waitFor()
     await widget.click()
-    await notes.getByRole('button', { name: `Increment ${widgetLabel} counter, currently 0` }).waitFor()
+    await mobileNotes.getByRole('button', { name: `Increment ${widgetLabel} counter, currently 0` }).waitFor()
   } finally {
     await browser?.close()
     await server.close()

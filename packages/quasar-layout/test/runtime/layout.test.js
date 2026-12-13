@@ -1,8 +1,7 @@
 vi.mock('../../src/runtime/screen.js', async () => {
   const { reactive } = await import('vue')
   const screen = reactive({
-    dense: false,
-    orientation: 'portrait'
+    profile: 'desktop'
   })
   return {
     getScreen: () => screen
@@ -19,8 +18,7 @@ describe('Layout', () => {
     setupLayout = runtime.setupLayout
     getLayout = runtime.getLayout
     screen = screenRuntime.getScreen()
-    screen.dense = false
-    screen.orientation = 'portrait'
+    screen.profile = 'desktop'
   })
 
   describe('lifecycle', () => {
@@ -169,7 +167,7 @@ describe('Layout', () => {
       layout.maximize(path)
       layout.minimize(path)
       layout.hide('page.stickies.dock')
-      screen.dense = true
+      screen.profile = 'mobile-portrait'
       expect(layout.getPresentation(layout.state.page.windows[0]).type).toBe('bottom-sheet')
       expect(persistence.load).not.toHaveBeenCalled()
       expect(persistence.save).not.toHaveBeenCalled()
@@ -750,7 +748,7 @@ describe('Layout', () => {
       })
     })
     it('returns an unprofiled presentation on mobile', () => {
-      screen.dense = true
+      screen.profile = 'mobile-portrait'
       const layout = setupLayout({
         header: {
           presentation: { bordered: true }
@@ -775,8 +773,7 @@ describe('Layout', () => {
       })
     })
     it('returns the mobile portrait presentation', () => {
-      screen.dense = true
-      screen.orientation = 'portrait'
+      screen.profile = 'mobile-portrait'
       const layout = setupLayout({
         header: {
           presentation: {
@@ -790,8 +787,7 @@ describe('Layout', () => {
       })
     })
     it('returns the mobile landscape presentation', () => {
-      screen.dense = true
-      screen.orientation = 'landscape'
+      screen.profile = 'mobile-landscape'
       const layout = setupLayout({
         header: {
           presentation: {
@@ -805,8 +801,7 @@ describe('Layout', () => {
       })
     })
     it('falls back to desktop when a mobile profile is missing', () => {
-      screen.dense = true
-      screen.orientation = 'landscape'
+      screen.profile = 'mobile-landscape'
       const layout = setupLayout({
         header: {
           presentation: {
@@ -820,7 +815,7 @@ describe('Layout', () => {
       })
     })
     it('does not merge presentations', () => {
-      screen.dense = true
+      screen.profile = 'mobile-portrait'
       const layout = setupLayout({
         header: {
           presentation: {
@@ -853,11 +848,11 @@ describe('Layout', () => {
         return layout.getPresentation(layout.state.header)
       })
       expect(presentation.value).toEqual({ elevated: true })
-      screen.dense = true
+      screen.profile = 'mobile-portrait'
       expect(presentation.value).toEqual({ bordered: true })
-      screen.orientation = 'landscape'
+      screen.profile = 'mobile-landscape'
       expect(presentation.value).toEqual({ reveal: true })
-      screen.dense = false
+      screen.profile = 'desktop'
       expect(presentation.value).toEqual({ elevated: true })
     })
     it('rejects profiled presentations without a desktop profile', () => {
@@ -968,7 +963,7 @@ describe('Layout', () => {
       })
       const [window] = layout.state.page.windows
       layout.minimize(path)
-      screen.dense = true
+      screen.profile = 'mobile-portrait'
       expect(window.minimized).toBe(true)
       layout.restore(path)
       expect(window.minimized).toBe(false)

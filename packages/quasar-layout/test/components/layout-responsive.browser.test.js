@@ -1,10 +1,16 @@
 import { page, userEvent } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
-import { Quasar } from 'quasar'
+import { Platform, Quasar } from 'quasar'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import { getScreen } from '../../src/runtime/screen.js'
 import QeLayout from '../../src/components/QeLayout.vue'
+
+vi.mock('quasar', async (importOriginal) => {
+  const quasar = await importOriginal()
+  const { reactive } = await import('vue')
+  return { ...quasar, Platform: { is: reactive({ mobile: false }) } }
+})
 
 describe('layout responsive', () => {
   let app, host, layout, screen
@@ -148,6 +154,7 @@ describe('layout responsive', () => {
   }
 
   async function resize (viewport) {
+    Platform.is.mobile = viewport !== desktop
     await page.viewport(viewport.width, viewport.height)
     await expectScreen(viewport)
   }
@@ -209,6 +216,7 @@ describe('layout responsive', () => {
   })
 
   beforeEach(async () => {
+    Platform.is.mobile = false
     await page.viewport(desktop.width, desktop.height)
     host = document.createElement('div')
     document.body.appendChild(host)

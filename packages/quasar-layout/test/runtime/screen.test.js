@@ -9,6 +9,7 @@ vi.mock('@kalisio/common-core/runtime', () => ({
 vi.mock('quasar', async () => {
   const { reactive } = await import('vue')
   return {
+    Platform: { is: { desktop: true } },
     Screen: reactive({}),
     AppFullscreen: reactive({ isActive: false, toggle: vi.fn() })
   }
@@ -44,6 +45,25 @@ describe('Screen', () => {
   })
   it('does not expose the Quasar screen', () => {
     expect(screen.quasar).toBeUndefined()
+  })
+
+  describe('profile', () => {
+    it('keeps desktop on a narrow portrait viewport regardless of density', () => {
+      Object.assign(quasar.Screen, { width: 400, height: 700 })
+      quasar.Screen.lt.sm = true
+      expect(screen.dense).toBe(true)
+      expect(screen.profile).toBe('desktop')
+    })
+    it('tracks mobile orientation independently of the dense breakpoint', () => {
+      quasar.Platform.is = { mobile: true }
+      expect(screen.dense).toBe(false)
+      expect(screen.profile).toBe('mobile-landscape')
+      setupScreen({ dense: 'lg' })
+      expect(screen.dense).toBe(true)
+      expect(screen.profile).toBe('mobile-landscape')
+      Object.assign(quasar.Screen, { width: 768, height: 1024 })
+      expect(screen.profile).toBe('mobile-portrait')
+    })
   })
 
   describe('setupScreen and getScreen', () => {

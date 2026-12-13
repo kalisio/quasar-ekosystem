@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, devices } from 'playwright'
 import { createServer } from 'vite'
 
 test('theme presets style controls and windows and sticky content keeps its own appearance', { timeout: 30000 }, async () => {
@@ -13,9 +13,16 @@ test('theme presets style controls and windows and sticky content keeps its own 
   try {
     await server.listen()
     browser = await chromium.launch()
-    const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
-    page.setDefaultTimeout(5000)
-    await page.goto(server.resolvedUrls.local[0])
+    const desktopPage = await browser.newPage({ viewport: { width: 1200, height: 800 } })
+    const mobilePage = await browser.newPage({
+      userAgent: devices['Pixel 5'].userAgent,
+      viewport: { width: 420, height: 720 }
+    })
+    for (const target of [desktopPage, mobilePage]) {
+      target.setDefaultTimeout(5000)
+      await target.goto(server.resolvedUrls.local[0])
+    }
+    let page = desktopPage
     const button = name => page.getByRole('button', { name, exact: true })
     const background = element => globalThis.getComputedStyle(element).backgroundColor
     const readWindows = () => page.locator('.qe-window').evaluateAll(windows => windows.map(window => {
@@ -37,8 +44,8 @@ test('theme presets style controls and windows and sticky content keeps its own 
     }
 
     async function desktop () {
-      await page.setViewportSize({ width: 1200, height: 800 })
-      await page.getByText('Desktop', { exact: true }).waitFor()
+      page = desktopPage
+      await page.getByText('desktop', { exact: true }).waitFor()
     }
 
     await desktop()
@@ -72,8 +79,12 @@ test('theme presets style controls and windows and sticky content keeps its own 
         assert.equal(await dock.evaluate(element => globalThis.getComputedStyle(element).color), 'rgb(255, 255, 255)')
         await dock.click()
         await button('Restore Release assets').click()
-        await page.setViewportSize({ width: 420, height: 720 })
-        await page.getByText('Mobile portrait', { exact: true }).waitFor()
+        page = mobilePage
+        await page.getByText('mobile-portrait', { exact: true }).waitFor()
+        if (!dark) await chooseTheme(theme)
+        const mobileToggle = button(dark ? 'Dark' : 'Light')
+        if (await mobileToggle.isVisible()) await mobileToggle.click()
+        await page.locator(dark ? 'body.body--dark' : 'body.body--light').waitFor()
         await page.locator('.qe-window--side-sheet').waitFor()
         const [, sideSheet, bottomSheet] = await readWindows()
         assert.equal(sideSheet[1], theme === 'Default' ? '0px' : `${radius} 0px 0px ${radius}`)

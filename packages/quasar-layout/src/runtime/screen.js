@@ -1,7 +1,7 @@
 import { assert, is } from '@kalisio/common-core/predicates'
 import { getLogger } from '@kalisio/common-core/runtime'
 import { computed, reactive, readonly, toRef } from 'vue'
-import { Screen as QScreen, AppFullscreen } from 'quasar'
+import { Screen as QScreen, Platform, AppFullscreen } from 'quasar'
 
 const logger = getLogger(['quasar-layout', 'screen'])
 
@@ -45,6 +45,7 @@ const screen = readonly({
   wide: computed(() => QScreen.gt[breakpoints.wide]),
   // Viewport shape, same rule as the CSS orientation media feature
   orientation: computed(() => QScreen.height >= QScreen.width ? 'portrait' : 'landscape'),
+  profile: computed(() => Platform.is.mobile ? `mobile-${screen.orientation}` : 'desktop'),
   fullscreen: toRef(AppFullscreen, 'isActive'),
   toggleFullscreen,
   lockOrientation
