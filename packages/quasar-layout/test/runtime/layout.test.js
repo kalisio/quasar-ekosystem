@@ -213,11 +213,14 @@ describe('Layout', () => {
       [],
       { page: { windows: [{ id: 'window' }, { id: 'window' }] } },
       { page: { windows: [{ id: 'window', zIndex: 2 }] } },
-      { page: { stickies: [{ id: 'sticky', requestedGeometry: { x: 1, y: 'bad' } }] } }
-    ].map(data => [data]))('rejects invalid snapshots atomically (%j)', async data => {
+      { page: { stickies: [{ id: 'sticky', requestedGeometry: { x: 1, y: 'bad' } }] } },
+      { page: { windows: [{ id: 'window', widgets: [{ id: 'one' }], current: 'missing' }] } },
+      { header: { presentation: { style: { color: {} } } } }
+    ].map(data => [data]))('rejects invalid snapshots atomically with production checks (%j)', async data => {
       const layout = setupLayout({ persistence: { load: () => data, save: () => {} } })
       const previous = layout.state
-      await expect(layout.load()).rejects.toThrow()
+      // ensure throws a TypeError where a development assertion would throw an AssertionError.
+      await expect(layout.load()).rejects.toBeInstanceOf(TypeError)
       expect(layout.state).toBe(previous)
     })
 
@@ -617,7 +620,7 @@ describe('Layout', () => {
         }
       })).toThrow()
     })
-    it('rejects duplicate window ids', () => {
+    it('rejects duplicate window ids with a development assertion', () => {
       expect(() => setupLayout({
         page: {
           windows: [
@@ -625,7 +628,7 @@ describe('Layout', () => {
             { id: 'window' }
           ]
         }
-      })).toThrow()
+      })).toThrow(expect.objectContaining({ name: 'AssertionError' }))
     })
     it('rejects duplicate widget ids within a window', () => {
       expect(() => setupLayout({

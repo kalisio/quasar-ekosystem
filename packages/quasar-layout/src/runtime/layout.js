@@ -1,5 +1,5 @@
 import { ref, readonly } from 'vue'
-import { assert, is } from '@kalisio/common-core/predicates'
+import { assert, ensure, is } from '@kalisio/common-core/predicates'
 import { object } from '@kalisio/common-core/utilities'
 import { getLogger } from '@kalisio/common-core/runtime'
 import { isPresentationClass, isPresentationStyle } from '../utilities/presentation.js'
@@ -11,33 +11,33 @@ const state = ref(null)
 const profiles = ['desktop', 'mobile-portrait', 'mobile-landscape']
 let persistence
 
-function createPresentation (presentation = {}) {
-  assert.that(presentation, is.plainObject, 'Presentation must be a plain object')
-  validatePresentationStyle(presentation)
+function createPresentation (presentation = {}, check) {
+  check.that(presentation, is.plainObject, 'Presentation must be a plain object')
+  validatePresentationStyle(presentation, check)
   if (profiles.some(profile => Object.hasOwn(presentation, profile))) {
-    assert.that(presentation.desktop, is.plainObject, 'Desktop presentation is required')
+    check.that(presentation.desktop, is.plainObject, 'Desktop presentation is required')
     profiles.forEach(profile => {
       if (Object.hasOwn(presentation, profile)) {
-        assert.that(presentation[profile], is.plainObject, `Invalid presentation: ${profile}`)
-        validatePresentationStyle(presentation[profile])
+        check.that(presentation[profile], is.plainObject, `Invalid presentation: ${profile}`)
+        validatePresentationStyle(presentation[profile], check)
       }
     })
   }
   return presentation
 }
 
-function validatePresentationStyle ({ class: classes, style }) {
-  if (classes !== undefined) assert.that(classes, isPresentationClass, 'Invalid presentation class')
-  if (style !== undefined) assert.that(style, isPresentationStyle, 'Invalid presentation style')
+function validatePresentationStyle ({ class: classes, style }, check) {
+  if (classes !== undefined) check.that(classes, isPresentationClass, 'Invalid presentation class')
+  if (style !== undefined) check.that(style, isPresentationStyle, 'Invalid presentation style')
 }
 
-function createElement (element) {
-  assert.that(element, is.plainObject, 'Element must be a plain object')
+function createElement (element, check) {
+  check.that(element, is.plainObject, 'Element must be a plain object')
   return {
     ...element,
     visible: element.visible ?? true,
     props: element.props ?? {},
-    presentation: createPresentation(element.presentation)
+    presentation: createPresentation(element.presentation, check)
   }
 }
 
@@ -48,39 +48,39 @@ function createWidget (widget) {
   }
 }
 
-function createElements (elements, create, name) {
-  assert.that(elements, is.array, `${name} must be an array`)
+function createElements (elements, create, name, check) {
+  check.that(elements, is.array, `${name} must be an array`)
   const ids = new Set()
   return elements.map(element => {
-    assert.that(element, is.plainObject, `${name} element must be a plain object`)
-    assert.that(element.id, value => typeof value === 'string' && value.trim().length > 0, `${name} element must have an id`)
-    assert.that(element.id, value => !ids.has(value), `Duplicate ${name} id: ${element.id}`)
+    check.that(element, is.plainObject, `${name} element must be a plain object`)
+    check.that(element.id, value => typeof value === 'string' && value.trim().length > 0, `${name} element must have an id`)
+    check.that(element.id, value => !ids.has(value), `Duplicate ${name} id: ${element.id}`)
     ids.add(element.id)
-    return create(element)
+    return create(element, check)
   })
 }
 
-function createOverlay (element) {
-  const overlay = createElement(element)
+function createOverlay (element, check) {
+  const overlay = createElement(element, check)
   const requested = overlay.requestedGeometry
   if (requested !== undefined) {
-    assert.that(requested, is.plainObject, 'Requested geometry must be a plain object')
+    check.that(requested, is.plainObject, 'Requested geometry must be a plain object')
     const { x, y, width, height, profile = null } = requested
-    assert.that(x, is.number, 'Invalid requested x position')
-    assert.that(y, is.number, 'Invalid requested y position')
-    assert.that(profile, value => value === null || profiles.includes(value), 'Invalid geometry profile')
+    check.that(x, is.number, 'Invalid requested x position')
+    check.that(y, is.number, 'Invalid requested y position')
+    check.that(profile, value => value === null || profiles.includes(value), 'Invalid geometry profile')
     for (const size of [width, height]) {
-      assert.that(size, value => value === undefined || is.nonNegative(value), 'Invalid requested dimension')
+      check.that(size, value => value === undefined || is.nonNegative(value), 'Invalid requested dimension')
     }
   }
   return overlay
 }
 
-function createWindow (window) {
-  const element = createOverlay(window)
-  const widgets = createElements(window.widgets ?? [], createWidget, 'Widgets')
+function createWindow (window, check) {
+  const element = createOverlay(window, check)
+  const widgets = createElements(window.widgets ?? [], createWidget, 'Widgets', check)
   const current = window.current ?? widgets[0]?.id ?? null
-  assert.that(current, value => {
+  check.that(current, value => {
     return widgets.length === 0
       ? value === null
       : widgets.some(widget => widget.id === value)
@@ -94,20 +94,20 @@ function createWindow (window) {
   }
 }
 
-function createState (configuration) {
+function createState (configuration, check) {
   const page = configuration.page ?? {}
   return {
     ...configuration,
-    header: configuration.header ? createElement(configuration.header) : null,
-    footer: configuration.footer ? createElement(configuration.footer) : null,
+    header: configuration.header ? createElement(configuration.header, check) : null,
+    footer: configuration.footer ? createElement(configuration.footer, check) : null,
     drawers: {
-      left: configuration.drawers?.left ? createElement(configuration.drawers.left) : null,
-      right: configuration.drawers?.right ? createElement(configuration.drawers.right) : null
+      left: configuration.drawers?.left ? createElement(configuration.drawers.left, check) : null,
+      right: configuration.drawers?.right ? createElement(configuration.drawers.right, check) : null
     },
     page: {
-      ...createElement(page),
-      windows: createElements(page.windows ?? [], createWindow, 'Windows'),
-      stickies: createElements(page.stickies ?? [], createOverlay, 'Stickies')
+      ...createElement(page, check),
+      windows: createElements(page.windows ?? [], createWindow, 'Windows', check),
+      stickies: createElements(page.stickies ?? [], createOverlay, 'Stickies', check)
     }
   }
 }
@@ -120,16 +120,17 @@ function configure (configuration = {}) {
   applyConfiguration(configuration)
 }
 
-function applyConfiguration (configuration, restoreOrder = false) {
-  assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
+// Developer configurations are asserted, persisted snapshots are ensured even in production.
+function applyConfiguration (configuration, { restoreOrder = false, check = assert } = {}) {
+  check.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
   // Validate presentation bindings before cloning, so cyclic data is rejected explicitly.
-  const nextState = object.clone(createState(configuration))
+  const nextState = object.clone(createState(configuration, check))
   const elements = getPageElements(nextState.page)
   if (restoreOrder && elements.some(element => Object.hasOwn(element, 'zIndex'))) {
     const indexes = new Set(elements.map(element => element.zIndex))
-    assert.that(indexes.size, value => value === elements.length, 'Duplicate persisted stacking order')
+    check.that(indexes.size, value => value === elements.length, 'Duplicate persisted stacking order')
     for (const index of indexes) {
-      assert.that(index, value => Number.isInteger(value) && value >= 1 && value <= elements.length, 'Invalid persisted stacking order')
+      check.that(index, value => Number.isInteger(value) && value >= 1 && value <= elements.length, 'Invalid persisted stacking order')
     }
   } else {
     elements.forEach((element, index) => {
@@ -195,8 +196,8 @@ async function load () {
   if (!persistence) return false
   const configuration = await persistence.load()
   if (configuration == null) return false
-  assert.that(configuration, is.plainObject, 'Persisted layout configuration must be a plain object')
-  applyConfiguration(serializableConfiguration(configuration), true)
+  ensure.that(configuration, is.plainObject, 'Persisted layout configuration must be a plain object')
+  applyConfiguration(serializableConfiguration(configuration), { restoreOrder: true, check: ensure })
   return true
 }
 

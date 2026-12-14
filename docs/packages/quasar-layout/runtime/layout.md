@@ -93,7 +93,7 @@ layout.configure(configuration = {})
 
 #### Throws
 
-Invalid elements, IDs, widget selection, presentation bindings or requested geometry cause validation to fail before replacement.
+Invalid elements, IDs, widget selection, presentation bindings or requested geometry cause validation to fail before replacement. These checks are development assertions and are skipped in production builds.
 
 #### Examples
 
@@ -377,7 +377,7 @@ layout.load()
 
 #### Throws
 
-Rejects on storage, parsing, serialization or validation failure. The previous layout remains active.
+Rejects on storage, parsing, serialization or validation failure. Snapshots are validated with the same rules as `layout.configure`, but the checks also run in production builds and reject with a `TypeError`. The previous layout remains active.
 
 #### Examples
 
