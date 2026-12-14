@@ -7,6 +7,10 @@ description: Render a schema-driven form and manage its validation lifecycle.
 
 Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../schema.md). QeForm renders the registered fields and their validation feedback. The parent provides actions such as validation and submission. See [field definitions](../schema.md#field-definitions) for component registration.
 
+The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
+
+See the [field contract](../schema.md#field-contract) for control bindings and the [validation lifecycle](../model.md#automatic-revalidation-in-qeform) for automatic revalidation and cancellation.
+
 ## Props
 
 | Name | Type | Required | Default | Description |
@@ -14,72 +18,162 @@ Import `QeForm` from `@kalisio/quasar-form` and pass an [enriched schema](../sch
 | `schema` | `object` | Yes | — | Enriched JSON Schema. |
 | `values` | `object` | No | `undefined` | Starting values. The form edits its own copy and never modifies this object. |
 | `fields` | `array` | No | `undefined` | JSON Pointers for [field selection](../schema.md#field-selection). |
-| `fieldProps` | `object` | No | `undefined` | Shared props for grouped and ungrouped fields in every layout. |
-| `handlers` | `object` | No | `undefined` | [Change handlers](../composables/use-form.md#change-handlers), keyed by JSON Pointer. |
-| `layout` | string | No | `'flat'` | Group presentation. |
+| `fieldProps` | `object` | No | `undefined` | [Shared props](../schema.md#shared-field-props) for grouped and ungrouped fields in every layout. |
+| `handlers` | `object` | No | `undefined` | [Change handlers](../model.md#change-handlers), keyed by JSON Pointer. |
+| `layout` | `string` | No | `'flat'` | [Group presentation](../schema.md#group-layouts) using `flat`, `collapsible` or `tabs`. |
 
-The form reads `schema`, `values`, `fields` and `handlers` during setup and fills missing values from schema defaults. Use the exposed methods to change values or patch the current schema. To initialize a different form from new props, remount QeForm.
+## Properties
 
-## Shared field props
+Vue unwraps the exposed refs on the component instance. Use the template ref to read these properties and call the methods below.
 
-Pass `fieldProps` to set defaults for each field component. QeForm shallowly merges them with each field's schema `props` and then resolves [translations](../schema.md#internationalization). Field-specific values take precedence, including `false`. A field-specific object replaces the shared object for that prop.
+| Name | Type | Readonly | Description |
+| --- | --- | --- | --- |
+| `values` | `object` | Yes | Read-only reactive model. |
+| `errors` | `object[]` | Yes | Read-only array of current validation errors. |
+| `valid` | `boolean \| undefined` | Yes | `undefined` before validation or after invalidation, otherwise a Boolean. |
+| `validating` | `boolean` | Yes | Whether the model validator is running. |
+| `loading` | `boolean` | Yes | Whether a form operation is queued or running, or a mounted field is reporting loading. |
 
-Shared props update reactively and leave the schema and field descriptors intact. Slot components get their props from their own descriptors. If a field uses a different Quasar appearance, explicitly set the shared appearance flag to `false` on that field and enable the desired flag.
+## Methods
 
-```html
-<QeForm :schema="schema" :values="values" :field-props="{ outlined: true, dense: true, hideBottomSpace: true }" />
+
+### getValue
+
+Reads the current model. An empty path selects the root.
+
+#### Signature
+
+```js
+form.value.getValue(path)
 ```
 
-## Layout
+#### Parameters
 
-Ungrouped fields are always visible above the groups.
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `path` | `string \| string[]` | Yes | — | JSON Pointer, dot path or path segments. |
 
-- `flat` renders each group as a section with an optional label.
-- `collapsible` renders initially open expansion sections with labels and icons.
-- `tabs` renders labeled tabs with icons and initially selects the first group. Visited panels stay mounted while the tab layout is active.
+#### Returns
 
-Collapsible sections and tabs indicate when a group has errors. Validation includes selected fields in every group, even when their controls are hidden or have yet to mount.
-
-## Field contract
-
-QeForm passes the following bindings to the registered field component alongside its [schema props and slots](../schema.md#field-definitions).
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelValue` | any | Current value at the field path. |
-| `error` | boolean | Whether the field has validation errors. |
-| `errorMessage` | string or undefined | Message from the first error. |
-
-| Name | Payload | Description |
-| --- | --- | --- |
-| `update:modelValue` | any | New field value. |
-| `update:loading` | boolean | Optional field loading state. |
-
-Value updates are queued through `setValue()`. QeForm clears a field's loading state when its component unmounts. Quasar components such as `QInput` and `QSelect` already implement this contract. For controls such as `QToggle`, see [field.adapt()](../utilities/field.md#adapt).
-
-## Exposed state and methods
-
-Access these members on a QeForm template ref. Vue unwraps exposed refs on the component instance. The data and schema methods accept the same paths and parameters as [useForm](../composables/use-form.md#returns).
-
-| Name | Description |
+| Type | Description |
 | --- | --- |
-| `values` | Read-only reactive model. |
-| `errors` | Read-only array of current validation errors. |
-| `valid` | `undefined` before validation or after invalidation, otherwise a Boolean. |
-| `validating` | Whether the model validator is running. |
-| `loading` | Whether a form operation is queued or running, or a mounted field is reporting loading. |
-| `getValue(path)` | Reads the current value at a path. |
-| `setValue(path, value)` | Queues a write and resolves when its change cascade finishes. |
-| `getSchema(path)` | Reads a live, read-only node of the enriched schema. |
-| `patchSchema(path, patch)` | Queues a [schema patch](../composables/use-form.md#dynamic-schema). |
-| `validate()` | Resolves with the current [validation result](../composables/use-form.md#validation), including the validated `values`, or `undefined` if cancelled by reset or unmount. |
-| `reset()` | Cancels the component’s validation request and queues restoration of the initial schema, values and validation state. |
+| `any` | Current value or `undefined` for a missing path. |
 
-## Validation and revalidation
+### setValue
 
-The first validation starts when the parent calls `validate()`. Requests made while it is pending share the same promise. QeForm waits for queued form operations and retries when a change makes a validation obsolete, whether its validator resolves or rejects. It waits on the operation queue independently of field-reported loading.
+Queues a write and runs the affected [change handlers](../model.md#change-handlers).
 
-After an invalid result, a value change or a patch that changes the effective validation schema clears the old results and triggers revalidation. Automatic revalidation continues while the form is invalid. A valid result or a reset ends that cycle. Unmounting cancels the component request and invalidates any running validation. Resetting or unmounting can stop a pending validation for submission. See [useSubmit](../composables/use-submit.md) for the submission lifecycle.
+#### Signature
+
+```js
+form.value.setValue(valuePath, value)
+```
+
+#### Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `valuePath` | `string \| string[]` | Yes | — | Non-root value path. |
+| `value` | `any` | Yes | — | New value, including `undefined`. |
+
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Promise<void>` | Resolves when the change cascade finishes. |
+
+#### Throws
+
+Rejects for invalid writes or failed handlers. Applied changes are retained.
+
+### getSchema
+
+Looks up a node in the enriched schema.
+
+#### Signature
+
+```js
+form.value.getSchema(schemaPath)
+```
+
+#### Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `schemaPath` | `string` | Yes | — | Data-relative JSON Pointer. Use an empty string for the root. |
+
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Readonly<object> \| boolean` | Live read-only object or a boolean subschema. |
+
+#### Throws
+
+Throws `RangeError` for an unknown path.
+
+### patchSchema
+
+Queues a [schema patch](../model.md#dynamic-schema) without changing the model values.
+
+#### Signature
+
+```js
+form.value.patchSchema(schemaPath, patch)
+```
+
+#### Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `schemaPath` | `string` | Yes | — | Data-relative JSON Pointer. Use an empty string for the root. |
+| `patch` | `object` | Yes | — | Replacement validation keywords and merged field metadata. |
+
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Promise<void>` | Resolves when the patch has been applied. |
+
+#### Throws
+
+Rejects for invalid targets, unsupported structural edits or compilation errors.
+
+### validate
+
+Waits for the operation queue and retries stale checks. Concurrent callers share the pending promise. Field-reported loading alone does not delay validation.
+
+#### Signature
+
+```js
+form.value.validate()
+```
+
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Promise<object \| undefined>` | The [validation result](../model.md#validation) or `undefined` after reset or unmount. |
+
+#### Throws
+
+A current validator failure rejects the promise. Invalid data resolves with `valid: false`.
+
+### reset
+
+Cancels pending validation and queues restoration of the initial schema, values and validation state.
+
+#### Signature
+
+```js
+form.value.reset()
+```
+
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Promise<void>` | Resolves after earlier operations and the reset finish. |
 
 ## Examples
 
@@ -104,4 +198,10 @@ async function submit () {
   <QeForm ref="form" :schema="schema" :values="values" layout="tabs" />
   <button type="button" @click="submit">Submit</button>
 </template>
+```
+
+Apply the same appearance to all fields in the preceding example.
+
+```html
+<QeForm ref="form" :schema="schema" :values="values" :field-props="{ outlined: true, dense: true, hideBottomSpace: true }" />
 ```

@@ -5,13 +5,13 @@ description: Turn a control without the Quasar field contract into a field based
 
 # field
 
-Adapt Vue controls to the [QeForm field contract](../components/qe-form.md#field-contract).
+Adapt Vue controls to the [QeForm field contract](../schema.md#field-contract).
 
 The `field` namespace is exported from `@kalisio/quasar-form`.
 
 ## adapt
 
-Returns a field component that renders `component` in the `control` slot of a `QField`, so that a control without the Quasar field contract, such as `QToggle` or `QSlider`, has the label, the hint, the validation errors, the loading state and the styling of the other fields. Quasar fields such as `QInput`, `QSelect` and `QFile` already follow the field contract and are used without adaptation.
+Returns a field component that renders `component` in the `control` slot of a [QField](https://quasar.dev/vue-components/field/), so that a control without the Quasar field contract, such as `QToggle` or `QSlider`, has the label, the hint, the validation errors, the loading state and the styling of the other fields. Quasar fields such as `QInput`, `QSelect` and `QFile` already follow the field contract and are used without adaptation.
 
 - The attributes of the field, such as `label`, `stackLabel`, `hint`, `error`, `errorMessage`, `loading`, `outlined` or `clearable`, configure the `QField`, which is rendered as a `div`.
 - `controlProps` configures the component. The adapter supplies the model value, disabled and readonly states, and update listeners.
@@ -40,7 +40,7 @@ field.adapt(component)
 | --- | --- |
 | Vue component | A QField wrapper for the supplied control. |
 
-### Props and events
+The returned component supports these props and events.
 
 | Name | Kind | Description |
 |------|------|-------------|
@@ -53,7 +53,7 @@ field.adapt(component)
 
 ### Throws
 
-An `AssertionError` if `component` is not a Vue component, or if a `control` slot is given to the field.
+Development assertions reject an invalid component when adapting it and a reserved `control` slot when rendering the adapted field.
 
 ### Examples
 

@@ -17,6 +17,12 @@ _Build validated Quasar forms from enriched JSON Schema._
 
 Try the [form sandbox](../../playground/form-sandbox.md) to explore the form renderer.
 
+### Fields and validation
+
+The [field contract](./schema.md#field-contract) connects each control to its value and validation feedback. Configure [shared field props](./schema.md#shared-field-props) and [group layouts](./schema.md#group-layouts) independently of the validation rules.
+
+The [form model](./model.md) coordinates queued edits, dependent fields, schema patches and resets. A standalone model validates on request. After a failed check, QeForm also revalidates when a change invalidates that result. [useSubmit](./composables/use-submit.md) submits the validated snapshot.
+
 ## Installation
 
 The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode. The manifest also declares `@kalisio/common-core` and `@kalisio/quasar-core` as peers.

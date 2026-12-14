@@ -4,7 +4,7 @@ title: KAction
 
 # KAction
 
-Runs an action using a Quasar button, item or floating action. Install Vue Router and initialize translations. The source imports a missing `KIcon.vue`. Activation toggles first, opens any URL and awaits the handler. A rejection reverses the toggle and propagates the error. On success, routing and dialog opening precede `triggered` without waiting for navigation or user confirmation.
+Runs an action using a Quasar button, item or floating action. Install Vue Router and initialize translations. The source imports a missing `KIcon.vue`. When `toggle` is configured, activation toggles first. It then opens any URL and awaits the handler. A rejection reverses the toggle and propagates the error. On success, routing and dialog opening precede `triggered` without waiting for navigation or user confirmation.
 
 ## Props
 
@@ -24,6 +24,14 @@ See [actionProps](../utilities/actions.md#options) for all props and defaults.
 | Name | Scope | Description |
 | --- | --- | --- |
 | `default` | — | Additional button, item or tab content. |
+
+## Properties
+
+Vue unwraps the exposed ref on a template ref. When `toggle.value` exists, the ref points to that property. Otherwise it starts from `toggled`. Use `toggle()` to notify listeners. Assigning the property directly does not emit `toggled`. Changes to the `toggled` prop also synchronize this state.
+
+| Name | Type | Readonly | Description |
+| --- | --- | --- | --- |
+| `isToggled` | `boolean` | No | Current toggle state. |
 
 ## Methods
 

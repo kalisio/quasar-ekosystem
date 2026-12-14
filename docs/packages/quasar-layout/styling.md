@@ -6,7 +6,7 @@ title: Styling layout elements
 
 Import Quasar CSS and `@kalisio/quasar-layout/style.css` before your application styles. The same import works with workspace-linked source and published packages. With the `development` export condition, the stylesheet loads the shared layout and theme rules and Vue loads scoped styles from the source components. The published stylesheet bundles all three.
 
-Set optional `class` and `style` fields on the presentation for a header, footer, drawer, page, window or sticky. The bindings apply to the element container. For a drawer this is Quasar's scrolling content root inside the positioned drawer. For a page it is `.qe-page-content`, the grid cell that hosts page content.
+Set optional `class` and `style` fields on the [presentation](./configuration.md#presentation) for a header, footer, drawer, page, window or sticky. The bindings apply to the element container. For a drawer this is Quasar's scrolling content root inside the positioned drawer. For a page it is `.qe-page-content`, the grid cell that hosts page content.
 
 - `class` accepts a string, a class-to-condition object, or an array of these values.
 - `style` accepts a CSS declaration string, a property-to-value object, or an array of these values. Object keys can use camelCase, kebab-case or CSS custom property names. Property values can be strings, finite numbers, or arrays of fallback strings or numbers.
@@ -50,7 +50,7 @@ const presentation = {
 
 Set custom properties globally on `:root`, on a layout ancestor for one layout, or on an element through its presentation. CSS inheritance carries the value to the relevant parts. Use `.body--dark` to define dark-mode overrides. Header, footer and drawer retain Quasar's defaults and can be styled through their presentation bindings or public classes. Quasar popup menus and tooltips can render outside the layout tree, so style those using Quasar's APIs or application-level CSS.
 
-Use [getTheme](../runtime/theme.md) to set variables at runtime. For dock buttons, paired defaults list expanded mode first and collapsible mode second.
+Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons, paired defaults list expanded mode first and collapsible mode second.
 
 | Name | Default | Description |
 | --- | --- | --- |

@@ -7,11 +7,11 @@ description: Vue plugin that registers components, directives, and initializes i
 
 The main entry point of the package. Registers all components and directives globally, and sets up the `Platform` and `I18n` utilities.
 
-## Usage
+## plugin.install
 
 The default export installs the following features in a Quasar browser application.
 
-- Registers all package components as async global components, available without import in any template.
+- Registers [all package components](./index.md#global-components) as async global components, available without import in any template.
 - Registers all package directives (e.g. `v-hover`, `v-safe-html`) globally.
 - Initializes the `Platform` utility with the provided build mode.
 - Initializes the `I18n` utility with the provided vue-i18n instance, if any.
@@ -39,7 +39,7 @@ await plugin.install(app, options)
 
 ### Throws
 
-Installation rejects if the build mode is missing or invalid, or browser platform initialization fails.
+Development assertions reject an invalid or missing build mode. Browser initialization failures reject the installation promise. Registration occurs before platform initialization.
 
 ### Examples
 
@@ -57,47 +57,4 @@ export default defineBoot(async ({ app }) => {
     i18n
   })
 })
-```
-
-## Global components
-
-[KAction](./components/KAction.md), [KChip](./components/KChip.md), [KContent](./components/KContent.md), [KDialog](./components/KDialog.md), [KExpandable](./components/KExpandable.md), [KFollower](./components/KFollower.md), [KLabel](./components/KLabel.md), [KModal](./components/KModal.md), [KPalette](./components/KPalette.md), [KPanel](./components/KPanel.md), [KScrollArea](./components/KScrollArea.md), [KTab](./components/KTab.md), [KTextArea](./components/KTextArea.md), [KTree](./components/KTree.md).
-
-## Accessing Platform
-
-The `Platform` object exposes Quasar platform information, build mode and WebGL capabilities.
-
-```js
-// Composition API
-import { usePlatform } from '@kalisio/quasar-core'
-const platform = usePlatform()
-const isDesktop = platform.is.desktop
-
-// Options API / template
-// this.$platform.is.desktop
-```
-
-```html
-<p v-if="$platform.is.desktop">Desktop view</p>
-```
-
-For the full list of available fields, see [Platform properties](./utilities/platform.md#platform-properties).
-
-## Accessing I18n
-
-Configure the plugin with a vue-i18n instance before using `tie`. When a key has no translation in the current locale, `tie` returns the key.
-
-```js
-// Composition API
-import { useI18n } from '@kalisio/quasar-core'
-const i18n = useI18n()
-i18n.tie('app.welcome')
-i18n.tie('app.greeting', { name: 'Alice' })
-
-// Options API / template
-// this.$tie('app.welcome')
-```
-
-```html
-<p>{{ $tie('app.welcome') }}</p>
 ```

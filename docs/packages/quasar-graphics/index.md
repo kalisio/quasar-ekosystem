@@ -17,6 +17,28 @@ _Graphical components, interactions and utilities for Quasar._
 - Runtime integration for [providing a shape factory](./runtime/shape-factory.md)
 - Utilities for [resolving and binding colors](./utilities/palette.md)
 
+### Pan and zoom
+
+[QeImage](./components/qe-image.md) creates a controller after its image loads. Use [usePanZoom](./composables/use-pan-zoom.md) for a custom Vue target. It replaces the controller when the target or viewport changes and destroys it when the scope stops. When using [PanZoom](./models/pan-zoom.md) directly, call `destroy()` to release its listeners.
+
+### CSS for custom color bindings
+
+The bindings use native Quasar color classes for recognized names. For other supported colors, including `dark-page`, they use `qe-color` or `qe-text-color` with inline CSS variables. Add the following rules to your global app stylesheet when using these values with [palette.bind()](./utilities/palette.md#bind), [QeIcon](./components/qe-icon.md) or [QeRibbon](./components/qe-ribbon.md).
+
+```css
+.bg-qe-color {
+  background: var(--qe-color) !important;
+}
+
+.text-qe-color {
+  color: var(--qe-color) !important;
+}
+
+.text-qe-text-color {
+  color: var(--qe-text-color) !important;
+}
+```
+
 ## Installation
 
 The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar. The other peer dependencies are `vue-i18n`, `@kalisio/common-core` and `@kalisio/common-graphics`. The color scale examples import `ColorScale` from `@kalisio/common-graphics`.
@@ -51,4 +73,4 @@ import { QeIcon } from '@kalisio/quasar-graphics'
 </template>
 ```
 
-See the individual references for examples. To apply custom colors to Quasar components, follow the [palette stylesheet setup](./utilities/palette.md#css-for-custom-color-bindings).
+See the individual references for examples. To apply custom colors to Quasar components, follow the [palette stylesheet setup](#css-for-custom-color-bindings).

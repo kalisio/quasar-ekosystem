@@ -6,7 +6,7 @@ title: Theme runtime
 
 ## getTheme
 
-Access the shared theme without initialization. See [styling](../styles/styling.md) for names and defaults.
+Access the shared theme without initialization. See [styling](../styling.md) for names and defaults.
 
 ### Signature
 

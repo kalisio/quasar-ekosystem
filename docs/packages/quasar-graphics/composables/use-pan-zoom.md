@@ -9,7 +9,7 @@ The composable accepts a DOM element, a Vue component instance, a ref or a gette
 
 Only the target and the `viewport` and `enabled` options are reactive. Omit `viewport` to use the target’s parent element. An explicitly configured viewport must eventually resolve to a valid DOM element containing the target before PanZoom can initialize. `enabled` defaults to `true`. Other [PanZoom options](../models/pan-zoom.md) are captured during setup, including the optional `onChange` callback.
 
-Disabling the composable destroys the instance and resets its transform to identity. Re-enabling creates a fresh instance. Changing the resolved target or viewport also replaces the instance. Stopping the Vue effect scope destroys it.
+Disabling the composable destroys the instance and resets its transform to identity. Re-enabling creates a fresh instance. Changing the resolved target or viewport also replaces the instance. Stopping the Vue effect scope destroys it. Calls to `setTransform()` and `reset()` have no effect while the instance is absent.
 
 ## Signature
 
@@ -25,7 +25,7 @@ usePanZoom(target, options = {})
 | `options.viewport` | Element, component instance, ref or getter | No | Target’s parent | Containing viewport or a source resolving to it. |
 | `options.enabled` | boolean, ref or getter | No | `true` | Whether to enable pan and zoom. |
 | `options.maxScale` | number | No | `8` | Finite maximum scale of at least `1`. |
-| `options.onChange` | function | No | — | Transform change callback. |
+| `options.onChange` | function | No | — | Receives the frozen transform snapshot after the reactive state updates. |
 
 ## Returns
 

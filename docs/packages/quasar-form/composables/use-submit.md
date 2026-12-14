@@ -9,7 +9,7 @@ Validates a form, then submits the validated values. The form is a [useForm](./u
 
 Concurrent calls to `submit()` share the same promise. The call validates the form first. If validation returns an invalid result or no result, the promise resolves to `undefined`. Validation, hook, and action failures reject the promise.
 
-On success, `before()` can transform the [validated values](./use-form.md#validation) into a payload. Otherwise, the validated values become the payload. `action()` receives that payload, and `after()` receives the action result. The promise resolves to the action result after all hooks finish. A transformed payload skips further validation.
+The hooks and action may be synchronous or asynchronous. Each step waits for the previous one. On success, `before()` can transform the [validated values](../model.md#validation) into a payload. Otherwise, the validated values become the payload. `action()` receives that payload, and `after()` receives the action result. The promise resolves to the action result after all hooks finish. A transformed payload skips further validation.
 
 Resetting or unmounting QeForm can cancel pending validation. Once `useSubmit()` receives a valid result, the hooks and action run independently of subsequent form changes.
 
@@ -37,7 +37,7 @@ useSubmit(form, options)
 
 ## Throws
 
-An `AssertionError` when `form` is neither a form instance nor a ref, when `options` is not a plain object, when `action` is not a function, or when `before` or `after` is defined but is not a function. `submit()` rejects with an `AssertionError` when the ref holds no form.
+Development assertions throw `AssertionError` when `form` is neither a form instance nor a ref, when `options` is not a plain object, when `action` is not a function, or when `before` or `after` is defined but is not a function. In development, `submit()` rejects with an `AssertionError` when the ref holds no form.
 
 ## Examples
 

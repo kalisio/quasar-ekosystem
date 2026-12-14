@@ -10,8 +10,8 @@ outline: [2, 3]
 
 > [!IMPORTANT]
 > Before getting started, make sure you have the following prerequisites installed:
-> - [Node.js](https://nodejs.org/) >= 20
-> - [pnpm](https://pnpm.io/) >= 10
+> - [Node.js](https://nodejs.org/) >= 24
+> - [pnpm](https://pnpm.io/) 10.34.5
 
 ```bash
 # Clone the repository
@@ -21,6 +21,10 @@ cd quasar-ekosystem
 # Install dependencies
 pnpm install
 ```
+
+### Documentation
+
+Run `pnpm docs:dev` for a local preview or `pnpm docs:build` for a production build. Both commands build the form sandbox first. Run `pnpm --filter layout-designer dev` separately to explore layouts.
 
 ### Linting
 
@@ -53,6 +57,8 @@ pnpm audit
 `audit` checks for known vulnerabilities in the dependency tree. See the [command reference](https://pnpm.io/fr/cli/audit) for more details.
 
 ### Testing
+
+The workspace test and build commands run the enabled package scripts. Currently `quasar-core` defines `_test` and `_build` instead of `test` and `build`, so the standard commands skip it.
 
 ```bash
 # Test all packages

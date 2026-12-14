@@ -11,7 +11,7 @@ QeIcon wraps Quasar's [QIcon](https://quasar.dev/vue-components/icon/). Pass att
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `color` | `string` | No | `undefined` | Base icon color. See [palette](../utilities/palette.md) for color formats and CSS setup. |
+| `color` | `string` | No | `undefined` | Base icon color. See [palette](../utilities/palette.md) for color formats and [stylesheet setup](../index.md#css-for-custom-color-bindings) for custom colors. |
 | `overlay` | `object` | No | `undefined` | Overlay icon configuration. |
 
 The overlay accepts QIcon props such as `name`, `size` and `color`. Set `rotation` in degrees. Choose glyph names from the icon set configured in your Quasar application.

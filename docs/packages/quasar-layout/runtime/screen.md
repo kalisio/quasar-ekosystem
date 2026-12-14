@@ -6,7 +6,7 @@ title: Screen runtime
 
 Use [Quasar Screen](https://quasar.dev/options/screen-plugin/) for viewport decisions and [useBreakpoint](../composables/use-breakpoint.md) for individual elements. Local breakpoints depend only on container size.
 
-The [layout](./configuration.md#presentation) uses Quasar `Platform.is.mobile` and viewport orientation to select a profile. A narrow desktop window can be dense and still use `desktop`. A wide tablet can use `mobile-landscape` even when `dense` is false.
+The [layout](../configuration.md#presentation) uses Quasar `Platform.is.mobile` and viewport orientation to select a profile. A narrow desktop window can be dense and still use `desktop`. A wide tablet can use `mobile-landscape` even when `dense` is false.
 
 | Name | Type | Description |
 | --- | --- | --- |
@@ -115,7 +115,6 @@ screen.lockOrientation(orientation)
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `orientation` | `string` | Yes | — | Native orientation lock value such as `'portrait'`. |
-| `profile` | `string` | Desktop devices always use `desktop`. Phones and tablets switch between `mobile-portrait` and `mobile-landscape` as the viewport rotates. |
 
 ### Returns
 

@@ -16,7 +16,7 @@ QeImage centers a native image within its viewport while preserving its aspect r
 | `panZoom` | `boolean` | No | `false` | Enables PanZoom once the current image has loaded. |
 | `panZoomOptions` | `object` | No | `{}` | [PanZoom options](../models/pan-zoom.md). |
 
-An empty image URL leaves the component idle. Use empty alternative text for a decorative image. QeImage captures `panZoomOptions` during setup, supplies its own viewport, and enables pan and zoom after the image loads.
+An empty image URL leaves the component idle. Use empty alternative text for a decorative image. QeImage reads `panZoomOptions` during setup and overrides `viewport` and `enabled`. It uses its own viewport and enables pan and zoom after the image loads.
 
 ## Events
 

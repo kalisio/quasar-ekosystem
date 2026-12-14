@@ -58,9 +58,9 @@ Register `QInput` and [adapt and register `QToggle`](./utilities/field.md#exampl
 | `slots` | object | No | — | Component descriptors keyed by slot name. |
 | `messages` | object | No | — | Custom validation messages keyed by JSON Schema keyword. |
 
-The form derives the field path from the property location. QeForm supplies values and validation feedback through the [field contract](./components/qe-form.md#field-contract). Register components by name with `app.component()`. Vue resolves both PascalCase and kebab-case names.
+The form derives the field path from the property location. QeForm supplies values and validation feedback through the [field contract](#field-contract). Register components by name with `app.component()`. Vue resolves both PascalCase and kebab-case names.
 
-Each slot takes a descriptor with `component` and optional `props`, or an array of descriptors rendered in order. A slot with `null` or `[]` falls back to the field component's own content. Slot descriptors follow [schema patches](./composables/use-form.md#dynamic-schema).
+Each slot takes a descriptor with `component` and optional `props`, or an array of descriptors rendered in order. A slot with `null` or `[]` falls back to the field component's own content. Slot descriptors follow [schema patches](./model.md#dynamic-schema).
 
 ```js
 const emailField = {
@@ -107,7 +107,7 @@ const passwordField = {
 
 Messages can be literal text or translation keys. The form uses the global Vue I18n Composer's `tie()` when available and `t()` otherwise. The Composer resolves translation keys using its locale and fallback settings. Ajv's error parameters are passed as named interpolation values. For example, the translation for `PROFILE.PASSWORD_TOO_SHORT` can be `The password must contain at least {limit} characters`.
 
-Use [`patchSchema()`](./composables/use-form.md#dynamic-schema) to add or update entries. Patches merge the supplied entries into the field's current messages, so a displayed error can use the updated message immediately. `reset()` restores the original message definitions.
+Use [`patchSchema()`](./model.md#dynamic-schema) to add or update entries. Patches merge the supplied entries into the field's current messages, so a displayed error can use the updated message immediately. `reset()` restores the original message definitions.
 
 ## Nested properties and defaults
 
@@ -119,7 +119,7 @@ The form initializes its model from a copy of the supplied values with defaults 
 
 ## Field selection
 
-Pass `fields` to [QeForm](./components/qe-form.md) or to the [useForm()](./composables/use-form.md) options. Each JSON Pointer must match a declared field or contain at least one declared field below it. For example, `['/personal']` selects all discovered fields below `personal`, while `['/personal/firstName']` selects a single field. The selection preserves schema and group order. Repeated or overlapping pointers select each field once.
+Pass `fields` to [QeForm](./components/qe-form.md) or to the [useForm()](./composables/use-form.md) options. Supply an array of JSON Pointer strings. Each pointer must match a declared field or contain at least one declared field below it. For example, `['/personal']` selects all discovered fields below `personal`, while `['/personal/firstName']` selects a single field. The selection preserves schema and group order. Repeated or overlapping pointers select each field once.
 
 Omitting `fields` renders all declared fields and validates the full data model against the schema, including properties without fields. With an explicit selection, the form projects the validation schema and validation data to the selected field paths. An empty array selects no fields and validates an empty object against the projected schema. Projection uses common-core’s `schema.pick()`, which adjusts affected `required` lists and may reject schemas it cannot project. The form still holds the full model, including initial values and defaults outside the selection.
 
@@ -128,3 +128,36 @@ Omitting `fields` renders all declared fields and validates the full data model 
 Declare groups in the root `groups` array. Each group lists exact field pointers in `fields`, in display order. `label` names the section and `icon` is used in collapsible headers and tabs.
 
 Fields are assigned to the first group that references them. References to unknown or unselected fields are skipped and groups with no remaining fields are omitted. QeForm renders ungrouped fields first in schema order, followed by the groups in declaration order.
+
+## Field contract
+
+QeForm passes the following bindings to the registered field component alongside its [schema props and slots](#field-definitions).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelValue` | any | Current value at the field path. |
+| `error` | boolean | Whether the field has validation errors. |
+| `errorMessage` | string or undefined | Message from the first error. |
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | any | New field value. |
+| `update:loading` | boolean | Optional field loading state. |
+
+Value updates are queued through `setValue()`. QeForm clears a field's loading state when its component unmounts. Quasar components such as `QInput` and `QSelect` already implement this contract. For controls such as `QToggle`, see [field.adapt()](./utilities/field.md#adapt).
+
+## Shared field props
+
+Pass `fieldProps` to set defaults for each field component. QeForm shallowly merges them with each field's schema `props` and then resolves [translations](#internationalization). Field-specific values take precedence, including `false`. A field-specific object replaces the shared object for that prop.
+
+Shared props update reactively and leave the schema and field descriptors intact. Slot components get their props from their own descriptors. If a field uses a different Quasar appearance, explicitly set the shared appearance flag to `false` on that field and enable the desired flag.
+
+## Group layouts
+
+Ungrouped fields are always visible above the groups.
+
+- `flat` renders each group as a section with an optional label.
+- `collapsible` renders initially open expansion sections with labels and icons.
+- `tabs` renders labeled tabs with icons and initially selects the first group. Visited panels stay mounted while the tab layout is active.
+
+Collapsible sections and tabs indicate when a group has errors. Validation includes selected fields in every group, even when their controls are hidden or have yet to mount.

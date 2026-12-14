@@ -8,7 +8,7 @@ Manage [QeLayout](../components/QeLayout.md) from application code.
 
 ## setupLayout
 
-Initialize the layout once per module instance. Only this call selects the persistence provider.
+Initialize the layout once per module instance. Only this call selects the [persistence provider](../index.md#layout-persistence).
 
 ### Signature
 
@@ -20,7 +20,7 @@ setupLayout(configuration = {})
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `configuration` | `Object` | No | `{}` | [Layout configuration](./configuration.md) with optional persistence. |
+| `configuration` | `Object` | No | `{}` | [Layout configuration](../configuration.md) with optional persistence. |
 
 ### Returns
 
@@ -89,7 +89,7 @@ layout.configure(configuration = {})
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `configuration` | `Object` | No | `{}` | New [layout](./configuration.md). |
+| `configuration` | `Object` | No | `{}` | New [layout](../configuration.md). |
 
 #### Throws
 
@@ -105,7 +105,7 @@ getLayout().configure({ page: { windows: [{ id: 'notes' }] } })
 
 ### layout.getPresentation
 
-Resolve the active [presentation](./configuration.md#presentation) using the current screen settings.
+Resolve the active [presentation](../configuration.md#presentation) using the current screen settings.
 
 #### Signature
 
@@ -386,35 +386,3 @@ import { getLayout } from '@kalisio/quasar-layout'
 
 const restored = await getLayout().load()
 ```
-
-## Layout persistence
-
-`setupLayout()` uses the browser's localStorage with the key `qe-layout`. Call `save()` and `load()` explicitly.
-
-```js
-import { setupLayout } from '@kalisio/quasar-layout'
-
-const layout = setupLayout()
-await layout.save()
-const restored = await layout.load()
-```
-
-Set `persistence` to a string to choose a different key or to `false` to disable persistence. A custom implementation can use synchronous or asynchronous methods.
-
-```js
-import { setupLayout } from '@kalisio/quasar-layout'
-
-const preferences = new Map()
-const layout = setupLayout({
-  persistence: {
-    load: () => preferences.get('workspace-layout'),
-    save: configuration => preferences.set('workspace-layout', configuration)
-  }
-})
-```
-
-`save()` passes a detached JSON-compatible configuration to the persistence implementation. It includes visibility, window state, selected widgets, focus order, responsive presentations and requested geometry. Use registered component names and JSON-compatible props for layouts you intend to persist. Widget-local state is outside the saved layout.
-
-`load()` returns `true` when it applies a configuration and `false` when persistence is disabled or storage returns `null` or `undefined`. Invalid data and storage failures reject the operation and leave the current layout intact. The default implementation accesses localStorage only on explicit save or load, and those calls reject if localStorage is unavailable. Restored geometry is constrained by the current workspace and applies in the profile where it was requested.
-
-Calling `configure()` changes the live layout. A saved copy changes only when you call `save()`.

@@ -5,7 +5,7 @@ description: Render an SVG marker from a shape descriptor.
 
 # QeShape
 
-QeShape builds an SVG using a `ShapeFactory` from `@kalisio/common-graphics`.
+QeShape builds an SVG using a `ShapeFactory` from `@kalisio/common-graphics`. It inserts the returned markup directly into the DOM. Only register trusted builders and escape dynamic text in custom SVG markup.
 
 ## Props
 

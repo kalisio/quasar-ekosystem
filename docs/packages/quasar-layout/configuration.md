@@ -4,7 +4,9 @@ title: Layout configuration
 
 # Layout configuration
 
-Use plain objects with [setupLayout](./layout.md#setuplayout) or `layout.configure`. Register hosted components on the Vue app before mounting [QeLayout](../components/QeLayout.md).
+Use plain objects with [setupLayout](./runtime/layout.md#setuplayout) or `layout.configure`. Register hosted components on the Vue app before mounting [QeLayout](./components/QeLayout.md).
+
+See [workspace stacking](./index.md#workspace-stacking) for the interaction between windows and stickies.
 
 ## Options
 
@@ -16,7 +18,7 @@ Use plain objects with [setupLayout](./layout.md#setuplayout) or `layout.configu
 | `page` | `Object` | No | `{}` | Element with optional content and overlay collections. |
 | `page.windows` | `Object[]` | No | `[]` | [Windows](#window) in initial stacking order. |
 | `page.stickies` | `Object[]` | No | `[]` | [Stickies](#sticky-presentation) above windows initially. |
-| `persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Setup only. Storage key, disabled storage or [provider](./layout.md#layout-persistence). |
+| `persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Setup only. Storage key, disabled storage or [provider](./index.md#layout-persistence). |
 
 ## Examples
 
@@ -40,7 +42,7 @@ export const configuration = {
 
 ## Element
 
-Use a nonblank string ID unique within each collection. Avoid dots in IDs used in [paths](./layout.md#layout-methods). Windows host widgets instead of a direct component.
+Use a nonblank string ID unique within each collection. Avoid dots in IDs used in [paths](./runtime/layout.md#layout-methods). Windows host widgets instead of a direct component.
 
 ### Options
 
@@ -105,7 +107,7 @@ const history = { id: 'history', component: 'HistoryList', tab: { icon: 'history
 
 ## Presentation
 
-Use a flat object or a set of profiles. The layout selects the presentation matching [screen.profile](./screen.md). Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation.
+Use a flat object or a set of profiles. The layout selects the presentation matching [screen.profile](./runtime/screen.md). Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation.
 
 ### Options
 
@@ -113,7 +115,7 @@ Use a flat object or a set of profiles. The layout selects the presentation matc
 | --- | --- | --- | --- | --- |
 | `desktop` | `Object` | With profiles | — | Base presentation. |
 | `mobile-portrait`, `mobile-landscape` | `Object` | No | `desktop` | Orientation overrides for phones and tablets. |
-| `class`, `style` | `string`, `Object`, `Array`, `false` or `null` | No | — | [Presentation bindings](../styles/styling.md) inside a profile or flat presentation. |
+| `class`, `style` | `string`, `Object`, `Array`, `false` or `null` | No | — | [Presentation bindings](./styling.md) inside a profile or flat presentation. |
 | `alwaysOnTop` | `boolean` | No | `false` | Upper stacking level for windows and stickies. |
 
 Other presentation fields on [headers and footers](https://quasar.dev/layout/header-and-footer/), [drawers](https://quasar.dev/layout/drawer/) and [pages](https://quasar.dev/layout/page/) pass through to Quasar. The layout controls visibility, drawer side and page sizing.
@@ -174,7 +176,7 @@ const navigation = { orientation: 'auto', props: { dense: true, activeColor: 'pr
 
 ## Sticky presentation
 
-A sticky positions its hosted component in the workspace. Its default surface is transparent with no border, corner rounding, or shadow. Set the sticky CSS custom properties with the [theme runtime](./theme.md) or locally through `presentation.style` to style the container.
+A sticky positions its hosted component in the workspace. Its default surface is transparent with no border, corner rounding, or shadow. Set the sticky CSS custom properties with the [theme runtime](./runtime/theme.md) or locally through `presentation.style` to style the container.
 
 Stickies default to `draggable: false`, `dragHandle: 'auto'`, and `alwaysOnTop: false`. Set `draggable: true` to enable the grip. Each responsive presentation can set its own handle mode.
 
@@ -202,23 +204,3 @@ After a long press, release and press the grip again within 1.5 seconds. Moving 
 ```js
 const presentation = { position: 'bottom-right', offset: [16, 16], draggable: true }
 ```
-
-## Workspace stacking
-
-Set `presentation.alwaysOnTop: true` on a window or sticky to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level.
-
-Set the property in a responsive presentation profile to change levels with the active profile. Switching levels preserves the window or sticky's logical focus order and does not change its visibility or interactions.
-
-```js
-const sticky = {
-  id: 'window-dock',
-  component: 'QeWindowDock',
-  presentation: {
-    position: 'bottom',
-    draggable: true,
-    alwaysOnTop: true
-  }
-}
-```
-
-Both levels stay inside the workspace stacking context. Quasar drawers and overlays such as menus, dialogs, and tooltips retain their existing stacking behavior.

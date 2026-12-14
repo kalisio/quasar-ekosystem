@@ -19,7 +19,7 @@ const i18n = useI18n()
 
 | Type | Description |
 | --- | --- |
-| `object` or `undefined` | Injected i18n utility. See [plugin i18n setup](../plugin.md#accessing-i18n). |
+| `object` or `undefined` | Injected i18n utility. See [plugin i18n setup](../index.md#accessing-i18n). |
 
 ## Examples
 

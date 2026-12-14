@@ -13,7 +13,7 @@ QeRibbon positions a diagonal label in a corner. Set `position: relative` on the
 | --- | --- | --- | --- | --- |
 | `text` | `string` | No | `undefined` | Ribbon label. |
 | `size` | `number` | No | `32` | Height in pixels. |
-| `color` | `string` | No | `'primary'` | Background color. See [palette](../utilities/palette.md). |
+| `color` | `string` | No | `'primary'` | Background color. See [palette](../utilities/palette.md) and [custom color bindings](../index.md#css-for-custom-color-bindings). |
 | `textColor` | `string` | No | `'white'` | Text color. Uses the same formats as `color`. |
 | `letterSpacing` | `number` | No | `2` | Letter spacing in pixels. |
 | `position` | `string` | No | `'top-left'` | One of `top-left`, `top-right`, `bottom-right` or `bottom-left`. |

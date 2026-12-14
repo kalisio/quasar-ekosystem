@@ -7,6 +7,14 @@ description: Mask password input and offer optional password generation.
 
 Import `QePasswordField` from `@kalisio/quasar-form`. It starts masked and provides a button to show or hide the current value.
 
+Install Vue I18n in composition mode in the application. Provide these keys in the application's locale messages to translate the tooltips and accessible button names. Their default messages are in English.
+
+| Key | Default message |
+| --- | --- |
+| `QePasswordField.showPassword` | Show password |
+| `QePasswordField.hidePassword` | Hide password |
+| `QePasswordField.generatePassword` | Generate password |
+
 ## Props
 
 | Name | Type | Required | Default | Description |
@@ -29,17 +37,11 @@ Other QInput listeners pass through to the input.
 
 ## Slots
 
-QInput slots and their slot props are forwarded. The `append` slot renders before the visibility and generation buttons.
+QInput slots and their slot props are forwarded.
 
-## Localization
-
-Install Vue I18n in composition mode in the application. Provide these keys in the application's locale messages to translate the tooltips and accessible button names. Their default messages are in English.
-
-| Key | Default message |
-| --- | --- |
-| `QePasswordField.showPassword` | Show password |
-| `QePasswordField.hidePassword` | Hide password |
-| `QePasswordField.generatePassword` | Generate password |
+| Name | Scope | Description |
+| --- | --- | --- |
+| `append` | QInput slot scope | Appears before the visibility and generation buttons. |
 
 ## Examples
 

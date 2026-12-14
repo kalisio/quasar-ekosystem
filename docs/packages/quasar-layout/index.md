@@ -9,11 +9,35 @@ _An extended Quasar layout for Kalisio applications_
 
 ## Overview
 
-[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./runtime/configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./runtime/configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls.
+[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls.
 
 The [layout runtime](./runtime/layout.md) manages visibility, focus, widget selection and optional persistence. Use [screen settings](./runtime/screen.md) to switch presentations with the viewport and [container breakpoints](./composables/use-breakpoint.md) to adapt each widget to its available space.
 
-Apply [presentation styles](./styles/styling.md) to individual elements or [change the theme](./runtime/theme.md) across the application.
+Apply [presentation styles](./styling.md) to individual elements or [change the theme](./runtime/theme.md) across the application.
+
+### Viewport and container sizing
+
+The [screen profile](./runtime/screen.md) selects the presentation for the device and viewport orientation. A desktop keeps the desktop profile even in a narrow window. Use [breakpoint injection](./runtime/breakpoint.md) inside a widget to respond to its own container, including when a window resizes without changing the viewport.
+
+### Workspace stacking
+
+Set `presentation.alwaysOnTop: true` on a window or sticky to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level.
+
+Set the property in a responsive presentation profile to change levels with the active profile. Switching levels preserves the window or sticky's logical focus order and does not change its visibility or interactions.
+
+Both levels stay inside the workspace stacking context. Quasar drawers and overlays such as menus, dialogs, and tooltips retain their existing stacking behavior.
+
+### Layout persistence
+
+`setupLayout()` defaults to the browser's localStorage with the key `qe-layout`. Call `save()` and `load()` explicitly.
+
+Set `persistence` to a string to choose a different key or to `false` to disable persistence. A custom implementation can use synchronous or asynchronous methods.
+
+`save()` passes a detached JSON-compatible configuration to the persistence implementation. It includes visibility, window state, selected widgets, focus order, responsive presentations and requested geometry. Use registered component names and JSON-compatible props for layouts you intend to persist. Widget-local state is outside the saved layout.
+
+`load()` returns `true` when it applies a configuration and `false` when persistence is disabled or storage returns `null` or `undefined`. Invalid data and storage failures reject the operation and leave the current layout intact. The default implementation accesses localStorage only on explicit save or load, and those calls reject if localStorage is unavailable. Restored geometry is constrained by the current workspace and applies in the profile where it was requested.
+
+Calling `configure()` changes the live layout. A saved copy changes only when you call `save()`.
 
 ## Installation
 
@@ -74,3 +98,43 @@ layout.focus('page.windows.notes')
 ```
 
 For a larger example, see [Layout Designer](https://github.com/kalisio/quasar-ekosystem/tree/master/examples/layout-designer).
+
+### Keeping a dock above windows
+
+Import `QeWindowDock` from `@kalisio/quasar-layout`, register it with `app.component('QeWindowDock', QeWindowDock)` and include this descriptor in `page.stickies` when configuring the layout.
+
+```js
+const sticky = {
+  id: 'window-dock',
+  component: 'QeWindowDock',
+  presentation: {
+    position: 'bottom',
+    draggable: true,
+    alwaysOnTop: true
+  }
+}
+```
+
+### Saving and restoring a layout
+
+Choose one initialization example per application. The first uses local storage and the second supplies an in-memory provider.
+
+```js
+import { setupLayout } from '@kalisio/quasar-layout'
+
+const layout = setupLayout()
+await layout.save()
+const restored = await layout.load()
+```
+
+```js
+import { setupLayout } from '@kalisio/quasar-layout'
+
+const preferences = new Map()
+const layout = setupLayout({
+  persistence: {
+    load: () => preferences.get('workspace-layout'),
+    save: configuration => preferences.set('workspace-layout', configuration)
+  }
+})
+```

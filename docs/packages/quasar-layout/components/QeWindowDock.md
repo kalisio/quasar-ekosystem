@@ -4,7 +4,7 @@ title: QeWindowDock
 
 # QeWindowDock
 
-`QeWindowDock` lists visible, minimized windows. Select a window in the dock to restore it. Initialize [the layout](../runtime/layout.md) before mounting the dock. Register it by name when a sticky hosts it.
+`QeWindowDock` lists visible, minimized windows. Select a window in the dock to restore it. Initialize [the layout](../runtime/layout.md) before mounting the dock. Register it by name when a [sticky](../configuration.md#sticky-presentation) hosts it.
 
 In expanded mode, the dock uses a row when all buttons fit and switches to a column otherwise. Percentage widths resolve against the workspace content width, or the screen width outside a workspace. Buttons align icons and labels to the left and fill the column in vertical mode. Hover over a truncated label to read its full text.
 
@@ -24,7 +24,7 @@ When a sticky hosts the dock directly, the empty dock hides the whole sticky, in
 
 ## CSS variables
 
-See the [dock and button defaults](../styles/styling.md#css-custom-properties).
+See the [dock and button defaults](../styling.md#css-custom-properties).
 
 ## Examples
 
