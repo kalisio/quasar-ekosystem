@@ -164,7 +164,6 @@ function localStorage () {
 }
 
 function createPersistence (option = 'qe-layout') {
-  if (is.booleanFalse(option)) return null
   if (is.string(option)) {
     assert.that(option.trim(), is.nonEmptyString, 'Persistence key must not be empty')
     return {
@@ -318,7 +317,7 @@ export function setupLayout (configuration = {}) {
   assert.that(state.value, value => value === null, 'Layout is already initialized')
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
   const { persistence: option, ...initialConfiguration } = configuration
-  const implementation = createPersistence(option)
+  const implementation = is.booleanFalse(option) ? null : createPersistence(option)
   configure(initialConfiguration)
   persistence = implementation
   return layout
