@@ -57,13 +57,20 @@ describe('QePasswordField', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['generated']])
     expect(wrapper.get('input').attributes('type')).toBe('password')
   })
-  it('forwards the options object to common-core unchanged', async () => {
+  it.each([
+    ['default', undefined, 12, 1, 1],
+    ['custom', Object.freeze({ length: 10, digits: 3, specials: 2 }), 10, 3, 2],
+    ['digits only', Object.freeze({ length: 10, digits: 10, specials: 0 }), 10, 10, 0]
+  ])('forwards %s options unchanged and emits the requested password', async (_, passwordOptions, length, digits, specials) => {
     const password = vi.spyOn(random, 'password')
-    const passwordOptions = Object.freeze({ length: 10, lowercase: false, uppercase: false, digits: true, symbols: false })
     const wrapper = mountField({ props: { generate: true, passwordOptions } })
     await action(wrapper, 'Generate password').trigger('click')
     expect(password.mock.calls[0][0]).toBe(passwordOptions)
-    expect(wrapper.emitted('update:modelValue')[0][0]).toMatch(/^\d{10}$/)
+    const generated = wrapper.emitted('update:modelValue')[0][0]
+    expect(generated).toHaveLength(length)
+    expect(generated.match(/\d/g) ?? []).toHaveLength(digits)
+    expect(generated.match(/[^a-zA-Z\d]/g) ?? []).toHaveLength(specials)
+    expect(generated.match(/[a-zA-Z]/g) ?? []).toHaveLength(length - digits - specials)
   })
   it.each(['disable', 'readonly'])('blocks generation when %s is set', async prop => {
     const password = vi.spyOn(random, 'password')
