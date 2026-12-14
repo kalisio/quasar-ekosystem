@@ -32,15 +32,33 @@ test('theme presets style controls and windows and sticky content keeps its own 
     }))
 
     async function chooseTheme (name) {
-      await button('Elements').click()
+      const elements = button('Elements')
+      await elements.click()
       await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
       await page.getByRole('option', { name, exact: true }).click()
+      // QSelect leaves its menu or dialog mounted during the exit transition.
+      await page.locator('.q-menu, .q-dialog').first().waitFor({ state: 'detached' })
       if (name !== 'Default') {
         const toggle = page.getByRole('switch', { name: 'Release assets', exact: true }).locator('.q-toggle__inner')
         assert.equal(await toggle.evaluate(el => globalThis.getComputedStyle(el).color),
           name === 'Ocean' ? 'rgb(0, 111, 136)' : 'rgb(85, 115, 40)')
       }
-      await button('Elements').click()
+      if (page === mobilePage) {
+        // The modal drawer covers the toolbar. Click the exposed part of its backdrop.
+        const drawer = await page.locator('.q-drawer--left').boundingBox()
+        const backdrop = page.locator('.q-drawer__backdrop:visible')
+        const { x, width, height } = await backdrop.boundingBox()
+        const drawerRight = drawer.x + drawer.width - x
+        await backdrop.click({ position: { x: (drawerRight + width) / 2, y: height / 2 } })
+      } else {
+        await elements.click()
+      }
+      await page.waitForFunction(() => {
+        const button = document.querySelector('button[aria-label="Elements"]')
+        const { x, y, width, height } = button.getBoundingClientRect()
+        return button.getAttribute('aria-pressed') === 'false' &&
+          button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+      })
     }
 
     async function desktop () {
