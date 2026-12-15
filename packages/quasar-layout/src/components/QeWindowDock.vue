@@ -45,7 +45,10 @@
         :aria-label="`Restore ${windowTitle(window)}`"
         @click="restoreWindow(window.id)"
       >
-        <q-tooltip v-if="open">{{ windowTitle(window) }}</q-tooltip>
+        <!-- Horizontal actions show only an icon or initials -->
+        <qe-overflow-tooltip v-if="open" selector=".qe-window-dock-label" :always="horizontal">
+          {{ windowTitle(window) }}
+        </qe-overflow-tooltip>
       </q-fab-action>
       <span v-if="is.emptyArray(windows)" class="qe-window-dock-empty">No minimized windows</span>
     </q-fab>
@@ -56,10 +59,11 @@
 import { computed, inject, ref, watch } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
-import { QBadge, QFab, QFabAction, QTooltip, useQuasar } from 'quasar'
+import { QBadge, QFab, QFabAction, useQuasar } from 'quasar'
 import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
 import { getFab } from '../runtime/fab.js'
+import QeOverflowTooltip from './QeOverflowTooltip.vue'
 import { WORKSPACE_KEY } from '../composables/use-workspace.js'
 
 // Data

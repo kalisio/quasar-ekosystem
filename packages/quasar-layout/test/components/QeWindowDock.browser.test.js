@@ -322,6 +322,24 @@ describe('QeWindowDock', () => {
     expect(bounds.right).toBeLessThanOrEqual(content.right)
   })
 
+  it.each([
+    ['a vertical dock that fits the title', {}, 'Notes', false],
+    ['a vertical dock that truncates the title', {}, 'Release handoff: outstanding decisions, approval owners and partner commitments', true],
+    ['a horizontal dock', { orientation: 'horizontal' }, 'Notes', true]
+  ])('shows the title of a minimized window as a tooltip in %s only when needed', async (name, presentation, label, shown) => {
+    await mount([createDock({ position: 'bottom-left', ...presentation })], [{ ...createWindow(), label, minimized: true }])
+    await page.getByRole('button', { name: 'Minimized windows (1)', exact: true }).click()
+    const list = find('.qe-window-dock-fab .q-fab__actions--opened')
+    await expect.poll(() => list.getAnimations({ subtree: true }).length).toBe(0)
+    await page.getByRole('button', { name: `Restore ${label}`, exact: true }).hover()
+    if (shown) {
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent(label)
+    } else {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      expect(document.querySelector('.q-tooltip')).toBeNull()
+    }
+  })
+
   it('resolves CSS width expressions for the action strip', async () => {
     const window = { ...createWindow(), minimized: true }
     const dock = createDock()

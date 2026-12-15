@@ -8,7 +8,7 @@ title: QeWindowDock
 
 The dock uses Quasar's [QFab and QFabAction](https://quasar.dev/vue-components/floating-action-button/). Click the trigger or activate it with Enter or Space, then use Tab to reach the actions. The list opens in the direction that the hosting FAB provides from its [orientation](../configuration.md#fab-presentation) and scrolls within the workspace content area. It uses Quasar's action animations and honors reduced-motion preferences. Selecting a window restores it and closes the list. Escape closes the list and returns focus to the trigger. Clicking outside also closes it. The actions share the FAB's stacking level, the trigger stays in place, and the open state stays local to the dock.
 
-In the vertical orientation, each action sizes to its label. The actions align to the left edge, the center or the right edge of the trigger, as the FAB provides, and the dock recalculates the available width after resizing or moving. Labels stay on one line and truncate only when they exceed the available width or an explicit cap. Tooltips show the full label.
+In the vertical orientation, each action sizes to its label. The actions align to the left edge, the center or the right edge of the trigger, as the FAB provides, and the dock recalculates the available width after resizing or moving. Labels stay on one line and truncate only when they exceed the available width or an explicit cap. A tooltip then shows the full label.
 
 In the horizontal orientation, each action shows the window icon, or the initials of its title when the window has none, and the title becomes a tooltip. The row scrolls when it exceeds the space beside the trigger.
 

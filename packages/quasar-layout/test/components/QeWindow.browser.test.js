@@ -158,6 +158,20 @@ describe('QeWindow', () => {
       expect(find('.qe-window-label').textContent).toBe('Window title')
       expect(find('.qe-window-title .q-icon').textContent).toBe('info')
     })
+    it.each([
+      ['a truncated title', 'Release handoff: outstanding decisions, approval owners and partner commitments', true],
+      ['a title that fits', 'Notes', false]
+    ])('shows a tooltip on %s only', async (name, label, shown) => {
+      await mount([createWindow({ width: 300 }, { label })])
+      await userEvent.hover(find('.qe-window-label'))
+      if (shown) {
+        await expect.element(page.getByRole('tooltip')).toHaveTextContent(label)
+      } else {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        expect(document.querySelector('.q-tooltip')).toBeNull()
+      }
+      await userEvent.unhover(find('.qe-window-label'))
+    })
     it('uses the window id when no label is provided', async () => {
       await mount([createWindow()])
       expect(find('.qe-window-label').textContent).toBe('window')

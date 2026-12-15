@@ -72,7 +72,7 @@ A window extends the [element](#element) settings. A minimized window can still 
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `label` | `string` | No | Window ID | Title and dock label. |
+| `label` | `string` | No | Window ID | Title and dock label. A tooltip shows the full title when it is truncated. |
 | `icon` | `string` | No | — | Quasar icon name. |
 | `widgets` | `Object[]` | No | `[]` | [Widget definitions](#widget). |
 | `current` | `string` | No | First widget ID or `null` | Selected widget in this window. |
@@ -160,7 +160,7 @@ const presentation = { draggable: true, resizable: true, minimizable: true }
 
 Windows with two or more widgets display a horizontal Activity Bar by default. A single widget displays directly. Configure `presentation.navigation` on a window or in an individual responsive presentation profile.
 
-Vertical tabs use a compact, fixed-width Activity Bar. Each tab displays its icon or up to two initials from the widget label, using its ID when the label is missing or blank. The full widget label or ID is used for the tooltip and accessible name. Horizontal tabs display their configured labels and icons.
+Vertical tabs use a compact, fixed-width Activity Bar. Each tab displays its icon or up to two initials from the widget label, using its ID when the label is missing or blank. The full widget label or ID is used for the tooltip and accessible name. Horizontal tabs display their configured labels and icons, with the full label as tooltip when it is truncated.
 
 Automatic orientation uses the window content width before the navigation rail takes up space. The selected widget and its local state survive orientation changes.
 

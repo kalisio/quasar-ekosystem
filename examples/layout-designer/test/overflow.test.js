@@ -104,8 +104,10 @@ test('realistic labels fit the Designer during resize, maximize and minimize', {
     assert.ok(await dockButton.locator('.qe-window-dock-label').evaluate(label => label.scrollWidth === label.clientWidth))
     assert.ok(await dockButton.locator('.q-icon').evaluate(icon => icon.offsetWidth > 0 && icon.offsetWidth === icon.offsetHeight))
     await tooltip(notesConfig.label).waitFor({ state: 'hidden' })
+    // The whole label fits, so hovering shows no tooltip
     await dockButton.hover()
-    await tooltip(notesConfig.label).waitFor()
+    await page.waitForTimeout(300)
+    assert.equal(await tooltip(notesConfig.label).count(), 0)
     await dockButton.click()
     await assertTitleBarFits()
 
