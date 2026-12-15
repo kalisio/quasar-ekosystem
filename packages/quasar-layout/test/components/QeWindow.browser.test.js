@@ -1,4 +1,4 @@
-import { page, userEvent } from 'vitest/browser'
+import { cdp, page, userEvent } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
 import 'quasar/dist/quasar.css'
@@ -564,10 +564,30 @@ describe('QeWindow', () => {
       })])
       expect(find('.qe-window-draggable')).not.toBeNull()
     })
-    it('places the grip above the title, which keeps the full width up to the controls', async () => {
-      await mount([createWindow({ draggable: true, width: 400 }, {
-        label: 'Release handoff: outstanding decisions, approval owners and partner commitments'
-      })])
+    async function emulateTouch (enabled) {
+      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled, maxTouchPoints: 1 })
+      expect(globalThis.matchMedia('(pointer: coarse)').matches).toBe(enabled)
+    }
+    const longLabel = 'Release handoff: outstanding decisions, approval owners and partner commitments'
+
+    it('shows no grip to a mouse, which drags the window by its title', async () => {
+      await mount([createWindow({ draggable: true, width: 400 }, { label: longLabel })])
+      expect(find('.qe-window-title-area').classList.contains('qe-window-draggable')).toBe(true)
+      expect(globalThis.getComputedStyle(find('.qe-window-grip')).display).toBe('none')
+      expect(globalThis.getComputedStyle(find('.qe-window-titlebar')).paddingTop).toBe('6px')
+      expect(find('.qe-window-title').getBoundingClientRect().right).toBeCloseTo(find('.qe-window-title-area').getBoundingClientRect().right, 0)
+    })
+    it('places the grip above the title on touch screens, and the title keeps the full width up to the controls', async () => {
+      await emulateTouch(true)
+      try {
+        await expectTouchGrip()
+      } finally {
+        await emulateTouch(false)
+      }
+    })
+
+    async function expectTouchGrip () {
+      await mount([createWindow({ draggable: true, width: 400 }, { label: longLabel })])
       const titlebar = find('.qe-window-titlebar').getBoundingClientRect()
       const area = find('.qe-window-title-area').getBoundingClientRect()
       const grip = find('.qe-window-grip').getBoundingClientRect()
@@ -580,10 +600,16 @@ describe('QeWindow', () => {
       const controls = find('.qe-window-controls').getBoundingClientRect()
       const bottom = titlebar.bottom - Number.parseFloat(globalThis.getComputedStyle(find('.qe-window-titlebar')).borderBottomWidth)
       expect(controls.top + controls.height / 2).toBeCloseTo((titlebar.top + bottom) / 2, 0)
-    })
-    it('keeps the grip of narrow windows', async () => {
-      await mount([createWindow({ draggable: true, width: 200 })])
-      expect(globalThis.getComputedStyle(find('.qe-window-grip')).display).not.toBe('none')
+    }
+
+    it('keeps the grip of narrow windows on touch screens', async () => {
+      await emulateTouch(true)
+      try {
+        await mount([createWindow({ draggable: true, width: 200 })])
+        expect(globalThis.getComputedStyle(find('.qe-window-grip')).display).toBe('block')
+      } finally {
+        await emulateTouch(false)
+      }
     })
     it('supports dragging with the default presentation type', async () => {
       await mount([createWindow({ draggable: true })])

@@ -380,35 +380,43 @@ function setCurrent (current) {
   user-select: none;
 }
 
-/* The grip sits in a strip above the title, like the handle of a sheet, so the title keeps the full width */
-.qe-window-titlebar:has(.qe-window-grip) {
-  container-type: inline-size;
-  padding-top: 10px;
-}
-
-/* The controls center on the whole title bar, grip strip included */
-.qe-window-titlebar:has(.qe-window-grip) .qe-window-controls {
-  margin-top: -10px;
-}
-
-/* The strip belongs to the draggable area */
-.qe-window-draggable::before {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: 0;
-  right: 0;
-  height: 10px;
-}
-
+/* A mouse cursor already shows that the title moves the window, so only touch screens show a grip */
 .qe-window-grip {
-  position: absolute;
-  top: -7px;
-  left: min(50cqw, calc(100% - 16px));
-  transform: translateX(-50%);
-  width: min(32px, 100%);
-  height: 4px;
-  pointer-events: none;
+  display: none;
+}
+
+/* The grip sits in a strip above the title, like the handle of a sheet, so the title keeps the full width */
+@media (pointer: coarse) {
+  .qe-window-titlebar:has(.qe-window-grip) {
+    container-type: inline-size;
+    padding-top: 10px;
+  }
+
+  /* The controls center on the whole title bar, grip strip included */
+  .qe-window-titlebar:has(.qe-window-grip) .qe-window-controls {
+    margin-top: -10px;
+  }
+
+  /* The strip belongs to the draggable area */
+  .qe-window-draggable::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+  }
+
+  .qe-window-grip {
+    display: block;
+    position: absolute;
+    top: -7px;
+    left: min(50cqw, calc(100% - 16px));
+    transform: translateX(-50%);
+    width: min(32px, 100%);
+    height: 4px;
+    pointer-events: none;
+  }
 }
 
 .qe-window-draggable.qe-dragging {
