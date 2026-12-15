@@ -16,13 +16,13 @@ test('the draggable FAB expands in place and runs its actions with mouse and tou
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, hasTouch: true })
     page.setDefaultTimeout(5000)
     await page.goto(server.resolvedUrls.local[0])
-    const sticky = page.locator('.designer-quick-actions-sticky')
+    const sticky = page.locator('.designer-quick-actions-fab')
     const fab = sticky.getByRole('button', { name: 'Quick actions' })
     const theme = sticky.getByRole('button', { name: 'Toggle dark mode' })
     const elements = sticky.getByRole('button', { name: 'Toggle workspace elements' })
     const handle = sticky.getByRole('button', { name: 'Move sticky' })
     const waitForGrip = visible => page.waitForFunction(show => {
-      const grip = document.querySelector('.designer-quick-actions-sticky .qe-drag-handle')
+      const grip = document.querySelector('.designer-quick-actions-fab .qe-drag-handle')
       return (globalThis.getComputedStyle(grip).opacity === '1') === show
     }, visible)
     const waitForExpansion = expanded => page.waitForFunction(open => {
@@ -66,9 +66,10 @@ test('the draggable FAB expands in place and runs its actions with mouse and tou
     await waitForExpansion(true)
     assert.deepEqual(await fab.boundingBox(), initial)
     await page.waitForFunction(() => {
-      const sticky = document.querySelector('.designer-quick-actions-sticky')
-      const actions = sticky.querySelectorAll('.q-fab__actions button')
-      const bounds = sticky.getBoundingClientRect()
+      const fab = document.querySelector('.designer-quick-actions-fab')
+      const actions = fab.querySelectorAll('.q-fab__actions button')
+      // Actions extend past the FAB frame but stay inside the workspace content.
+      const bounds = document.querySelector('.qe-page-content').getBoundingClientRect()
       return [...actions].every(action => {
         const { left, top, right, bottom } = action.getBoundingClientRect()
         return left >= bounds.left && right <= bounds.right && top >= bounds.top &&

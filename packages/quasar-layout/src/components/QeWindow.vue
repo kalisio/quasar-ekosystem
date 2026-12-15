@@ -120,6 +120,7 @@
 </template>
 
 <script setup>
+import { is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
 import { ref, computed } from 'vue'
 import { QBtn, QIcon, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
@@ -236,8 +237,8 @@ const {
 // Functions
 function widgetLabel (widget) {
   const { label, id } = widget
-  if (typeof label === 'string') return label.trim() || id
-  return Number.isFinite(label) ? String(label) : id
+  if (is.nonEmptyString(label)) return label.trim()
+  return is.number(label) ? String(label) : id
 }
 
 function verticalTabProps (widget) {
@@ -260,7 +261,7 @@ function contentAreaStyle () {
 }
 
 function toCssSize (size) {
-  return typeof size === 'number' ? `${size}px` : size
+  return is.number(size) ? `${size}px` : size
 }
 
 function setCurrent (current) {

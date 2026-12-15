@@ -36,6 +36,13 @@
         :sticky="sticky"
         :style="{ zIndex: stackingIndex(sticky) }"
       />
+      <!-- Fabs -->
+      <qe-fab
+        v-for="fab in page.fabs"
+        :key="fab.id"
+        :fab="fab"
+        :style="{ zIndex: stackingIndex(fab) }"
+      />
     </div>
   </q-page>
 </template>
@@ -50,6 +57,7 @@ import { useWorkspace, WORKSPACE_KEY } from '../composables/use-workspace.js'
 import { filterStyle } from '../utilities/presentation.js'
 import QeWindow from './QeWindow.vue'
 import QeSticky from './QeSticky.vue'
+import QeFab from './QeFab.vue'
 import '../styles/style.css'
 
 // Data
@@ -75,7 +83,7 @@ const pageProps = computed(() => {
   delete props.style
   return props
 })
-const floatingCount = computed(() => page.value.windows.length + page.value.stickies.length)
+const floatingCount = computed(() => page.value.windows.length + page.value.stickies.length + page.value.fabs.length)
 
 // Functions
 function stackingIndex (element) {

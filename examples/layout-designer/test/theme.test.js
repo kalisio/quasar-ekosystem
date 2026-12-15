@@ -81,8 +81,9 @@ test('theme presets style controls and windows and sticky content keeps its own 
         assert.equal(pane[1], '0px')
         assert.equal(pane[2], 'none')
         assert.equal(floating[1], radius)
-        assert.equal(floating[2] === 'none', theme === 'Default')
-        assert.equal(floating[3] === 'rgba(0, 0, 0, 0)', theme === 'Default')
+        // Floating windows always cast a shadow, the package tints the title bar unless a theme does.
+        assert.notEqual(floating[2], 'none')
+        assert.equal(floating[3] === 'rgba(127, 127, 127, 0.1)', theme === 'Default')
         assert.equal(await page.locator('.qe-header').evaluate(background), await page.locator('.qe-footer').evaluate(background))
         await button('State Editor').click()
         await page.getByRole('textbox', { name: 'Layout state JSON' }).waitFor()

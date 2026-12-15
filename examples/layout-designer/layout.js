@@ -14,7 +14,7 @@ const toolboxWidgets = [
 ]
 
 export const initialLayout = {
-  designerVersion: 1,
+  designerVersion: 2,
   view: 'hHh LpR fFf',
   header: { component: 'Header' },
   footer: { component: 'Footer' },
@@ -113,7 +113,9 @@ export const initialLayout = {
           'mobile-portrait': { position: 'top-left', offset: [12, 8] },
           'mobile-landscape': { position: 'top-left', offset: [12, 8] }
         }
-      },
+      }
+    ],
+    fabs: [
       {
         id: 'quick-actions',
         component: 'QuickActions',
@@ -121,7 +123,7 @@ export const initialLayout = {
           offset: [16, 16],
           alwaysOnTop: true,
           draggable: true,
-          class: 'designer-quick-actions-sticky'
+          class: 'designer-quick-actions-fab'
         }
       }
     ]

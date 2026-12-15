@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 
 const revealDelay = 600
 const releaseDelay = 1500
@@ -7,7 +8,7 @@ const pressTolerance = 8
 export function useStickyDragHandle (presentation, enabled) {
   const mode = computed(() => {
     const { dragHandle } = presentation.value
-    return ['always', 'hover', 'long-press'].includes(dragHandle) ? dragHandle : 'auto'
+    return is.oneOf(dragHandle, ['always', 'hover', 'long-press']) ? dragHandle : 'auto'
   })
   const hovered = ref(false)
   const pressed = ref(false)

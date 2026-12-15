@@ -6,7 +6,7 @@ title: Styling layout elements
 
 Import Quasar CSS and `@kalisio/quasar-layout/style.css` before your application styles. The same import works with workspace-linked source and published packages. With the `development` export condition, the stylesheet loads the shared layout and theme rules and Vue loads scoped styles from the source components. The published stylesheet bundles all three.
 
-Set optional `class` and `style` fields on the [presentation](./configuration.md#presentation) for a header, footer, drawer, page, window or sticky. The bindings apply to the element container. For a drawer this is Quasar's scrolling content root inside the positioned drawer. For a page it is `.qe-page-content`, the grid cell that hosts page content.
+Set optional `class` and `style` fields on the [presentation](./configuration.md#presentation) for a header, footer, drawer, page, window, sticky or FAB. The bindings apply to the element container. For a drawer this is Quasar's scrolling content root inside the positioned drawer. For a page it is `.qe-page-content`, the grid cell that hosts page content.
 
 - `class` accepts a string, a class-to-condition object, or an array of these values.
 - `style` accepts a CSS declaration string, a property-to-value object, or an array of these values. Object keys can use camelCase, kebab-case or CSS custom property names. Property values can be strings, finite numbers, or arrays of fallback strings or numbers.
@@ -42,6 +42,7 @@ const presentation = {
 | Window controls | `qe-window-controls`, `qe-window-control`, `qe-window-control--minimize`, `qe-window-control--maximize` (also restores), `qe-window-control--close`, `qe-window-control-icon` |
 | Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`) |
 | Sticky | `qe-sticky` |
+| FAB | `qe-fab`, with `qe-sticky` and `qe-sticky--unclipped` on the same element. FABs use the sticky custom properties. |
 | Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle) |
 | Resize handles | `qe-resize-handle` and `qe-resize-{direction}`, where direction is `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
 | Window dock | `qe-window-dock`, `qe-window-dock--collapsible`, `qe-window-dock-fab`, `qe-window-dock-badge`, `qe-window-dock-action`, `qe-window-dock--vertical`, `qe-window-dock--hidden`, `qe-window-dock-button`, `qe-window-dock-label`, `qe-window-dock-empty` |
@@ -56,9 +57,9 @@ Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons
 | --- | --- | --- |
 | `--qe-window-background` | `white (dark mode uses var(--q-dark, #1d1d1d))` | Window background. |
 | `--qe-window-color` | `inherit` | Window color. |
-| `--qe-window-border` | `none` | Window border. |
+| `--qe-window-border-color` | `rgba(127, 127, 127, 0.3)` | Color of the 1 px window border. Use `transparent` to hide it, the border keeps its width so the window geometry does not change. |
 | `--qe-window-radius` | `0` | Window radius. |
-| `--qe-window-shadow` | `none` | Window shadow. |
+| `--qe-window-shadow` | `0 2px 8px rgba(0, 0, 0, 0.15)` | Floating window shadow. Panes and sheets fall back to no shadow. |
 | `--qe-pane-radius` | `var(--qe-window-radius, 0)` | Pane radius. |
 | `--qe-pane-shadow` | `var(--qe-window-shadow, none)` | Pane shadow. |
 | `--qe-bottom-sheet-radius` | `var(--qe-window-radius, 0)` | Bottom sheet radius. |
@@ -72,7 +73,7 @@ Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons
 | `--qe-sticky-border` | `none` | Sticky border. |
 | `--qe-sticky-radius` | `0` | Sticky radius. |
 | `--qe-sticky-shadow` | `none` | Sticky shadow. |
-| `--qe-window-titlebar-background` | `transparent` | Window title bar background. |
+| `--qe-window-titlebar-background` | `rgba(127, 127, 127, 0.1)` | Window title bar background. |
 | `--qe-window-titlebar-color` | `inherit` | Window title bar color. |
 | `--qe-window-titlebar-border` | `1px solid rgba(127, 127, 127, 0.3)` | Bottom border of the window title bar. |
 | `--qe-window-title-font-size` | `0.875rem` | Window title font size. |
@@ -110,6 +111,6 @@ Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons
 }
 
 .review-window {
-  --qe-window-border: 1px solid currentColor;
+  --qe-window-border-color: currentColor;
 }
 ```

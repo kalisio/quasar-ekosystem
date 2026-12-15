@@ -46,16 +46,16 @@ test('the designer keeps the current layout separate from the saved snapshot', {
         '--qe-sticky-background': 'var(--designer-surface)',
         '--qe-window-dock-trigger-color': '#fff'
       }
-      delete configuration.designerVersion
-      configuration.page.stickies = configuration.page.stickies.filter(sticky => sticky.id !== 'quick-actions')
-      const floatingElements = [...configuration.page.windows, ...configuration.page.stickies]
-      floatingElements.sort((first, second) => first.zIndex - second.zIndex)
-      floatingElements.forEach((element, index) => { element.zIndex = index + 1 })
+      // Version 1 snapshots host the quick actions in a sticky.
+      configuration.designerVersion = 1
+      configuration.page.stickies.push(...configuration.page.fabs)
+      delete configuration.page.fabs
       globalThis.localStorage.setItem(key, JSON.stringify(configuration))
     })
     await page.reload()
     await trigger.waitFor()
-    await button('Quick actions').waitFor()
+    await page.locator('.qe-fab').getByRole('button', { name: 'Quick actions', exact: true }).waitFor()
+    assert.equal(await button('Quick actions').count(), 1)
     const dockSticky = page.locator('.qe-sticky').filter({ has: dock })
     assert.equal(await dockSticky.evaluate(element => globalThis.getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)')
     assert.equal(await notifications.count(), 0)

@@ -71,13 +71,13 @@ console.log(layout.state.page.windows)
 
 ## Layout methods
 
-Read `layout.state` directly in a Vue computed getter to follow replacements. Paths use dots, for example `header`, `footer`, `drawers.left`, `drawers.right`, `page`, `page.windows.notes` and `page.stickies.dock`. Use collection IDs in paths. All path methods throw for unknown targets. Window operations also throw for other elements.
+Read `layout.state` directly in a Vue computed getter to follow replacements. Paths use dots, for example `header`, `footer`, `drawers.left`, `drawers.right`, `page`, `page.windows.notes`, `page.stickies.dock` and `page.fabs.actions`. Use collection IDs in paths. All path methods throw for unknown targets. Window operations also throw for other elements.
 
 The examples assume an initialized layout with the named elements.
 
 ### layout.configure
 
-Validate and clone a replacement configuration. This resets stacking order to windows followed by stickies in array order. The persistence provider stays unchanged.
+Validate and clone a replacement configuration. This resets stacking order to windows, then stickies, then FABs, each in array order. The persistence provider stays unchanged.
 
 #### Signature
 
@@ -208,7 +208,7 @@ getLayout().toggle('page.windows.notes')
 
 ### layout.focus
 
-Bring a window or sticky to the front of its stacking level without changing visibility. Other element types throw.
+Bring a window, sticky or FAB to the front of its stacking level without changing visibility. Other element types throw.
 
 #### Signature
 
@@ -220,7 +220,7 @@ layout.focus(path)
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `path` | `string` | Yes | — | Window or sticky path. |
+| `path` | `string` | Yes | — | Window, sticky or FAB path. |
 
 #### Examples
 
@@ -361,7 +361,7 @@ await getLayout().save()
 
 ### layout.load
 
-Read and validate a snapshot before replacing state. Saved stacking indices, when present, must cover every integer from one through the total number of windows and stickies exactly once.
+Read and validate a snapshot before replacing state. Saved stacking indices, when present, must cover every integer from one through the total number of windows, stickies and FABs exactly once.
 
 #### Signature
 

@@ -54,19 +54,18 @@
   border-radius: 6px;
 }
 
-.designer-quick-actions-sticky {
+.designer-quick-actions-fab {
   pointer-events: none;
 }
 
-.designer-quick-actions-sticky > .qe-drag-handle {
+.designer-quick-actions-fab > .qe-drag-handle {
   width: 64px;
   margin-left: auto;
 }
 
 .designer-quick-actions {
-  /* Reserve the leftward action footprint so expansion leaves the FAB anchored. */
   display: flex;
-  padding: 0 4px 4px 120px;
+  padding: 0 4px 4px;
 }
 
 .designer-quick-actions .q-btn {

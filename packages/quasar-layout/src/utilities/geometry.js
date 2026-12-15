@@ -45,10 +45,10 @@ function constrainResize (rect, bounds, direction, options = {}) {
   assert.that(rect, is.plainObject, 'Geometry must be a plain object')
   assert.that(bounds, is.plainObject, 'Bounds must be a plain object')
   assert.that(options, is.plainObject, 'Resize options must be a plain object')
-  assert.that(direction, value => DIRECTIONS.includes(value), 'Invalid resize direction')
+  assert.that(direction, value => is.oneOf(value, DIRECTIONS), 'Invalid resize direction')
   const { minWidth = 0, minHeight = 0 } = options
-  assert.that(minWidth, value => Number.isFinite(value) && value >= 0, 'Invalid minimum width')
-  assert.that(minHeight, value => Number.isFinite(value) && value >= 0, 'Invalid minimum height')
+  assert.that(minWidth, is.nonNegative, 'Invalid minimum width')
+  assert.that(minHeight, is.nonNegative, 'Invalid minimum height')
   const [x, width] = constrainResizeAxis(
     rect.x,
     rect.width,

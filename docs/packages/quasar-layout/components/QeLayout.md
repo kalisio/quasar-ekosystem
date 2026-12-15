@@ -4,9 +4,9 @@ title: QeLayout
 
 # QeLayout
 
-Renders [QLayout](https://quasar.dev/layout/layout/) from the shared [layout runtime](../runtime/layout.md). Initialize it before mounting. Supply content through the [configuration](../configuration.md). Drawer visibility changes update the runtime. Hiding the page removes its hosted component while windows and stickies remain available.
+Renders [QLayout](https://quasar.dev/layout/layout/) from the shared [layout runtime](../runtime/layout.md). Initialize it before mounting. Supply content through the [configuration](../configuration.md). Drawer visibility changes update the runtime. Hiding the page removes its hosted component while windows, stickies and FABs remain available.
 
-The workspace reserves space for panes. Floating windows, sheets and stickies use the remaining content area. Page content and widget panels provide [container breakpoints](../composables/use-breakpoint.md) to descendants.
+The workspace reserves space for panes. Floating windows, sheets, stickies and FABs use the remaining content area. Page content and widget panels provide [container breakpoints](../composables/use-breakpoint.md) to descendants.
 
 ## CSS variables
 

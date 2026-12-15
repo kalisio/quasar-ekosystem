@@ -3,7 +3,7 @@
     ref="element"
     v-show="sticky.visible"
     class="qe-sticky"
-    :class="presentation.class"
+    :class="[{ 'qe-sticky--unclipped': !clip }, presentation.class]"
     :style="[filterStyle(presentation.style), stickyStyle, geometryStyle]"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
@@ -25,15 +25,18 @@
       v-on="handlers"
     />
     <!-- Content -->
-    <component
-      :is="sticky.component"
-      v-bind="sticky.props"
-    />
+    <slot>
+      <component
+        :is="sticky.component"
+        v-bind="sticky.props"
+      />
+    </slot>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { has } from '@kalisio/common-core/predicates'
 import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { useFloatingFrame } from '../composables/use-floating-frame.js'
@@ -49,12 +52,20 @@ const props = defineProps({
   sticky: {
     type: Object,
     required: true
+  },
+  path: {
+    type: String,
+    default: null
+  },
+  clip: {
+    type: Boolean,
+    default: true
   }
 })
 
 // Computed
 const presentation = computed(() => layout.getPresentation(props.sticky))
-const path = computed(() => `page.stickies.${props.sticky.id}`)
+const path = computed(() => props.path ?? `page.stickies.${props.sticky.id}`)
 const draggable = computed(() => {
   return props.sticky.visible && presentation.value.draggable === true
 })
@@ -124,7 +135,7 @@ function onPointerDown (event) {
 }
 
 function onHandleKeyDown (event) {
-  if (!Object.hasOwn(movement, event.key)) return
+  if (!has.key(movement, event.key)) return
   event.preventDefault()
   layout.focus(path.value)
   moveBy(...movement[event.key])
@@ -139,6 +150,11 @@ function onHandleKeyDown (event) {
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+/* Let hosted popups such as FAB actions extend past the sticky box. */
+.qe-sticky--unclipped {
+  overflow: visible;
 }
 
 .qe-sticky > .qe-drag-handle {

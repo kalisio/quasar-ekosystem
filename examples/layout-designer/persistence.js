@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { has, is } from '@kalisio/common-core/predicates'
 import { getLayout, setupLayout } from '@kalisio/quasar-layout'
 import { initialLayout } from './layout.js'
 
@@ -53,27 +54,30 @@ function updateExampleComponents (configuration) {
   }
 }
 
-function addQuickActions (configuration) {
-  if (!configuration || configuration.designerVersion !== undefined) return
+// Older snapshots host the quick actions in a sticky or do not have them at all.
+function updateQuickActions (configuration) {
+  if (is.nil(configuration) || configuration.designerVersion === initialLayout.designerVersion) return
   configuration.designerVersion = initialLayout.designerVersion
   const page = configuration.page ??= {}
-  const stickies = page.stickies ??= []
-  if (stickies.some(sticky => sticky.id === 'quick-actions')) return
-
-  const defaults = initialLayout.page.stickies.find(sticky => sticky.id === 'quick-actions')
-  const floatingElements = [...(page.windows ?? []), ...stickies]
-  const quickActions = { ...defaults }
-  if (floatingElements.some(element => Object.hasOwn(element, 'zIndex'))) {
+  const stickies = (page.stickies ?? []).filter(sticky => sticky.id !== 'quick-actions')
+  const fabs = page.fabs ?? []
+  const floatingElements = [...(page.windows ?? []), ...stickies, ...fabs]
+  const quickActions = { ...initialLayout.page.fabs.find(fab => fab.id === 'quick-actions') }
+  // Keep the persisted stacking order contiguous once the sticky is removed.
+  if (floatingElements.some(element => has.key(element, 'zIndex'))) {
+    floatingElements.sort((first, second) => first.zIndex - second.zIndex)
+    floatingElements.forEach((element, index) => { element.zIndex = index + 1 })
     quickActions.zIndex = floatingElements.length + 1
   }
-  stickies.push(quickActions)
+  page.stickies = stickies
+  page.fabs = fabs.some(fab => fab.id === 'quick-actions') ? fabs : [...fabs, quickActions]
 }
 
 function loadConfiguration () {
   const key = restoringSavedLayout ? savedKey : currentKey
   const configuration = JSON.parse(globalThis.localStorage.getItem(key))
   updateExampleComponents(configuration)
-  addQuickActions(configuration)
+  updateQuickActions(configuration)
   const footerStyle = configuration?.footer?.presentation?.style
   if (configuration?.footer?.component === 'Footer' && footerStyle?.backgroundColor === '#17253b') {
     delete footerStyle.backgroundColor
@@ -92,7 +96,7 @@ function loadConfiguration () {
   // Keep Activity adaptive even when a snapshot contains an older orientation.
   const presentation = activity.presentation ??= {}
   const defaults = initialLayout.page.windows.find(window => window.id === 'activity').presentation
-  if (Object.hasOwn(presentation, 'desktop')) {
+  if (has.key(presentation, 'desktop')) {
     for (const [profile, { navigation }] of Object.entries(defaults)) {
       const savedProfile = presentation[profile]
       if (savedProfile) {
@@ -116,7 +120,7 @@ export async function initializeLayout () {
   })
 
   try {
-    hasSavedLayout.value = globalThis.localStorage.getItem(savedKey) !== null
+    hasSavedLayout.value = is.defined(globalThis.localStorage.getItem(savedKey))
     await layout.load()
   } catch {
     // Keep the defaults if the current layout cannot be loaded.

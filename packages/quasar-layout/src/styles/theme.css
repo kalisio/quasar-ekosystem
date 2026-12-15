@@ -2,9 +2,11 @@
 .qe-window {
   background: var(--qe-window-background, var(--qe-window-default-background, white));
   color: var(--qe-window-color, inherit);
-  border: var(--qe-window-border, none);
+  /* Fixed width, so changing the color never changes the window geometry. */
+  border: 1px solid var(--qe-window-border-color, rgba(127, 127, 127, 0.3));
   border-radius: var(--qe-window-radius, 0);
-  box-shadow: var(--qe-window-shadow, none);
+  /* Panes and sheets fall back to no shadow below. */
+  box-shadow: var(--qe-window-shadow, 0 2px 8px rgba(0, 0, 0, 0.15));
 }
 
 .qe-window--pane {
@@ -40,7 +42,7 @@
 }
 
 .qe-window-titlebar {
-  background: var(--qe-window-titlebar-background, transparent);
+  background: var(--qe-window-titlebar-background, rgba(127, 127, 127, 0.1));
   color: var(--qe-window-titlebar-color, inherit);
   border-bottom: var(--qe-window-titlebar-border, 1px solid rgba(127, 127, 127, 0.3));
 }

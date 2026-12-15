@@ -1,4 +1,5 @@
 import { shallowRef, computed, readonly, watch } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 
 export const WORKSPACE_KEY = Symbol('workspace')
 
@@ -12,7 +13,7 @@ function updateBounds (element, bounds) {
 }
 
 function toCssSize (size) {
-  return typeof size === 'number' ? `${size}px` : size
+  return is.number(size) ? `${size}px` : size
 }
 
 function constrainTracks (first, last) {
@@ -51,7 +52,7 @@ export function useWorkspace (workspace, content, getPanes) {
       updateBounds(contentElement, contentBounds)
     }
     update()
-    if (typeof globalThis.ResizeObserver === 'undefined') return
+    if (!is.function(globalThis.ResizeObserver)) return
     if (!workspaceElement && !contentElement) return
     const observer = new globalThis.ResizeObserver(update)
     if (workspaceElement) observer.observe(workspaceElement, { box: 'border-box' })

@@ -30,12 +30,13 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { QBtn, QInput, QTooltip } from 'quasar'
+import { is } from '@kalisio/common-core/predicates'
 import { getLayout } from '@kalisio/quasar-layout'
 
 const layout = getLayout()
 const runtimeJson = computed(() => JSON.stringify(layout.state, null, 2))
 const draft = ref(null)
-const hasChanges = computed(() => draft.value !== null)
+const hasChanges = computed(() => is.defined(draft.value))
 const json = computed(() => draft.value ?? runtimeJson.value)
 const error = ref('')
 const copyStatus = ref('')

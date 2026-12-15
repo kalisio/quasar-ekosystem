@@ -159,7 +159,8 @@ describe('Layout', () => {
             presentation,
             requestedGeometry: { x: 120, y: 80, width: 250, profile: 'desktop' }
           }],
-          stickies: [{ id: 'dock', component: 'QeWindowDock', presentation: { alwaysOnTop: true } }]
+          stickies: [{ id: 'dock', component: 'QeWindowDock', presentation: { alwaysOnTop: true } }],
+          fabs: [{ id: 'actions', component: 'Actions', requestedGeometry: { x: 10, y: 20, profile: 'desktop' } }]
         }
       })
       const path = 'page.windows.window'
@@ -178,11 +179,12 @@ describe('Layout', () => {
         visible: true,
         minimized: true,
         maximized: true,
-        zIndex: 2,
+        zIndex: 3,
         presentation,
         requestedGeometry: { x: 120, y: 80, width: 250, profile: 'desktop' }
       })
       expect(saved.page.stickies[0]).toMatchObject({ visible: false, zIndex: 1 })
+      expect(saved.page.fabs[0]).toMatchObject({ visible: true, zIndex: 2, requestedGeometry: { x: 10, y: 20, profile: 'desktop' } })
       layout.configure({ page: {} })
       expect(await layout.load()).toBe(true)
       expect(layout.state).toEqual(saved)
@@ -207,6 +209,14 @@ describe('Layout', () => {
       const previous = layout.state
       expect(await layout.load()).toBe(false)
       expect(layout.state).toBe(previous)
+    })
+
+    it('loads snapshots saved without fabs', async () => {
+      const snapshot = { page: { windows: [{ id: 'window', zIndex: 2 }], stickies: [{ id: 'sticky', zIndex: 1 }] } }
+      const layout = setupLayout({ persistence: { load: () => snapshot, save: () => {} } })
+      expect(await layout.load()).toBe(true)
+      expect(layout.state.page.fabs).toEqual([])
+      expect(layout.state.page.windows[0].zIndex).toBe(2)
     })
 
     it.each([
@@ -278,7 +288,8 @@ describe('Layout', () => {
           props: {},
           presentation: {},
           windows: [],
-          stickies: []
+          stickies: [],
+          fabs: []
         }
       })
     })
@@ -311,7 +322,8 @@ describe('Layout', () => {
         page: {
           component: 'Page',
           windows: [{ id: 'window' }],
-          stickies: [{ id: 'sticky' }]
+          stickies: [{ id: 'sticky' }],
+          fabs: [{ id: 'fab' }]
         }
       })
       layout.configure()
@@ -324,6 +336,7 @@ describe('Layout', () => {
       expect(layout.state.page.component).toBeUndefined()
       expect(layout.state.page.windows).toEqual([])
       expect(layout.state.page.stickies).toEqual([])
+      expect(layout.state.page.fabs).toEqual([])
     })
     it('does not mutate the source configuration', () => {
       const configuration = {
@@ -463,7 +476,8 @@ describe('Layout', () => {
         props: { label: 'Content' },
         presentation: {},
         windows: [],
-        stickies: []
+        stickies: [],
+        fabs: []
       })
     })
     it('preserves explicitly configured element properties', () => {
@@ -730,6 +744,84 @@ describe('Layout', () => {
       })
       expect(layout.state.page.windows).toHaveLength(1)
       expect(layout.state.page.stickies).toHaveLength(1)
+    })
+  })
+
+  describe('fabs', () => {
+    it('normalizes a fab after windows and stickies', () => {
+      const layout = setupLayout({
+        page: {
+          windows: [{ id: 'window' }],
+          stickies: [{ id: 'sticky' }],
+          fabs: [{ id: 'fab', component: 'Actions' }]
+        }
+      })
+      expect(layout.state.page.fabs[0]).toEqual({
+        id: 'fab',
+        component: 'Actions',
+        visible: true,
+        props: {},
+        presentation: {},
+        zIndex: 3
+      })
+    })
+    it('rejects invalid fab collections', () => {
+      expect(() => setupLayout({
+        page: { fabs: {} }
+      })).toThrow()
+    })
+    it('rejects duplicate fab ids', () => {
+      expect(() => setupLayout({
+        page: {
+          fabs: [
+            { id: 'fab' },
+            { id: 'fab' }
+          ]
+        }
+      })).toThrow()
+    })
+    it('rejects invalid requested geometry', () => {
+      expect(() => setupLayout({
+        page: {
+          fabs: [{ id: 'fab', requestedGeometry: { x: 1, y: 'bad' } }]
+        }
+      })).toThrow()
+    })
+    it('allows identical ids across windows, stickies and fabs', () => {
+      const layout = setupLayout({
+        page: {
+          windows: [{ id: 'element' }],
+          stickies: [{ id: 'element' }],
+          fabs: [{ id: 'element' }]
+        }
+      })
+      expect(layout.state.page.fabs).toHaveLength(1)
+    })
+    it('shows, hides, toggles and focuses a fab', () => {
+      const layout = setupLayout({
+        page: {
+          stickies: [{ id: 'sticky' }],
+          fabs: [{ id: 'fab' }]
+        }
+      })
+      const fab = () => layout.state.page.fabs[0]
+      layout.hide('page.fabs.fab')
+      expect(fab().visible).toBe(false)
+      layout.toggle('page.fabs.fab')
+      expect(fab().visible).toBe(true)
+      layout.focus('page.stickies.sticky')
+      expect(fab().zIndex).toBe(1)
+      layout.focus('page.fabs.fab')
+      expect(fab().zIndex).toBe(2)
+      expect(layout.state.page.stickies[0].zIndex).toBe(1)
+    })
+    it('rejects window operations', () => {
+      const layout = setupLayout({
+        page: { fabs: [{ id: 'fab' }] }
+      })
+      for (const operation of ['minimize', 'maximize', 'restore']) {
+        expect(() => layout[operation]('page.fabs.fab')).toThrow()
+      }
     })
   })
 

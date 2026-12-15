@@ -1,4 +1,5 @@
 import { shallowRef, computed, inject, watch } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 import { geometry } from '../utilities/geometry.js'
 import { getPresentationProfile, setRequestedGeometry } from '../runtime/layout.js'
 import { WORKSPACE_KEY } from './use-workspace.js'
@@ -103,10 +104,10 @@ export function useFloatingFrame (element, presentation, enabled, {
       bottom: 'auto',
       margin: 0
     }
-    if (requestedGeometry.value.width !== undefined) {
+    if (is.defined(requestedGeometry.value.width)) {
       style.width = `${width}px`
     }
-    if (requestedGeometry.value.height !== undefined) {
+    if (is.defined(requestedGeometry.value.height)) {
       style.height = `${height}px`
     }
     return style
@@ -146,7 +147,7 @@ export function useFloatingFrame (element, presentation, enabled, {
       direction,
       guardHandlers(
         handlers,
-        () => resizeOptions.value !== null,
+        () => is.defined(resizeOptions.value),
         stopDragging
       )
     ])
@@ -165,7 +166,7 @@ export function useFloatingFrame (element, presentation, enabled, {
       updateSize(target.getBoundingClientRect())
     }
     update()
-    if (typeof globalThis.ResizeObserver === 'undefined') return
+    if (!is.function(globalThis.ResizeObserver)) return
     const observer = new globalThis.ResizeObserver(update)
     observer.observe(target, { box: 'border-box' })
     onCleanup(() => observer.disconnect())
@@ -188,7 +189,7 @@ export function useFloatingFrame (element, presentation, enabled, {
   }, { flush: 'sync' })
 
   watch(resizeOptions, value => {
-    if (value === null) stopResizing()
+    if (is.nil(value)) stopResizing()
   }, { flush: 'sync' })
 
   return {

@@ -68,7 +68,7 @@ const labels = {
   pin: 'Bottom-left sticky',
   marker: 'Workspace marker'
 }
-const elements = computed(() => ['windows', 'stickies'].flatMap(group =>
+const elements = computed(() => ['windows', 'stickies', 'fabs'].flatMap(group =>
   layout.state.page[group].map(({ id, label, visible, minimized }) => ({
     path: `page.${group}.${id}`,
     label: label ?? labels[id] ?? id,

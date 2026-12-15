@@ -1,4 +1,4 @@
-import { assert } from '@kalisio/common-core/predicates'
+import { assert, is } from '@kalisio/common-core/predicates'
 import { computed, readonly, ref, toValue, watch } from 'vue'
 
 const defaultSizes = { xs: 0, sm: 320, md: 480, lg: 768, xl: 1024 }
@@ -8,7 +8,7 @@ export function useBreakpoint (element, options = {}) {
   const sizes = { ...defaultSizes, ...options.sizes }
   assert.that(sizes.xs, value => value === 0, 'The xs breakpoint must start at zero')
   names.slice(1).forEach((name, index) => {
-    assert.that(sizes[name], value => Number.isFinite(value) && value > sizes[names[index]],
+    assert.that(sizes[name], value => is.number(value) && value > sizes[names[index]],
       `The ${name} breakpoint must be greater than ${names[index]}`)
   })
 
@@ -24,7 +24,7 @@ export function useBreakpoint (element, options = {}) {
   watch(() => toValue(element), (target, previous, onCleanup) => {
     width.value = 0
     height.value = 0
-    if (!target || typeof globalThis.ResizeObserver === 'undefined') return
+    if (!target || !is.function(globalThis.ResizeObserver)) return
 
     let active = true
     const observer = new globalThis.ResizeObserver(([entry]) => {

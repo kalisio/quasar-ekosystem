@@ -6,7 +6,7 @@ title: Layout configuration
 
 Use plain objects with [setupLayout](./runtime/layout.md#setuplayout) or `layout.configure`. Register hosted components on the Vue app before mounting [QeLayout](./components/QeLayout.md).
 
-See [workspace stacking](./index.md#workspace-stacking) for the interaction between windows and stickies.
+See [workspace stacking](./index.md#workspace-stacking) for the interaction between windows, stickies and FABs.
 
 ## Options
 
@@ -15,9 +15,10 @@ See [workspace stacking](./index.md#workspace-stacking) for the interaction betw
 | `view` | `string` | No | Quasar default | [QLayout view](https://quasar.dev/layout/layout/). |
 | `header`, `footer` | `Object` | No | `null` each | Hosted [elements](#element). |
 | `drawers.left`, `drawers.right` | `Object` | No | `null` each | Hosted drawer elements. |
-| `page` | `Object` | No | `{}` | Element with optional content, window and sticky collections. |
+| `page` | `Object` | No | `{}` | Element with optional content, window, sticky and FAB collections. |
 | `page.windows` | `Object[]` | No | `[]` | [Windows](#window) in initial stacking order. |
 | `page.stickies` | `Object[]` | No | `[]` | [Stickies](#sticky-presentation) above windows initially. |
+| `page.fabs` | `Object[]` | No | `[]` | [FABs](#fab-presentation) above stickies initially. |
 | `persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Setup only. Storage key, disabled storage or [provider](./index.md#layout-persistence). |
 
 ## Examples
@@ -48,12 +49,12 @@ Use a nonblank string ID unique within each collection. Avoid dots in IDs used i
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `id` | `string` | Windows and stickies | — | Collection key. |
+| `id` | `string` | Windows, stickies and FABs | — | Collection key. |
 | `component` | `string` | For hosted content | — | Registered component name or HTML tag. |
 | `props` | `Object` | No | `{}` | Props passed to hosted content. |
 | `visible` | `boolean` | No | `true` | Initial visibility. |
 | `presentation` | `Object` | No | `{}` | [Visual and behavioral settings](#presentation). |
-| `requestedGeometry` | `Object` | No | — | Saved window or sticky geometry. |
+| `requestedGeometry` | `Object` | No | — | Saved window, sticky or FAB geometry. |
 
 A saved geometry request contains finite pixel coordinates `x` and `y`, optional finite nonnegative `width` and `height`, and a `profile` (a profile name or `null` for flat presentations). The workspace constrains the displayed geometry. Changing profiles clears the departing profile's active request.
 
@@ -116,7 +117,7 @@ Use a flat object or a set of profiles. The layout selects the presentation matc
 | `desktop` | `Object` | With profiles | — | Base presentation. |
 | `mobile-portrait`, `mobile-landscape` | `Object` | No | `desktop` | Orientation overrides for phones and tablets. |
 | `class`, `style` | `string`, `Object`, `Array`, `false` or `null` | No | — | [Presentation bindings](./styling.md) inside a profile or flat presentation. |
-| `alwaysOnTop` | `boolean` | No | `false` | Upper stacking level for windows and stickies. |
+| `alwaysOnTop` | `boolean` | No | `false` | Upper stacking level for windows, stickies and FABs. |
 
 Other presentation fields on [headers and footers](https://quasar.dev/layout/header-and-footer/), [drawers](https://quasar.dev/layout/drawer/) and [pages](https://quasar.dev/layout/page/) pass through to Quasar. The layout controls visibility, drawer side and page sizing.
 
@@ -203,4 +204,18 @@ After a long press, release and press the grip again within 1.5 seconds. Moving 
 
 ```js
 const presentation = { position: 'bottom-right', offset: [16, 16], draggable: true }
+```
+
+## FAB presentation
+
+A FAB hosts a component that renders a [QFab](https://quasar.dev/vue-components/floating-action-button) and its actions. It takes the same options and handle modes as a [sticky](#sticky-presentation), but its frame never clips the hosted content, so actions can open past the FAB edges. The workspace still clips anything beyond its own edges, so open the actions toward the workspace.
+
+### Examples
+
+```js
+const fab = {
+  id: 'quick-actions',
+  component: 'QuickActions',
+  presentation: { position: 'bottom-right', offset: [16, 16], draggable: true, alwaysOnTop: true }
+}
 ```

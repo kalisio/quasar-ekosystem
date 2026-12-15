@@ -10,7 +10,7 @@
     }"
     aria-label="Minimized windows"
   >
-    <span v-if="typeof width === 'string' && !hidden && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
+    <span v-if="is.string(width) && !hidden && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
       <span :style="{ display: 'block', width: `${availableWidth}px` }">
         <span ref="measurement" class="qe-window-dock-measure-target" :style="{ width }" />
       </span>
@@ -76,6 +76,7 @@
 
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 import { QBadge, QBtn, QFab, QFabAction, QTooltip, useQuasar } from 'quasar'
 import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
@@ -91,11 +92,11 @@ const props = defineProps({
   mode: {
     type: String,
     default: 'collapsible',
-    validator: value => ['expanded', 'collapsible'].includes(value)
+    validator: value => is.oneOf(value, ['expanded', 'collapsible'])
   },
   width: {
     type: [Number, String],
-    validator: value => typeof value === 'string' ? value.trim().length > 0 : Number.isFinite(value) && value > 0
+    validator: value => is.nonEmptyString(value) || is.positive(value)
   },
   hideIfEmpty: {
     type: Boolean,
@@ -110,7 +111,7 @@ const windows = computed(() => {
   })
 })
 const hidden = computed(() => {
-  return props.hideIfEmpty && windows.value.length === 0
+  return props.hideIfEmpty && is.emptyArray(windows.value)
 })
 const availableWidth = computed(previous => {
   const width = workspace?.contentBounds.value.width ?? $q.screen.width
@@ -123,7 +124,7 @@ const direction = ref('up')
 const actionBounds = ref({})
 const measurement = ref(null)
 const measuredWidth = ref(240)
-const nominalWidth = computed(() => typeof props.width === 'string' ? measuredWidth.value : props.width ?? 240)
+const nominalWidth = computed(() => is.string(props.width) ? measuredWidth.value : props.width ?? 240)
 const vertical = computed(() => {
   const count = windows.value.length
   if (count === 0 || availableWidth.value === 0) return false
@@ -158,7 +159,7 @@ function positionActions () {
   const end = Math.min(anchor.right, right)
   const alignRight = end - left > right - start
   const available = alignRight ? end - left : right - start
-  const maxWidth = props.width === undefined ? available : Math.min(nominalWidth.value, available)
+  const maxWidth = is.nil(props.width) ? available : Math.min(nominalWidth.value, available)
   direction.value = upward ? 'up' : 'down'
   actionBounds.value = {
     '--qe-dock-actions-max-width': `${maxWidth}px`,
@@ -205,10 +206,10 @@ watch(open, (isOpen, previous, onCleanup) => {
   document.addEventListener('focusin', dismissOutside, options)
   globalThis.addEventListener('resize', positionActions, options)
   globalThis.addEventListener('scroll', repositionOnScroll, options)
-  const observer = typeof globalThis.ResizeObserver === 'undefined' ? null : new globalThis.ResizeObserver(positionActions)
+  const observer = is.function(globalThis.ResizeObserver) ? new globalThis.ResizeObserver(positionActions) : null
   if (fab.value) observer?.observe(fab.value.$el)
   const sticky = fab.value?.$el.closest('.qe-sticky')
-  const positionObserver = sticky && typeof globalThis.MutationObserver !== 'undefined'
+  const positionObserver = sticky && is.function(globalThis.MutationObserver)
     ? new globalThis.MutationObserver(positionActions)
     : null
   positionObserver?.observe(sticky, { attributes: true, attributeFilter: ['style'] })
@@ -224,7 +225,7 @@ watch(measurement, (element, previous, onCleanup) => {
   const update = width => {
     if (measurement.value === element && width > 0) measuredWidth.value = width
   }
-  if (typeof globalThis.ResizeObserver === 'undefined') {
+  if (!is.function(globalThis.ResizeObserver)) {
     update(element.getBoundingClientRect().width)
     return
   }

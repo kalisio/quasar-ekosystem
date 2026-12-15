@@ -38,7 +38,7 @@ function isStyleValue (value) {
 }
 
 function isBinding (value, kind, ancestors = new Set()) {
-  if (value === null || value === false || is.string(value)) return true
+  if (value === null || is.booleanFalse(value) || is.string(value)) return true
   if (kind === 'condition' && (is.boolean(value) || is.number(value))) return true
   const array = is.array(value)
   if ((!array && !is.plainObject(value)) || ancestors.has(value)) return false

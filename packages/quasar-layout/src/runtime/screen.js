@@ -27,8 +27,8 @@ async function toggleFullscreen () {
 
 // Quasar does not lock orientation: use the native Screen Orientation API
 async function lockOrientation (orientation) {
-  if (typeof window === 'undefined') return false
-  if (typeof window.screen.orientation?.lock !== 'function') return false
+  if (is.nil(globalThis.window)) return false
+  if (!is.function(window.screen.orientation?.lock)) return false
   try {
     await window.screen.orientation.lock(orientation)
     return true

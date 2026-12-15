@@ -9,7 +9,7 @@ _An extended Quasar layout for Kalisio applications_
 
 ## Overview
 
-[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls.
+[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls. [FABs](./configuration.md#fab-presentation) host floating action buttons whose actions can open past their frame.
 
 The [layout runtime](./runtime/layout.md) manages visibility, focus, widget selection and optional persistence. Use [screen settings](./runtime/screen.md) to switch presentations with the viewport and [container breakpoints](./composables/use-breakpoint.md) to adapt each widget to its available space.
 
@@ -21,9 +21,9 @@ The [screen profile](./runtime/screen.md) selects the presentation for the devic
 
 ### Workspace stacking
 
-Set `presentation.alwaysOnTop: true` on a window or sticky to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level.
+Set `presentation.alwaysOnTop: true` on a window, sticky or FAB to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level.
 
-Set the property in a responsive presentation profile to change levels with the active profile. Switching levels preserves the window or sticky's logical focus order and does not change its visibility or interactions.
+Set the property in a responsive presentation profile to change levels with the active profile. Switching levels preserves the element's logical focus order and does not change its visibility or interactions.
 
 Both levels stay inside the workspace stacking context. Quasar drawers and overlays such as menus, dialogs, and tooltips retain their existing stacking behavior.
 
