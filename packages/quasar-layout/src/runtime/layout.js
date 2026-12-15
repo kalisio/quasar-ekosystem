@@ -1,6 +1,6 @@
 import { ref, readonly } from 'vue'
 import { assert, ensure, has, is } from '@kalisio/common-core/predicates'
-import { object } from '@kalisio/common-core/utilities'
+import { object, schedule } from '@kalisio/common-core/utilities'
 import { getLogger } from '@kalisio/common-core/runtime'
 import { validate } from '@kalisio/common-core/operators/validate'
 import { configurationSchema } from '../schemas/configuration.js'
@@ -9,8 +9,12 @@ import { getScreen } from './screen.js'
 const logger = getLogger(['quasar-layout', 'layout'])
 const screen = getScreen()
 const state = ref(null)
+// Changes made through the runtime are saved after this delay, once for a burst of changes
+const AUTO_SAVE_DELAY = 300
 let initialized = false
 let persistence
+let autoSave = false
+let pendingSave = null
 let validator
 
 function getValidator () {
@@ -110,6 +114,7 @@ async function configure (configuration = {}) {
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
   await checkConfiguration(configuration, assert, 'layout configuration')
   applyConfiguration(configuration)
+  changed()
 }
 
 // Expects a checked configuration
@@ -136,10 +141,12 @@ export function getPresentationProfile (element) {
   return has.key(element.presentation, profile) ? profile : 'desktop'
 }
 
-export function setRequestedGeometry (path, requested) {
+// The layout saves a requested geometry unless it changes without the user, as when the profile changes
+export function setRequestedGeometry (path, requested, { save = true } = {}) {
   const element = getElement(path)
   if (is.nil(requested)) delete element.requestedGeometry
   else element.requestedGeometry = requested
+  if (save) changed()
 }
 
 function localStorage () {
@@ -179,6 +186,39 @@ async function save () {
   await persistence.save(serializableConfiguration(state.value))
 }
 
+function logSaveError (error) {
+  logger.error('Cannot save the layout: {error}', { error })
+}
+
+// Schedules a save after a change made through the runtime, restarting the delay on each change
+function changed () {
+  if (!autoSave) return
+  pendingSave?.abort()
+  const controller = new AbortController()
+  pendingSave = controller
+  schedule.delay(AUTO_SAVE_DELAY, { signal: controller.signal })
+    .then(() => {
+      pendingSave = null
+      return save()
+    })
+    .catch(error => {
+      // A later change or a flush replaced this save
+      if (!controller.signal.aborted) logSaveError(error)
+    })
+}
+
+// Saves a pending change right away, before the page is hidden or unloaded
+function flushSave () {
+  if (!pendingSave) return
+  pendingSave.abort()
+  pendingSave = null
+  save().catch(logSaveError)
+}
+
+function onVisibilityChange () {
+  if (globalThis.document.visibilityState === 'hidden') flushSave()
+}
+
 async function load () {
   if (!persistence) return false
   const configuration = await persistence.load()
@@ -209,12 +249,14 @@ function show (path) {
   const element = getElement(path)
   if (isWindow(element)) clearMinimized(element)
   element.visible = true
+  changed()
 }
 
 function hide (path) {
   const element = getElement(path)
   element.visible = false
   if (isWindow(element)) element.minimized = false
+  changed()
 }
 
 function toggle (path) {
@@ -224,6 +266,7 @@ function toggle (path) {
     return
   }
   element.visible = !element.visible
+  changed()
 }
 
 function isWindow (element) {
@@ -240,6 +283,7 @@ function minimize (path) {
   const window = getWindow(path)
   if (window.visible && !window.minimized && getPresentation(window).minimizable === true) {
     window.minimized = true
+    changed()
   }
 }
 
@@ -250,6 +294,7 @@ function maximize (path) {
       (presentation.type ?? 'floating') === 'floating' && presentation.maximizable !== false) {
     window.maximized = true
     focusElement(window)
+    changed()
   }
 }
 
@@ -257,18 +302,25 @@ function clearMinimized (window) {
   if (!window.minimized) return
   window.minimized = false
   focusElement(window)
+  changed()
 }
 
 function restore (path) {
   const window = getWindow(path)
-  if (window.minimized) clearMinimized(window)
-  else window.maximized = false
+  if (window.minimized) {
+    clearMinimized(window)
+  } else if (window.maximized) {
+    window.maximized = false
+    changed()
+  }
 }
 
 function setCurrent (windowId, widgetId) {
   const window = getElement(`page.windows.${windowId}`)
   assert.that(widgetId, value => window.widgets.some(widget => widget.id === value), `Invalid widget id: ${widgetId}`)
+  if (window.current === widgetId) return
   window.current = widgetId
+  changed()
 }
 
 function focus (path) {
@@ -286,6 +338,7 @@ function focusElement (element) {
   elements.forEach((element, index) => {
     element.zIndex = index + 1
   })
+  changed()
 }
 
 const layout = readonly({
@@ -307,7 +360,8 @@ const layout = readonly({
 export async function setupLayout (configuration = {}) {
   assert.that(initialized, is.booleanFalse, 'Layout is already initialized')
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
-  const { persistence: option, ...initialConfiguration } = configuration
+  const { persistence: option, autoSave: saveChanges = true, ...initialConfiguration } = configuration
+  assert.that(saveChanges, is.boolean, 'Layout autoSave option must be a boolean')
   const implementation = is.booleanFalse(option) ? null : createPersistence(option)
   // Set before awaiting, so that concurrent setups are rejected
   initialized = true
@@ -318,6 +372,11 @@ export async function setupLayout (configuration = {}) {
     throw error
   }
   persistence = implementation
+  autoSave = saveChanges && is.defined(implementation)
+  if (autoSave) {
+    globalThis.addEventListener?.('pagehide', flushSave)
+    globalThis.document?.addEventListener('visibilitychange', onVisibilityChange)
+  }
   return layout
 }
 

@@ -23,6 +23,10 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     const notifications = page.locator('.q-notification')
     const current = () => page.evaluate(() => globalThis.localStorage.getItem('qe-layout-designer:current'))
     const saved = () => page.evaluate(() => globalThis.localStorage.getItem('qe-layout-designer'))
+    // The layout saves its changes after a short pause
+    const waitForSave = previous => page.waitForFunction(previous => {
+      return globalThis.localStorage.getItem('qe-layout-designer:current') !== previous
+    }, previous)
 
     await page.goto(server.resolvedUrls.local[0])
     await button('Restore layout').waitFor()
@@ -31,6 +35,7 @@ test('the designer keeps the current layout separate from the saved snapshot', {
 
     await button(`Minimize ${deployments.label}`).click()
     await trigger.waitFor()
+    await waitForSave(null)
     assert.equal(await saved(), null)
     assert.equal(await notifications.count(), 0)
     await page.evaluate(() => {
@@ -81,7 +86,7 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     const shortLabel = list.getByRole('button', { name: `Restore ${assets.label}` }).locator('.qe-window-dock-label')
     await shortLabel.waitFor()
     assert.equal(await shortLabel.evaluate(element => element.scrollWidth === element.clientWidth), true)
-    assert.notEqual(await current(), snapshot)
+    await waitForSave(snapshot)
     assert.equal(await saved(), snapshot)
 
     await button('Restore layout').click()
@@ -121,6 +126,8 @@ test('the designer keeps the current layout separate from the saved snapshot', {
 
     const requestedGeometry = async () => JSON.parse(await current()).page.fabs
       .find(fab => fab.id === 'window-dock').requestedGeometry
+    await page.waitForFunction(() => JSON.parse(globalThis.localStorage.getItem('qe-layout-designer:current')).page.fabs
+      .find(fab => fab.id === 'window-dock').requestedGeometry)
     const requested = await requestedGeometry()
     const closedBounds = await trigger.boundingBox()
     await trigger.click()

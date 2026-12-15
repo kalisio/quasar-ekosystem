@@ -95,8 +95,13 @@ describe('QeWindow', () => {
     expect(handle.setPointerCapture).toHaveBeenCalledWith(1)
     dispatch('pointermove', 100 + dx, 100 + dy)
     await nextTick()
+    const during = {
+      geometry: getGeometry(),
+      requested: layout.state.page.windows[0].requestedGeometry
+    }
     dispatch('pointerup', 100 + dx, 100 + dy)
     await nextTick()
+    return during
   }
 
   async function mount (windows, fabs = []) {
@@ -643,10 +648,13 @@ describe('QeWindow', () => {
         height: 150,
         draggable: true
       })])
-      await drag(-100, 80)
+      const during = await drag(-100, 80)
       expect(getGeometry()).toEqual({
         x: 500, y: 80, width: 200, height: 150
       })
+      // The window follows the pointer, and the layout gets the position once the drag ends
+      expect(during).toEqual({ geometry: getGeometry(), requested: undefined })
+      expect(layout.state.page.windows[0].requestedGeometry).toMatchObject({ x: 500, y: 80, profile: null })
     })
     it('constrains movement to the content area', async () => {
       await mount([createWindow({
@@ -768,6 +776,7 @@ describe('QeWindow', () => {
     const height = () => findWindow().getBoundingClientRect().height
     const width = () => findWindow().getBoundingClientRect().width
     const requested = () => layout.state.page.windows[0].requestedGeometry
+    let requestedDuring
 
     async function dragSheet (handle, dx, dy, end = 'pointerup') {
       let captured = false
@@ -793,6 +802,7 @@ describe('QeWindow', () => {
       dispatch('pointermove', 300 + dx, 300 + dy)
       await nextTick()
       const during = findWindow().getBoundingClientRect()
+      requestedDuring = requested()
       dispatch(end, 300 + dx, 300 + dy)
       await nextTick()
       return during
@@ -821,6 +831,8 @@ describe('QeWindow', () => {
       expect(handle.getAttribute('aria-label')).toBe('Resize window')
       await dragSheet(handle, 0, -100)
       expect(height()).toBe(300)
+      // The layout gets the size once the resize ends
+      expect(requestedDuring).toBeUndefined()
       expect(requested()).toEqual({ height: 300, profile: null })
     })
     it.each([

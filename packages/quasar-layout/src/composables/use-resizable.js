@@ -12,7 +12,8 @@ const DIRECTIONS = [
   'top-left'
 ]
 
-// onEnd receives the pointer event that ends an actual resize, so callers can tell a release from a cancellation
+// onEnd runs once an actual resize ends. It receives the pointer event that ended it, so callers can tell a release
+// from a cancellation, or null when the resize was interrupted otherwise.
 export function useResizable (getGeometry, onResize, onEnd) {
   const resizing = ref(false)
   let interaction = null
@@ -60,21 +61,21 @@ export function useResizable (getGeometry, onResize, onEnd) {
     onResize(rect, direction)
   }
 
-  function stop () {
+  function stop (event = null) {
     if (!interaction) return
+    const resized = resizing.value
     const { target, pointerId } = interaction
     interaction = null
     resizing.value = false
     if (target.hasPointerCapture(pointerId)) {
       target.releasePointerCapture(pointerId)
     }
+    if (resized && is.function(onEnd)) onEnd(event)
   }
 
   function onPointerEnd (event) {
     if (!interaction || interaction.pointerId !== event.pointerId) return
-    const resized = resizing.value
-    stop()
-    if (resized && is.function(onEnd)) onEnd(event)
+    stop(event)
   }
 
   const handlers = Object.fromEntries(
@@ -90,7 +91,7 @@ export function useResizable (getGeometry, onResize, onEnd) {
     ])
   )
 
-  onBeforeUnmount(stop)
+  onBeforeUnmount(() => stop())
 
   return {
     resizing: readonly(resizing),

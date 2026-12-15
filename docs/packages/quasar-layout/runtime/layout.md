@@ -21,6 +21,8 @@ setupLayout(configuration = {})
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `configuration` | `Object` | No | `{}` | [Layout configuration](../configuration.md) with optional persistence. |
+| `configuration.persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Storage key, disabled storage or [provider](../index.md#layout-persistence). |
+| `configuration.autoSave` | `boolean` | No | `true` | Save the [changes made through the runtime](../index.md#layout-persistence) automatically. |
 
 ### Returns
 
@@ -30,7 +32,7 @@ setupLayout(configuration = {})
 
 ### Throws
 
-Rejects on repeated initialization, including while a previous one is pending, an [invalid configuration](#layout-configure), a blank key or a provider without both `load` and `save` functions. A failed initialization can be retried.
+Rejects on repeated initialization, including while a previous one is pending, an [invalid configuration](#layout-configure), a blank key, a provider without both `load` and `save` functions or an `autoSave` option that is not a boolean. A failed initialization can be retried.
 
 ### Examples
 
@@ -341,7 +343,7 @@ getLayout().setCurrent('notes', 'editor')
 
 ### layout.save
 
-Write a detached JSON snapshot. Disabled persistence makes this a no-op.
+Write a detached JSON snapshot. Disabled persistence makes this a no-op. The layout also saves itself after its changes, unless `autoSave` is `false`.
 
 #### Signature
 

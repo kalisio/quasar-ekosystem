@@ -34,7 +34,9 @@ import { is } from '@kalisio/common-core/predicates'
 import { getLayout } from '@kalisio/quasar-layout'
 
 const layout = getLayout()
-const runtimeJson = computed(() => JSON.stringify(layout.state, null, 2))
+// The drawer stays mounted when closed, so only serialize the state while it is open
+const open = computed(() => layout.state.drawers.right?.visible === true)
+const runtimeJson = computed(() => open.value ? JSON.stringify(layout.state, null, 2) : '')
 const draft = ref(null)
 const hasChanges = computed(() => is.defined(draft.value))
 const json = computed(() => draft.value ?? runtimeJson.value)

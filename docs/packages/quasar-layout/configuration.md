@@ -20,6 +20,7 @@ See [workspace stacking](./index.md#workspace-stacking) for the interaction betw
 | `page.stickies` | `Object[]` | No | `[]` | [Stickies](#sticky-presentation) above windows initially. |
 | `page.fabs` | `Object[]` | No | `[]` | [FABs](#fab-presentation) above stickies initially. |
 | `persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Setup only. Storage key, disabled storage or [provider](./index.md#layout-persistence). |
+| `autoSave` | `boolean` | No | `true` | Setup only. Save the changes made through the runtime automatically, see [layout persistence](./index.md#layout-persistence). |
 
 ## Examples
 

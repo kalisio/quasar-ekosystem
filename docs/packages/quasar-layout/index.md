@@ -31,15 +31,17 @@ Both levels stay inside the workspace stacking context. Quasar drawers and overl
 
 ### Layout persistence
 
-`setupLayout()` defaults to the browser's localStorage with the key `qe-layout`. Call `save()` and `load()` explicitly.
+`setupLayout()` defaults to the browser's localStorage with the key `qe-layout`. Call `load()` to restore a saved layout.
+
+The layout saves itself after the changes made through its runtime: showing, hiding, focusing, minimizing, maximizing or restoring an element, selecting a widget, configuring the layout, and moving or resizing a window, a sticky or a FAB. It saves once these changes pause for 300 ms, so a burst of changes is saved once, and a move or a resize is saved when the gesture ends. A pending change is saved right away when the page is hidden or unloaded. Setting up or loading the layout, and the reset of a requested geometry by a profile change, are not saved. Set `autoSave: false` in the `setupLayout()` configuration to save only by calling `save()`. A failed automatic save is logged and does not stop the following ones.
 
 Set `persistence` to a string to choose a different key or to `false` to disable persistence. A custom implementation can use synchronous or asynchronous methods.
 
 `save()` passes a detached JSON-compatible configuration to the persistence implementation. It includes visibility, window state, selected widgets, focus order, responsive presentations and requested geometry. Use registered component names and JSON-compatible props for layouts you intend to persist. Widget-local state is outside the saved layout.
 
-`load()` returns `true` when it applies a configuration and `false` when persistence is disabled or storage returns `null` or `undefined`. Invalid data and storage failures reject the operation and leave the current layout intact. The default implementation accesses localStorage only on explicit save or load, and those calls reject if localStorage is unavailable. Restored geometry is constrained by the current workspace and applies in the profile where it was requested.
+`load()` returns `true` when it applies a configuration and `false` when persistence is disabled or storage returns `null` or `undefined`. Invalid data and storage failures reject the operation and leave the current layout intact. The default implementation accesses localStorage only when saving or loading, and those calls reject if localStorage is unavailable. Restored geometry is constrained by the current workspace and applies in the profile where it was requested.
 
-Calling `configure()` changes the live layout. A saved copy changes only when you call `save()`.
+Calling `configure()` changes the live layout, which the layout then saves like any other change unless `autoSave` is `false`.
 
 ## Installation
 

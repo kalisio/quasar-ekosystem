@@ -1,4 +1,4 @@
-import { computed, inject, watch } from 'vue'
+import { computed, inject, shallowRef, watch } from 'vue'
 import { has, is } from '@kalisio/common-core/predicates'
 import { math } from '@kalisio/common-core/utilities'
 import { getPresentationProfile, setRequestedGeometry } from '../runtime/layout.js'
@@ -19,12 +19,14 @@ export function useSheetFrame (element, { edge, enabled, minimum, dismissible, d
   const { contentBounds } = inject(WORKSPACE_KEY)
   const profile = computed(() => getPresentationProfile(layoutElement.value))
   const dimension = computed(() => edge.value === 'top' ? 'height' : 'width')
-  const requestedSize = computed(() => {
+  const savedSize = computed(() => {
     const requested = layoutElement.value.requestedGeometry
     if (!requested || is.defined(requested.x) || (requested.profile ?? null) !== profile.value) return null
     return requested[dimension.value] ?? null
   })
-  let initial = null
+  // Size during a resize, written to the layout once the resize ends
+  const draftSize = shallowRef(null)
+  const requestedSize = computed(() => draftSize.value ?? savedSize.value)
 
   function clamp (size, lower = minimum.value) {
     const upper = contentBounds.value[dimension.value]
@@ -38,21 +40,22 @@ export function useSheetFrame (element, { edge, enabled, minimum, dismissible, d
   }
 
   function getGeometry () {
-    initial = layoutElement.value.requestedGeometry
     const { width, height } = element.value.getBoundingClientRect()
     return { x: 0, y: 0, width, height }
   }
 
   function resize (rect) {
     // A dismissible sheet follows the pointer below its minimum size
-    request(clamp(rect[dimension.value], dismissible.value ? 0 : minimum.value))
+    draftSize.value = clamp(rect[dimension.value], dismissible.value ? 0 : minimum.value)
   }
 
   function end (event) {
-    if (requestedSize.value >= clamp(minimum.value)) return
-    if (event.type === 'pointerup' && dismissible.value) {
-      // The sheet comes back with its size from before the gesture
-      setRequestedGeometry(path.value, initial)
+    const size = draftSize.value
+    draftSize.value = null
+    if (size >= clamp(minimum.value)) {
+      request(size)
+    } else if (event?.type === 'pointerup' && dismissible.value) {
+      // The saved size stays for when the sheet comes back
       dismiss()
     } else {
       request(clamp(minimum.value))

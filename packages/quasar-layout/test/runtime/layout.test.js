@@ -317,6 +317,131 @@ describe('Layout', () => {
     })
   })
 
+  describe('autosave', () => {
+    const configuration = {
+      page: {
+        windows: [
+          { id: 'notes', presentation: { minimizable: true }, widgets: [{ id: 'first' }, { id: 'second' }] },
+          { id: 'tasks' }
+        ]
+      }
+    }
+    let saved
+
+    async function setup (options = {}) {
+      saved = vi.fn()
+      return setupLayout({ ...configuration, persistence: { load: () => null, save: saved }, ...options })
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('saves the changes made through the runtime once after a pause', async () => {
+      const layout = await setup()
+      layout.hide('page.windows.tasks')
+      await vi.advanceTimersByTimeAsync(200)
+      layout.setCurrent('notes', 'second')
+      layout.minimize('page.windows.notes')
+      await vi.advanceTimersByTimeAsync(299)
+      expect(saved).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(saved).toHaveBeenCalledTimes(1)
+      expect(saved.mock.calls[0][0].page.windows).toMatchObject([
+        { id: 'notes', minimized: true, current: 'second' },
+        { id: 'tasks', visible: false }
+      ])
+    })
+    it.each([
+      ['show', layout => layout.show('page.windows.tasks')],
+      ['hide', layout => layout.hide('page.windows.tasks')],
+      ['toggle', layout => layout.toggle('page.windows.tasks')],
+      ['focus', layout => layout.focus('page.windows.notes')],
+      ['minimize', layout => layout.minimize('page.windows.notes')],
+      ['configure', layout => layout.configure(configuration)]
+    ])('saves after %s', async (name, operation) => {
+      const layout = await setup()
+      await operation(layout)
+      await vi.advanceTimersByTimeAsync(300)
+      expect(saved).toHaveBeenCalledTimes(1)
+    })
+    it('saves after a restore and a requested geometry', async () => {
+      const { setRequestedGeometry } = await import('../../src/runtime/layout.js')
+      const layout = await setup()
+      layout.minimize('page.windows.notes')
+      await vi.advanceTimersByTimeAsync(300)
+      layout.restore('page.windows.notes')
+      await vi.advanceTimersByTimeAsync(300)
+      setRequestedGeometry('page.windows.tasks', { x: 10, y: 20, profile: null })
+      await vi.advanceTimersByTimeAsync(300)
+      expect(saved).toHaveBeenCalledTimes(3)
+      expect(saved.mock.calls[2][0].page.windows[1].requestedGeometry).toEqual({ x: 10, y: 20, profile: null })
+    })
+    it('does not save on setup, load, operations that change nothing or geometry reset by a profile change', async () => {
+      const { setRequestedGeometry } = await import('../../src/runtime/layout.js')
+      const layout = await setup()
+      await layout.load()
+      layout.focus('page.windows.tasks')
+      layout.setCurrent('notes', 'first')
+      layout.restore('page.windows.tasks')
+      layout.minimize('page.windows.tasks')
+      setRequestedGeometry('page.windows.tasks', null, { save: false })
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(saved).not.toHaveBeenCalled()
+    })
+    it('can be disabled, and is disabled without persistence', async () => {
+      const layout = await setup({ autoSave: false })
+      layout.hide('page.windows.tasks')
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(saved).not.toHaveBeenCalled()
+      await layout.save()
+      expect(saved).toHaveBeenCalledTimes(1)
+    })
+    it('rejects an invalid autoSave option', async () => {
+      await expect(setup({ autoSave: 'yes' })).rejects.toThrow('Layout autoSave option must be a boolean')
+    })
+    it.each([
+      ['the page is hidden', () => {
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+        document.dispatchEvent(new Event('visibilitychange'))
+      }],
+      ['the page is unloaded', () => globalThis.dispatchEvent(new Event('pagehide'))]
+    ])('saves a pending change right away when %s', async (name, leave) => {
+      const layout = await setup()
+      layout.hide('page.windows.tasks')
+      leave()
+      expect(saved).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(saved).toHaveBeenCalledTimes(1)
+      leave()
+      expect(saved).toHaveBeenCalledTimes(1)
+    })
+    it('keeps the page visible state from saving', async () => {
+      const layout = await setup()
+      layout.hide('page.windows.tasks')
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+      document.dispatchEvent(new Event('visibilitychange'))
+      expect(saved).not.toHaveBeenCalled()
+    })
+    it.each([
+      ['a scheduled save', async () => vi.advanceTimersByTimeAsync(300)],
+      ['a flushed save', async () => globalThis.dispatchEvent(new Event('pagehide'))]
+    ])('logs the failure of %s and keeps saving later changes', async (name, run) => {
+      const layout = await setup()
+      saved.mockRejectedValueOnce(new Error('Storage is full'))
+      layout.hide('page.windows.tasks')
+      await run()
+      await vi.advanceTimersByTimeAsync(0)
+      layout.show('page.windows.tasks')
+      await vi.advanceTimersByTimeAsync(300)
+      expect(saved).toHaveBeenCalledTimes(2)
+    })
+  })
+
   describe('configuration', () => {
     it('creates an empty layout by default', async () => {
       const layout = await setupLayout()

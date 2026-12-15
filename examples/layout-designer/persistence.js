@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { has, is } from '@kalisio/common-core/predicates'
 import { getLayout, setupLayout } from '@kalisio/quasar-layout'
 import { initialLayout } from './layout.js'
@@ -140,16 +140,13 @@ export async function initializeLayout () {
     }
   })
 
+  // The layout saves its changes to the current key by itself
   try {
     hasSavedLayout.value = is.defined(globalThis.localStorage.getItem(savedKey))
     await layout.load()
   } catch {
     // Keep the defaults if the current layout cannot be loaded.
   }
-
-  watch(() => layout.state, () => {
-    if (!restoringSavedLayout) layout.save().catch(() => {})
-  }, { deep: true })
 }
 
 export async function saveLayout () {

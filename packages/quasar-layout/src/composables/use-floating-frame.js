@@ -14,19 +14,36 @@ export function useFloatingFrame (element, presentation, enabled, {
 } = {}) {
   const { content, contentBounds } = inject(WORKSPACE_KEY)
   const profile = computed(() => layoutElement ? getPresentationProfile(layoutElement.value) : null)
-  const requestedGeometry = layoutElement
-    ? computed({
-      get () {
-        const requested = layoutElement.value.requestedGeometry
-        // Sheets save a size without a position
-        return requested && is.defined(requested.x) && (requested.profile ?? null) === profile.value ? requested : null
-      },
-      set (value) {
-        setRequestedGeometry(path.value, value && { ...value, profile: profile.value })
-      }
-    })
-    : shallowRef(null)
+  // Without a layout element the geometry stays local
+  const localGeometry = shallowRef(null)
+  const savedGeometry = computed(() => {
+    if (!layoutElement) return localGeometry.value
+    const requested = layoutElement.value.requestedGeometry
+    // Sheets save a size without a position
+    return requested && is.defined(requested.x) && (requested.profile ?? null) === profile.value ? requested : null
+  })
+  // Geometry of the gesture in progress, written to the layout once the gesture ends so that a move or a resize
+  // changes the layout state, and saves it, only once
+  const draftGeometry = shallowRef(null)
+  const requestedGeometry = computed(() => draftGeometry.value ?? savedGeometry.value)
   const measuredSize = shallowRef({ width: 0, height: 0 })
+
+  function store (geometry, options) {
+    if (layoutElement) setRequestedGeometry(path.value, geometry && { ...geometry, profile: profile.value }, options)
+    else localGeometry.value = geometry
+  }
+
+  function request (geometry, { live = false } = {}) {
+    if (live) draftGeometry.value = geometry
+    else store(geometry)
+  }
+
+  function commit () {
+    const geometry = draftGeometry.value
+    if (is.nil(geometry)) return
+    draftGeometry.value = null
+    store(geometry)
+  }
 
   function updateSize (rect) {
     const { width, height } = rect
@@ -54,13 +71,13 @@ export function useFloatingFrame (element, presentation, enabled, {
     }, contentBounds.value)
   }
 
-  function updatePosition (position) {
+  function updatePosition (position, options) {
     const requested = {
       ...requestedGeometry.value,
       ...position
     }
     const { x, y } = constrain(requested)
-    requestedGeometry.value = { ...requested, x, y }
+    request({ ...requested, x, y }, options)
   }
 
   function moveBy (dx, dy) {
@@ -86,7 +103,7 @@ export function useFloatingFrame (element, presentation, enabled, {
     if (direction.includes('top') || direction.includes('bottom')) {
       requested.height = height
     }
-    requestedGeometry.value = requested
+    request(requested, { live: true })
   }
 
   const effectiveGeometry = computed(() => {
@@ -118,13 +135,13 @@ export function useFloatingFrame (element, presentation, enabled, {
     dragging,
     handlers: dragHandlers,
     stop: stopDragging
-  } = useDraggable(getGeometry, updatePosition)
+  } = useDraggable(getGeometry, position => updatePosition(position, { live: true }), commit)
 
   const {
     resizing,
     handlers: dimensionHandlers,
     stop: stopResizing
-  } = useResizable(getGeometry, updateDimensions)
+  } = useResizable(getGeometry, updateDimensions, commit)
 
   function guardHandlers (handlers, isEnabled, stopOther) {
     return {
@@ -179,9 +196,10 @@ export function useFloatingFrame (element, presentation, enabled, {
   watch([presentation, () => layoutElement?.value, profile], ([, owner], [, previousOwner, previousProfile]) => {
     stop()
     // Reset geometry from the departing profile. A replacement element may carry a saved request.
+    // A profile change alone is not a change to save.
     if (!layoutElement || (owner === previousOwner && owner.requestedGeometry &&
       (owner.requestedGeometry.profile ?? null) === previousProfile)) {
-      requestedGeometry.value = null
+      store(null, { save: false })
     }
   })
 

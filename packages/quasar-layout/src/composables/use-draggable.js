@@ -1,6 +1,8 @@
 import { ref, readonly, onBeforeUnmount } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 
-export function useDraggable (getPosition, onMove) {
+// onEnd runs once an actual drag ends, whether released, cancelled or interrupted
+export function useDraggable (getPosition, onMove, onEnd) {
   const dragging = ref(false)
   let interaction = null
 
@@ -34,6 +36,7 @@ export function useDraggable (getPosition, onMove) {
 
   function stop () {
     if (!interaction) return
+    const moved = dragging.value
     const { target, pointerId } = interaction
     interaction = null
     dragging.value = false
@@ -41,6 +44,7 @@ export function useDraggable (getPosition, onMove) {
     if (target.hasPointerCapture(pointerId)) {
       target.releasePointerCapture(pointerId)
     }
+    if (moved && is.function(onEnd)) onEnd()
   }
 
   function onPointerEnd (event) {
