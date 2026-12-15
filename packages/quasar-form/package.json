@@ -36,6 +36,9 @@
     "test": "vitest run --coverage"
   },
   "keywords": [
+    "form",
+    "JSONSchema",
+    "quasar",
     "kalisio"
   ],
   "author": {
@@ -59,6 +62,10 @@
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
     "@kalisio/quasar-core": "workspace:*",
+    "ajv": "catalog:",
+    "ajv-formats": "catalog:",
+    "ajv-i18n": "catalog:",
+    "ajv-keywords": "catalog:",
     "quasar": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:"

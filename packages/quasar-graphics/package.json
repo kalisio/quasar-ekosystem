@@ -36,7 +36,9 @@
     "test": "vitest run --coverage"
   },
   "keywords": [
-    "quasar-graphics"
+    "common-graphics",
+    "quasar",
+    "kalisio"
   ],
   "author": {
     "name": "KALISIO",
