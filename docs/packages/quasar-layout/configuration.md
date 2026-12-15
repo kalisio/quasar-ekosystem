@@ -15,7 +15,7 @@ See [workspace stacking](./index.md#workspace-stacking) for the interaction betw
 | `view` | `string` | No | Quasar default | [QLayout view](https://quasar.dev/layout/layout/). |
 | `header`, `footer` | `Object` | No | `null` each | Hosted [elements](#element). |
 | `drawers.left`, `drawers.right` | `Object` | No | `null` each | Hosted drawer elements. |
-| `page` | `Object` | No | `{}` | Element with optional content and overlay collections. |
+| `page` | `Object` | No | `{}` | Element with optional content, window and sticky collections. |
 | `page.windows` | `Object[]` | No | `[]` | [Windows](#window) in initial stacking order. |
 | `page.stickies` | `Object[]` | No | `[]` | [Stickies](#sticky-presentation) above windows initially. |
 | `persistence` | `string`, `false` or `Object` | No | `'qe-layout'` | Setup only. Storage key, disabled storage or [provider](./index.md#layout-persistence). |

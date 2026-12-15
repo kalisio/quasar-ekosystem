@@ -202,7 +202,7 @@ describe('layout stacking', () => {
     await page.viewport(1000, 800)
   })
 
-  describe('always-on-top overlays', () => {
+  describe('always-on-top floating elements', () => {
     it('keeps focus order within each level when focusing across levels', async () => {
       await mount({
         page: {
@@ -313,7 +313,7 @@ describe('layout stacking', () => {
   })
 
   describe('header and footer', () => {
-    it.each([false, true])('keeps focused overlays below the header (alwaysOnTop: %s)', async alwaysOnTop => {
+    it.each([false, true])('keeps focused floating elements below the header (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({
         header: createContent('header', '60px')
       }, alwaysOnTop)
@@ -328,7 +328,7 @@ describe('layout stacking', () => {
       await focus('sticky')
       await expectOnTop(header)
     })
-    it.each([false, true])('keeps focused overlays above the footer (alwaysOnTop: %s)', async alwaysOnTop => {
+    it.each([false, true])('keeps focused floating elements above the footer (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({
         footer: createContent('footer', '50px')
       }, alwaysOnTop)
@@ -348,7 +348,7 @@ describe('layout stacking', () => {
   describe('overlay drawers', () => {
     it.each([
       ['left', false], ['right', false], ['left', true], ['right', true]
-    ])('keeps the %s drawer above focused overlays (alwaysOnTop: %s)', async (side, alwaysOnTop) => {
+    ])('keeps the %s drawer above focused floating elements (alwaysOnTop: %s)', async (side, alwaysOnTop) => {
       await mount({
         drawers: {
           [side]: {
@@ -382,7 +382,7 @@ describe('layout stacking', () => {
   })
 
   describe('menu', () => {
-    it.each([false, true])('keeps a native menu above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+    it.each([false, true])('keeps a native menu above focused floating elements (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({}, alwaysOnTop)
       await focus('window')
       menu.value = true
@@ -406,7 +406,7 @@ describe('layout stacking', () => {
   })
 
   describe('dialog', () => {
-    it.each([false, true])('keeps a native dialog above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+    it.each([false, true])('keeps a native dialog above focused floating elements (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({}, alwaysOnTop)
       await focus('window')
       dialog.value = true
@@ -448,7 +448,7 @@ describe('layout stacking', () => {
   })
 
   describe('tooltip', () => {
-    it.each([false, true])('keeps a native tooltip above focused overlays (alwaysOnTop: %s)', async alwaysOnTop => {
+    it.each([false, true])('keeps a native tooltip above focused floating elements (alwaysOnTop: %s)', async alwaysOnTop => {
       await mount({}, alwaysOnTop)
       await focus('window')
       tooltip.value = true

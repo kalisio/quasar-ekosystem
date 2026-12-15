@@ -305,7 +305,7 @@ describe('layout responsive', () => {
   })
 
   describe('responsive stacking', () => {
-    it('updates both overlay types without rewriting their logical focus order', async () => {
+    it('updates both floating element types without rewriting their logical focus order', async () => {
       const floating = { width: '100%', height: '100%' }
       const centered = { position: 'center', expand: true }
       await mount({
@@ -327,25 +327,25 @@ describe('layout responsive', () => {
       const [sticky] = layout.state.page.stickies
       const windowElement = find('.qe-window')
       const stickyElement = find('.qe-sticky')
-      const hitOverlay = () => {
+      const hitFloating = () => {
         const { left, top, width, height } = find('.qe-page-workspace').getBoundingClientRect()
         return document.elementFromPoint(left + width / 2, top + height / 2)
           ?.closest('.qe-window, .qe-sticky')
       }
 
       expect([window.zIndex, sticky.zIndex]).toEqual([1, 2])
-      expect(hitOverlay()).toBe(windowElement)
+      expect(hitFloating()).toBe(windowElement)
       await resize(portrait)
-      expect(hitOverlay()).toBe(stickyElement)
+      expect(hitFloating()).toBe(stickyElement)
       expect([window.zIndex, sticky.zIndex]).toEqual([1, 2])
       layout.focus('page.windows.window')
       await nextTick()
-      expect(hitOverlay()).toBe(windowElement)
+      expect(hitFloating()).toBe(windowElement)
       await resize(landscape)
-      expect(hitOverlay()).toBe(stickyElement)
+      expect(hitFloating()).toBe(stickyElement)
       expect([window.zIndex, sticky.zIndex]).toEqual([2, 1])
       await resize(desktop)
-      expect(hitOverlay()).toBe(windowElement)
+      expect(hitFloating()).toBe(windowElement)
       expect([window.zIndex, sticky.zIndex]).toEqual([2, 1])
     })
   })

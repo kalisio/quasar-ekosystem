@@ -1,7 +1,7 @@
 import { normalizeStyle } from 'vue'
 import { is } from '@kalisio/common-core/predicates'
 
-// These properties can override the layout's grid, overlay geometry or visibility.
+// These properties can override the layout's grid, floating frames or visibility.
 const structuralProperties = [
   'all', 'position', 'display', 'visibility', 'inset', 'top', 'right', 'bottom', 'left',
   'z-index', 'isolation', 'float', 'clear', 'transform', 'translate', 'rotate', 'scale',

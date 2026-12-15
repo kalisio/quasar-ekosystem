@@ -48,9 +48,9 @@ test('the designer keeps the current layout separate from the saved snapshot', {
       }
       delete configuration.designerVersion
       configuration.page.stickies = configuration.page.stickies.filter(sticky => sticky.id !== 'quick-actions')
-      const overlays = [...configuration.page.windows, ...configuration.page.stickies]
-      overlays.sort((first, second) => first.zIndex - second.zIndex)
-      overlays.forEach((overlay, index) => { overlay.zIndex = index + 1 })
+      const floatingElements = [...configuration.page.windows, ...configuration.page.stickies]
+      floatingElements.sort((first, second) => first.zIndex - second.zIndex)
+      floatingElements.forEach((element, index) => { element.zIndex = index + 1 })
       globalThis.localStorage.setItem(key, JSON.stringify(configuration))
     })
     await page.reload()

@@ -127,7 +127,7 @@ import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'
-import { useOverlayGeometry } from '../composables/use-overlay-geometry.js'
+import { useFloatingFrame } from '../composables/use-floating-frame.js'
 import QeWindowPanel from './QeWindowPanel.vue'
 
 // Data
@@ -183,7 +183,7 @@ const resizeOptions = computed(() => {
 })
 const windowStyle = computed(() => {
   if (maximized.value) {
-    return { ...overlayStyle(), inset: 0 }
+    return { ...contentAreaStyle(), inset: 0 }
   }
   const {
     placement,
@@ -197,7 +197,7 @@ const windowStyle = computed(() => {
       }
     case 'bottom-sheet':
       return {
-        ...overlayStyle(),
+        ...contentAreaStyle(),
         bottom: 0,
         left: 0,
         right: 0,
@@ -205,7 +205,7 @@ const windowStyle = computed(() => {
       }
     case 'side-sheet':
       return {
-        ...overlayStyle(),
+        ...contentAreaStyle(),
         top: 0,
         bottom: 0,
         [placement ?? 'right']: 0,
@@ -213,7 +213,7 @@ const windowStyle = computed(() => {
       }
     default:
       return {
-        ...overlayStyle(),
+        ...contentAreaStyle(),
         top: 0,
         [placement ?? 'right']: 0,
         width: toCssSize(width ?? 400),
@@ -226,10 +226,10 @@ const {
   handlers,
   resizeHandlers,
   geometryStyle
-} = useOverlayGeometry(element, presentation, draggable, {
+} = useFloatingFrame(element, presentation, draggable, {
   resizeOptions,
   maximized,
-  overlay: computed(() => props.window),
+  layoutElement: computed(() => props.window),
   path
 })
 
@@ -250,7 +250,7 @@ function verticalTabProps (widget) {
   }
 }
 
-function overlayStyle () {
+function contentAreaStyle () {
   return {
     position: 'absolute',
     gridArea: 'content',

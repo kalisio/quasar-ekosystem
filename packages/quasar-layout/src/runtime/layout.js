@@ -60,9 +60,9 @@ function createElements (elements, create, name, check) {
   })
 }
 
-function createOverlay (element, check) {
-  const overlay = createElement(element, check)
-  const requested = overlay.requestedGeometry
+function createFloatingElement (element, check) {
+  const floating = createElement(element, check)
+  const requested = floating.requestedGeometry
   if (requested !== undefined) {
     check.that(requested, is.plainObject, 'Requested geometry must be a plain object')
     const { x, y, width, height, profile = null } = requested
@@ -73,11 +73,11 @@ function createOverlay (element, check) {
       check.that(size, value => value === undefined || is.nonNegative(value), 'Invalid requested dimension')
     }
   }
-  return overlay
+  return floating
 }
 
 function createWindow (window, check) {
-  const element = createOverlay(window, check)
+  const element = createFloatingElement(window, check)
   const widgets = createElements(window.widgets ?? [], createWidget, 'Widgets', check)
   const current = window.current ?? widgets[0]?.id ?? null
   check.that(current, value => {
@@ -107,7 +107,7 @@ function createState (configuration, check) {
     page: {
       ...createElement(page, check),
       windows: createElements(page.windows ?? [], createWindow, 'Windows', check),
-      stickies: createElements(page.stickies ?? [], createOverlay, 'Stickies', check)
+      stickies: createElements(page.stickies ?? [], createFloatingElement, 'Stickies', check)
     }
   }
 }

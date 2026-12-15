@@ -75,13 +75,13 @@ const pageProps = computed(() => {
   delete props.style
   return props
 })
-const overlayCount = computed(() => page.value.windows.length + page.value.stickies.length)
+const floatingCount = computed(() => page.value.windows.length + page.value.stickies.length)
 
 // Functions
 function stackingIndex (element) {
-  // The number of overlays is also the highest possible logical focus index.
+  // The number of floating elements is also the highest possible logical focus index.
   return layout.getPresentation(element).alwaysOnTop === true
-    ? overlayCount.value + element.zIndex
+    ? floatingCount.value + element.zIndex
     : element.zIndex
 }
 

@@ -36,7 +36,7 @@
 import { ref, computed } from 'vue'
 import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
-import { useOverlayGeometry } from '../composables/use-overlay-geometry.js'
+import { useFloatingFrame } from '../composables/use-floating-frame.js'
 import { useStickyDragHandle } from '../composables/use-sticky-drag-handle.js'
 
 // Data
@@ -98,8 +98,8 @@ const stickyStyle = computed(() => {
   }
   return style
 })
-const { dragging, handlers, geometryStyle, moveBy } = useOverlayGeometry(element, presentation, draggable, {
-  overlay: computed(() => props.sticky),
+const { dragging, handlers, geometryStyle, moveBy } = useFloatingFrame(element, presentation, draggable, {
+  layoutElement: computed(() => props.sticky),
   path
 })
 const {

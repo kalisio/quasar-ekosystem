@@ -5,18 +5,18 @@ import { WORKSPACE_KEY } from './use-workspace.js'
 import { useDraggable } from './use-draggable.js'
 import { useResizable } from './use-resizable.js'
 
-export function useOverlayGeometry (element, presentation, enabled, {
+export function useFloatingFrame (element, presentation, enabled, {
   resizeOptions = shallowRef(null),
   maximized = shallowRef(false),
-  overlay,
+  layoutElement,
   path
 } = {}) {
   const { content, contentBounds } = inject(WORKSPACE_KEY)
-  const profile = computed(() => overlay ? getPresentationProfile(overlay.value) : null)
-  const requestedGeometry = overlay
+  const profile = computed(() => layoutElement ? getPresentationProfile(layoutElement.value) : null)
+  const requestedGeometry = layoutElement
     ? computed({
       get () {
-        const requested = overlay.value.requestedGeometry
+        const requested = layoutElement.value.requestedGeometry
         return requested && (requested.profile ?? null) === profile.value ? requested : null
       },
       set (value) {
@@ -174,10 +174,10 @@ export function useOverlayGeometry (element, presentation, enabled, {
     flush: 'post'
   })
 
-  watch([presentation, () => overlay?.value, profile], ([, owner], [, previousOwner, previousProfile]) => {
+  watch([presentation, () => layoutElement?.value, profile], ([, owner], [, previousOwner, previousProfile]) => {
     stop()
-    // Reset geometry from the departing profile. A replacement overlay may carry a saved request.
-    if (!overlay || (owner === previousOwner && owner.requestedGeometry &&
+    // Reset geometry from the departing profile. A replacement element may carry a saved request.
+    if (!layoutElement || (owner === previousOwner && owner.requestedGeometry &&
       (owner.requestedGeometry.profile ?? null) === previousProfile)) {
       requestedGeometry.value = null
     }

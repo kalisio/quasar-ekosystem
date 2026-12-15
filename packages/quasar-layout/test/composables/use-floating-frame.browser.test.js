@@ -1,11 +1,11 @@
 import { createApp, h, ref, provide, nextTick } from 'vue'
 import { useWorkspace, WORKSPACE_KEY } from '../../src/composables/use-workspace.js'
-import { useOverlayGeometry } from '../../src/composables/use-overlay-geometry.js'
+import { useFloatingFrame } from '../../src/composables/use-floating-frame.js'
 
-describe('useOverlayGeometry', () => {
+describe('useFloatingFrame', () => {
   let app, host, workspace, content, element, handle
   let presentation, enabled, resizeOptions, visible, width, height
-  let overlay, rendered, elementKey, resizeHandles
+  let frame, rendered, elementKey, resizeHandles
 
   function getGeometry () {
     const rect = element.value.getBoundingClientRect()
@@ -98,9 +98,9 @@ describe('useOverlayGeometry', () => {
     height = ref('80px')
     resizeHandles = {}
 
-    const Overlay = {
+    const Floating = {
       setup () {
-        overlay = useOverlayGeometry(element, presentation, enabled, { resizeOptions })
+        frame = useFloatingFrame(element, presentation, enabled, { resizeOptions })
         return () => rendered.value
           ? h('div', {
             key: elementKey.value,
@@ -115,11 +115,11 @@ describe('useOverlayGeometry', () => {
               maxWidth: '100%',
               maxHeight: '100%',
               display: visible.value ? 'block' : 'none',
-              ...overlay.geometryStyle.value
+              ...frame.geometryStyle.value
             }
           }, [
             h('div', { class: 'drag-handle' }),
-            ...Object.keys(overlay.resizeHandlers).map(direction => {
+            ...Object.keys(frame.resizeHandlers).map(direction => {
               return h('div', {
                 'data-direction': direction
               })
@@ -148,7 +148,7 @@ describe('useOverlayGeometry', () => {
               inset: '0'
             }
           }),
-          h(Overlay)
+          h(Floating)
         ])
       }
     })
@@ -157,8 +157,8 @@ describe('useOverlayGeometry', () => {
     await nextTick()
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
     handle = element.value.querySelector('.drag-handle')
-    setupHandle(handle, overlay.handlers)
-    Object.entries(overlay.resizeHandlers).forEach(([direction, handlers]) => {
+    setupHandle(handle, frame.handlers)
+    Object.entries(frame.resizeHandlers).forEach(([direction, handlers]) => {
       const target = element.value.querySelector(`[data-direction="${direction}"]`)
       resizeHandles[direction] = target
       setupHandle(target, handlers)
@@ -174,16 +174,16 @@ describe('useOverlayGeometry', () => {
 
   describe('initial geometry', () => {
     it('preserves initial CSS positioning', () => {
-      expect(overlay.geometryStyle.value).toEqual({})
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.geometryStyle.value).toEqual({})
+      expect(frame.effectiveGeometry.value).toBeNull()
       expect(getGeometry()).toEqual({
         x: 280, y: 200, width: 100, height: 80
       })
     })
     it('preserves initial positioning below the drag threshold', async () => {
       await drag(1, 1)
-      expect(overlay.geometryStyle.value).toEqual({})
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.geometryStyle.value).toEqual({})
+      expect(frame.effectiveGeometry.value).toBeNull()
       expect(getGeometry()).toEqual({
         x: 280, y: 200, width: 100, height: 80
       })
@@ -191,7 +191,7 @@ describe('useOverlayGeometry', () => {
   })
 
   describe('movement', () => {
-    it('moves an overlay relative to its initial position', async () => {
+    it('moves a floating element relative to its initial position', async () => {
       await drag(-50, -40)
       expect(getGeometry()).toEqual({
         x: 230, y: 160, width: 100, height: 80
@@ -218,12 +218,12 @@ describe('useOverlayGeometry', () => {
     })
     it('does not override configured dimensions', async () => {
       await drag(-50, -40)
-      expect(overlay.geometryStyle.value).not.toHaveProperty('width')
-      expect(overlay.geometryStyle.value).not.toHaveProperty('height')
+      expect(frame.geometryStyle.value).not.toHaveProperty('width')
+      expect(frame.geometryStyle.value).not.toHaveProperty('height')
     })
     it('exposes effective geometry after movement', async () => {
       await drag(-50, -40)
-      expect(overlay.effectiveGeometry.value).toEqual({
+      expect(frame.effectiveGeometry.value).toEqual({
         x: 230, y: 160, width: 100, height: 80
       })
     })
@@ -248,7 +248,7 @@ describe('useOverlayGeometry', () => {
         x: 230, y: 160, width: 100, height: 80
       })
     })
-    it('handles a workspace smaller than the overlay', async () => {
+    it('handles a workspace smaller than the floating element', async () => {
       await drag(-50, -40)
       resizeWorkspace(50, 40)
       await expect.poll(getGeometry).toEqual({
@@ -284,8 +284,8 @@ describe('useOverlayGeometry', () => {
     })
   })
 
-  describe('overlay resizing', () => {
-    it('constrains position when the overlay grows', async () => {
+  describe('resizing', () => {
+    it('constrains position when the floating element grows', async () => {
       await drag(-50, -40)
       width.value = '300px'
       height.value = '200px'
@@ -293,7 +293,7 @@ describe('useOverlayGeometry', () => {
         x: 100, y: 100, width: 300, height: 200
       })
     })
-    it('restores position when the overlay shrinks', async () => {
+    it('restores position when the floating element shrinks', async () => {
       await drag(-50, -40)
       width.value = '300px'
       height.value = '200px'
@@ -309,15 +309,15 @@ describe('useOverlayGeometry', () => {
   })
 
   describe('visibility', () => {
-    it('preserves geometry when the overlay is hidden', async () => {
+    it('preserves geometry when the floating element is hidden', async () => {
       await drag(-50, -40)
       visible.value = false
       await nextTick()
-      expect(overlay.effectiveGeometry.value).toEqual({
+      expect(frame.effectiveGeometry.value).toEqual({
         x: 230, y: 160, width: 100, height: 80
       })
     })
-    it('restores geometry when the overlay is shown again', async () => {
+    it('restores geometry when the floating element is shown again', async () => {
       await drag(-50, -40)
       visible.value = false
       await nextTick()
@@ -331,12 +331,12 @@ describe('useOverlayGeometry', () => {
       await drag(-50, -40)
       const getClientRects = vi.spyOn(element.value, 'getClientRects')
       width.value = '120px'
-      await expect.poll(() => overlay.effectiveGeometry.value.width).toBe(120)
+      await expect.poll(() => frame.effectiveGeometry.value.width).toBe(120)
       getClientRects.mockClear()
       visible.value = false
       await nextTick()
       await expect.poll(() => getClientRects.mock.calls.length).toBeGreaterThan(0)
-      expect(overlay.effectiveGeometry.value).toEqual({
+      expect(frame.effectiveGeometry.value).toEqual({
         x: 230, y: 160, width: 120, height: 80
       })
     })
@@ -347,8 +347,8 @@ describe('useOverlayGeometry', () => {
       await drag(-50, -40)
       presentation.value = { type: 'floating' }
       await nextTick()
-      expect(overlay.geometryStyle.value).toEqual({})
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.geometryStyle.value).toEqual({})
+      expect(frame.effectiveGeometry.value).toBeNull()
       expect(getGeometry()).toEqual({
         x: 280, y: 200, width: 100, height: 80
       })
@@ -356,20 +356,20 @@ describe('useOverlayGeometry', () => {
     it('stops dragging when presentation changes', async () => {
       dispatch('pointerdown')
       dispatch('pointermove', { clientX: 50 })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       presentation.value = { type: 'floating' }
       await nextTick()
-      expect(overlay.dragging.value).toBe(false)
+      expect(frame.dragging.value).toBe(false)
       expect(handle.releasePointerCapture).toHaveBeenCalledWith(1)
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.effectiveGeometry.value).toBeNull()
     })
     it('stops dragging when disabled', async () => {
       dispatch('pointerdown')
       dispatch('pointermove', { clientX: 50 })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       enabled.value = false
       await nextTick()
-      expect(overlay.dragging.value).toBe(false)
+      expect(frame.dragging.value).toBe(false)
       expect(handle.releasePointerCapture).toHaveBeenCalledWith(1)
     })
     it('supports dragging after being enabled again', async () => {
@@ -418,7 +418,7 @@ describe('useOverlayGeometry', () => {
       height.value = '200px'
       elementKey.value++
       await nextTick()
-      expect(overlay.effectiveGeometry.value).toEqual({
+      expect(frame.effectiveGeometry.value).toEqual({
         x: 100, y: 100, width: 300, height: 200
       })
       expect(getGeometry()).toEqual({
@@ -430,9 +430,9 @@ describe('useOverlayGeometry', () => {
   describe('interactive resizing', () => {
     it('ignores resize interactions when disabled', async () => {
       await resize('top-left', -50, -40)
-      expect(overlay.resizing.value).toBe(false)
-      expect(overlay.effectiveGeometry.value).toBeNull()
-      expect(overlay.geometryStyle.value).toEqual({})
+      expect(frame.resizing.value).toBe(false)
+      expect(frame.effectiveGeometry.value).toBeNull()
+      expect(frame.geometryStyle.value).toEqual({})
       expect(resizeHandles['top-left'].setPointerCapture).not.toHaveBeenCalled()
     })
     it('preserves percentage height when resizing horizontally', async () => {
@@ -441,8 +441,8 @@ describe('useOverlayGeometry', () => {
       height.value = '40%'
       await nextTick()
       await resize('right', -40, 0)
-      expect(overlay.geometryStyle.value.width).toBe('120px')
-      expect(overlay.geometryStyle.value).not.toHaveProperty('height')
+      expect(frame.geometryStyle.value.width).toBe('120px')
+      expect(frame.geometryStyle.value).not.toHaveProperty('height')
       expect(getGeometry()).toEqual({
         x: 220, y: 160, width: 120, height: 120
       })
@@ -457,8 +457,8 @@ describe('useOverlayGeometry', () => {
       height.value = '40%'
       await nextTick()
       await resize('bottom', 0, -40)
-      expect(overlay.geometryStyle.value.height).toBe('80px')
-      expect(overlay.geometryStyle.value).not.toHaveProperty('width')
+      expect(frame.geometryStyle.value.height).toBe('80px')
+      expect(frame.geometryStyle.value).not.toHaveProperty('width')
       expect(getGeometry()).toEqual({
         x: 220, y: 160, width: 160, height: 80
       })
@@ -470,12 +470,12 @@ describe('useOverlayGeometry', () => {
     it('overrides both dimensions when resizing a corner', async () => {
       await enableResize()
       await resize('top-left', -50, -40)
-      expect(overlay.geometryStyle.value.width).toBe('150px')
-      expect(overlay.geometryStyle.value.height).toBe('120px')
+      expect(frame.geometryStyle.value.width).toBe('150px')
+      expect(frame.geometryStyle.value.height).toBe('120px')
       expect(getGeometry()).toEqual({
         x: 230, y: 160, width: 150, height: 120
       })
-      expect(overlay.effectiveGeometry.value).toEqual(getGeometry())
+      expect(frame.effectiveGeometry.value).toEqual(getGeometry())
     })
     it('preserves opposite edges when enforcing minimum dimensions', async () => {
       await enableResize({
@@ -497,11 +497,11 @@ describe('useOverlayGeometry', () => {
     it('preserves previously overridden dimensions when resizing another axis', async () => {
       await enableResize()
       await resize('left', -50, 0)
-      expect(overlay.geometryStyle.value.width).toBe('150px')
-      expect(overlay.geometryStyle.value).not.toHaveProperty('height')
+      expect(frame.geometryStyle.value.width).toBe('150px')
+      expect(frame.geometryStyle.value).not.toHaveProperty('height')
       await resize('top', 0, -40)
-      expect(overlay.geometryStyle.value.width).toBe('150px')
-      expect(overlay.geometryStyle.value.height).toBe('120px')
+      expect(frame.geometryStyle.value.width).toBe('150px')
+      expect(frame.geometryStyle.value.height).toBe('120px')
       expect(getGeometry()).toEqual({
         x: 230, y: 160, width: 150, height: 120
       })
@@ -532,8 +532,8 @@ describe('useOverlayGeometry', () => {
       expect(getGeometry()).toEqual({
         x: 180, y: 120, width: 150, height: 120
       })
-      expect(overlay.geometryStyle.value.width).toBe('150px')
-      expect(overlay.geometryStyle.value.height).toBe('120px')
+      expect(frame.geometryStyle.value.width).toBe('150px')
+      expect(frame.geometryStyle.value.height).toBe('120px')
     })
     it('resizes relative to a previously dragged position', async () => {
       await enableResize()
@@ -547,26 +547,26 @@ describe('useOverlayGeometry', () => {
       await enableResize()
       dispatch('pointerdown')
       expect(handle.hasPointerCapture(1)).toBe(true)
-      expect(overlay.dragging.value).toBe(false)
+      expect(frame.dragging.value).toBe(false)
       dispatchResize('left', 'pointerdown')
       expect(handle.hasPointerCapture(1)).toBe(false)
       expect(resizeHandles.left.hasPointerCapture(1)).toBe(true)
       dispatch('pointermove', { clientX: 50 })
-      expect(overlay.dragging.value).toBe(false)
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.dragging.value).toBe(false)
+      expect(frame.effectiveGeometry.value).toBeNull()
       dispatchResize('left', 'pointerup')
     })
     it('stops a pending resize when starting a drag', async () => {
       await enableResize()
       dispatchResize('left', 'pointerdown')
       expect(resizeHandles.left.hasPointerCapture(1)).toBe(true)
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
       dispatch('pointerdown')
       expect(resizeHandles.left.hasPointerCapture(1)).toBe(false)
       expect(handle.hasPointerCapture(1)).toBe(true)
       dispatchResize('left', 'pointermove', { clientX: 50 })
-      expect(overlay.resizing.value).toBe(false)
-      expect(overlay.effectiveGeometry.value).toBeNull()
+      expect(frame.resizing.value).toBe(false)
+      expect(frame.effectiveGeometry.value).toBeNull()
       dispatch('pointerup')
     })
     it('stops active dragging when starting a resize', async () => {
@@ -574,18 +574,18 @@ describe('useOverlayGeometry', () => {
       dispatch('pointerdown')
       dispatch('pointermove', { clientX: 50, clientY: 60 })
       await nextTick()
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       dispatchResize('left', 'pointerdown')
-      expect(overlay.dragging.value).toBe(false)
+      expect(frame.dragging.value).toBe(false)
       expect(handle.releasePointerCapture).toHaveBeenCalledWith(1)
       dispatchResize('left', 'pointermove', { clientX: 50 })
       await nextTick()
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       expect(getGeometry()).toEqual({
         x: 180, y: 160, width: 150, height: 80
       })
       dispatchResize('left', 'pointerup')
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
     })
     it('stops active resizing when starting a drag', async () => {
       await enableResize()
@@ -595,26 +595,26 @@ describe('useOverlayGeometry', () => {
         clientY: 60
       })
       await nextTick()
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       dispatch('pointerdown')
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
       expect(resizeHandles['top-left'].releasePointerCapture)
         .toHaveBeenCalledWith(1)
       dispatch('pointermove', { clientX: 50, clientY: 60 })
       await nextTick()
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       expect(getGeometry()).toEqual({
         x: 180, y: 120, width: 150, height: 120
       })
       dispatch('pointerup')
-      expect(overlay.dragging.value).toBe(false)
+      expect(frame.dragging.value).toBe(false)
     })
     it('does not interrupt dragging when resizing is disabled', () => {
       dispatch('pointerdown')
       dispatch('pointermove', { clientX: 50 })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       dispatchResize('left', 'pointerdown')
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       expect(handle.hasPointerCapture(1)).toBe(true)
       expect(resizeHandles.left.setPointerCapture).not.toHaveBeenCalled()
       dispatch('pointerup')
@@ -625,9 +625,9 @@ describe('useOverlayGeometry', () => {
       await nextTick()
       dispatchResize('left', 'pointerdown')
       dispatchResize('left', 'pointermove', { clientX: 50 })
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       dispatch('pointerdown')
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       expect(resizeHandles.left.hasPointerCapture(1)).toBe(true)
       expect(handle.setPointerCapture).not.toHaveBeenCalled()
       dispatchResize('left', 'pointerup')
@@ -636,11 +636,11 @@ describe('useOverlayGeometry', () => {
       await enableResize()
       dispatch('pointerdown')
       dispatch('pointermove', { clientX: 50 })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       dispatchResize('left', 'pointerdown', { isPrimary: false })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       dispatchResize('left', 'pointerdown', { button: 2 })
-      expect(overlay.dragging.value).toBe(true)
+      expect(frame.dragging.value).toBe(true)
       expect(resizeHandles.left.setPointerCapture).not.toHaveBeenCalled()
       expect(handle.hasPointerCapture(1)).toBe(true)
       dispatch('pointerup')
@@ -656,14 +656,14 @@ describe('useOverlayGeometry', () => {
         clientY: 60
       })
       await nextTick()
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       presentation.value = { type: 'floating' }
       await nextTick()
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
       expect(resizeHandles['top-left'].releasePointerCapture)
         .toHaveBeenCalledWith(1)
-      expect(overlay.effectiveGeometry.value).toBeNull()
-      expect(overlay.geometryStyle.value).toEqual({})
+      expect(frame.effectiveGeometry.value).toBeNull()
+      expect(frame.geometryStyle.value).toEqual({})
       expect(getGeometry()).toEqual({
         x: 280, y: 200, width: 100, height: 80
       })
@@ -673,10 +673,10 @@ describe('useOverlayGeometry', () => {
       dispatchResize('left', 'pointerdown')
       dispatchResize('left', 'pointermove', { clientX: 50 })
       await nextTick()
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       resizeOptions.value = null
       await nextTick()
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
       expect(resizeHandles.left.releasePointerCapture)
         .toHaveBeenCalledWith(1)
       expect(getGeometry()).toEqual({
@@ -698,11 +698,11 @@ describe('useOverlayGeometry', () => {
       await enableResize()
       dispatchResize('left', 'pointerdown')
       dispatchResize('left', 'pointermove', { clientX: 50 })
-      expect(overlay.resizing.value).toBe(true)
+      expect(frame.resizing.value).toBe(true)
       rendered.value = false
       await nextTick()
       expect(element.value).toBeNull()
-      expect(overlay.resizing.value).toBe(false)
+      expect(frame.resizing.value).toBe(false)
       expect(resizeHandles.left.releasePointerCapture)
         .toHaveBeenCalledWith(1)
     })

@@ -59,16 +59,16 @@ describe('layout interactions', () => {
     return host.querySelector(selector)
   }
 
-  function findOverlay (type) {
+  function findFloating (type) {
     return find(`.qe-${type}`)
   }
 
   function findHandle (type) {
-    return findOverlay(type).querySelector(type === 'window' ? '.qe-window-draggable' : '.qe-drag-handle')
+    return findFloating(type).querySelector(type === 'window' ? '.qe-window-draggable' : '.qe-drag-handle')
   }
 
   function getGeometry (type) {
-    const rect = findOverlay(type).getBoundingClientRect()
+    const rect = findFloating(type).getBoundingClientRect()
     const content = find('.qe-page-content').getBoundingClientRect()
     return {
       x: rect.left - content.left,
@@ -146,7 +146,7 @@ describe('layout interactions', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  async function mountOverlay (type) {
+  async function mountFloating (type) {
     await mount({
       windows: type === 'window' ? [createWindow()] : [],
       stickies: type === 'sticky' ? [createSticky()] : []
@@ -175,7 +175,7 @@ describe('layout interactions', () => {
 
   describe('native pointer capture', () => {
     it.each(['window', 'sticky'])('captures and releases the pointer on a %s', async type => {
-      await mountOverlay(type)
+      await mountFloating(type)
       const handle = findHandle(type)
       let pointerDown
       let pointerMove
@@ -223,7 +223,7 @@ describe('layout interactions', () => {
 
   describe('native movement', () => {
     it.each(['window', 'sticky'])('preserves %s position below the drag threshold', async type => {
-      await mountOverlay(type)
+      await mountFloating(type)
       const initial = getGeometry(type)
       const position = getHandlePosition(type)
       await press(type)
@@ -237,7 +237,7 @@ describe('layout interactions', () => {
       expect(getGeometry(type)).toEqual(initial)
     })
     it.each(['window', 'sticky'])('constrains native movement of a %s', async type => {
-      await mountOverlay(type)
+      await mountFloating(type)
       const initial = getGeometry(type)
       await press(type)
       try {
@@ -252,7 +252,7 @@ describe('layout interactions', () => {
       }
     })
     it.each(['window', 'sticky'])('stops moving a %s after releasing the pointer', async type => {
-      await mountOverlay(type)
+      await mountFloating(type)
       const position = getHandlePosition(type)
       await press(type)
       try {
@@ -273,27 +273,27 @@ describe('layout interactions', () => {
         windows: [createWindow()],
         stickies: [createSticky({ position: 'bottom-left' })]
       })
-      expect(globalThis.getComputedStyle(findOverlay('window')).zIndex).toBe('1')
-      expect(globalThis.getComputedStyle(findOverlay('sticky')).zIndex).toBe('2')
+      expect(globalThis.getComputedStyle(findFloating('window')).zIndex).toBe('1')
+      expect(globalThis.getComputedStyle(findFloating('sticky')).zIndex).toBe('2')
       await userEvent.click(find('[data-testid="widget"]'))
       await nextTick()
-      expect(globalThis.getComputedStyle(findOverlay('window')).zIndex).toBe('2')
-      expect(globalThis.getComputedStyle(findOverlay('sticky')).zIndex).toBe('1')
+      expect(globalThis.getComputedStyle(findFloating('window')).zIndex).toBe('2')
+      expect(globalThis.getComputedStyle(findFloating('sticky')).zIndex).toBe('1')
       await userEvent.click(find('[data-testid="sticky"]'))
       await nextTick()
-      expect(globalThis.getComputedStyle(findOverlay('window')).zIndex).toBe('1')
-      expect(globalThis.getComputedStyle(findOverlay('sticky')).zIndex).toBe('2')
+      expect(globalThis.getComputedStyle(findFloating('window')).zIndex).toBe('1')
+      expect(globalThis.getComputedStyle(findFloating('sticky')).zIndex).toBe('2')
     })
     it('focuses a window when starting to drag it', async () => {
       await mount({
         windows: [createWindow()],
         stickies: [createSticky({ position: 'bottom-left' })]
       })
-      expect(globalThis.getComputedStyle(findOverlay('window')).zIndex).toBe('1')
+      expect(globalThis.getComputedStyle(findFloating('window')).zIndex).toBe('1')
       await press('window')
       try {
-        expect(globalThis.getComputedStyle(findOverlay('window')).zIndex).toBe('2')
-        expect(globalThis.getComputedStyle(findOverlay('sticky')).zIndex).toBe('1')
+        expect(globalThis.getComputedStyle(findFloating('window')).zIndex).toBe('2')
+        expect(globalThis.getComputedStyle(findFloating('sticky')).zIndex).toBe('1')
       } finally {
         await release()
       }

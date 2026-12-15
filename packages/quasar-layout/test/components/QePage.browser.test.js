@@ -288,7 +288,7 @@ describe('QePage', () => {
     })
   })
 
-  describe('overlays', () => {
+  describe('floating elements', () => {
     it('does not reserve space for floating windows', async () => {
       await mount({
         windows: [

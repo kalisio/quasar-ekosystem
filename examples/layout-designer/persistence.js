@@ -61,10 +61,10 @@ function addQuickActions (configuration) {
   if (stickies.some(sticky => sticky.id === 'quick-actions')) return
 
   const defaults = initialLayout.page.stickies.find(sticky => sticky.id === 'quick-actions')
-  const overlays = [...(page.windows ?? []), ...stickies]
+  const floatingElements = [...(page.windows ?? []), ...stickies]
   const quickActions = { ...defaults }
-  if (overlays.some(overlay => Object.hasOwn(overlay, 'zIndex'))) {
-    quickActions.zIndex = overlays.length + 1
+  if (floatingElements.some(element => Object.hasOwn(element, 'zIndex'))) {
+    quickActions.zIndex = floatingElements.length + 1
   }
   stickies.push(quickActions)
 }
