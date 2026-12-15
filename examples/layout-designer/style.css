@@ -85,15 +85,6 @@
   pointer-events: auto;
 }
 
-.designer-fab-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .counter-widget {
   padding: 10px 12px;
 }

@@ -1,3 +1,8 @@
+/* Hide a sticky or FAB frame whose hosted component renders no element, such as an empty window dock. */
+.qe-sticky:not(:has(> :not(.qe-drag-handle))) {
+  display: none;
+}
+
 .qe-drag-handle {
   display: flex;
   align-items: center;

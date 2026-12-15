@@ -14,7 +14,7 @@ const toolboxWidgets = [
 ]
 
 export const initialLayout = {
-  designerVersion: 2,
+  designerVersion: 4,
   view: 'hHh LpR fFf',
   header: { component: 'Header' },
   footer: { component: 'Footer' },
@@ -83,16 +83,6 @@ export const initialLayout = {
     ],
     stickies: [
       {
-        id: 'window-dock',
-        component: 'QeWindowDock',
-        presentation: {
-          position: 'bottom',
-          offset: [0, 12],
-          draggable: true,
-          alwaysOnTop: true
-        }
-      },
-      {
         id: 'drag-note',
         component: 'StickyNote',
         props: { label: 'Drag this sticky' },
@@ -117,10 +107,21 @@ export const initialLayout = {
     ],
     fabs: [
       {
+        id: 'window-dock',
+        component: 'QeWindowDock',
+        presentation: {
+          position: 'bottom',
+          offset: [0, 12],
+          draggable: true,
+          alwaysOnTop: true
+        }
+      },
+      {
         id: 'quick-actions',
         component: 'QuickActions',
         presentation: {
           offset: [16, 16],
+          orientation: 'horizontal',
           alwaysOnTop: true,
           draggable: true,
           class: 'designer-quick-actions-fab'

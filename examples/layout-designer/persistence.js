@@ -54,15 +54,24 @@ function updateExampleComponents (configuration) {
   }
 }
 
-// Older snapshots host the quick actions in a sticky or do not have them at all.
-function updateQuickActions (configuration) {
+// Older snapshots host the window dock and the quick actions in stickies, lack the quick actions,
+// or configure them without an orientation.
+function updateFabs (configuration) {
   if (is.nil(configuration) || configuration.designerVersion === initialLayout.designerVersion) return
   configuration.designerVersion = initialLayout.designerVersion
   const page = configuration.page ??= {}
-  const stickies = (page.stickies ?? []).filter(sticky => sticky.id !== 'quick-actions')
   const fabs = page.fabs ?? []
+  // The dock keeps its saved state, the quick actions take the current defaults.
+  const dock = (page.stickies ?? []).find(sticky => sticky.id === 'window-dock')
+  if (dock) {
+    if (dock.props) delete dock.props.mode
+    fabs.unshift(dock)
+  }
+  const stickies = (page.stickies ?? []).filter(sticky => !is.oneOf(sticky.id, ['window-dock', 'quick-actions']))
   const floatingElements = [...(page.windows ?? []), ...stickies, ...fabs]
   const quickActions = { ...initialLayout.page.fabs.find(fab => fab.id === 'quick-actions') }
+  const savedQuickActions = fabs.find(fab => fab.id === 'quick-actions')
+  if (savedQuickActions) savedQuickActions.presentation = quickActions.presentation
   // Keep the persisted stacking order contiguous once the sticky is removed.
   if (floatingElements.some(element => has.key(element, 'zIndex'))) {
     floatingElements.sort((first, second) => first.zIndex - second.zIndex)
@@ -77,12 +86,12 @@ function loadConfiguration () {
   const key = restoringSavedLayout ? savedKey : currentKey
   const configuration = JSON.parse(globalThis.localStorage.getItem(key))
   updateExampleComponents(configuration)
-  updateQuickActions(configuration)
+  updateFabs(configuration)
   const footerStyle = configuration?.footer?.presentation?.style
   if (configuration?.footer?.component === 'Footer' && footerStyle?.backgroundColor === '#17253b') {
     delete footerStyle.backgroundColor
   }
-  const dock = configuration?.page?.stickies?.find(sticky => sticky.id === 'window-dock' && sticky.component === 'QeWindowDock')
+  const dock = configuration?.page?.fabs?.find(fab => fab.id === 'window-dock' && fab.component === 'QeWindowDock')
   const dockStyle = dock?.presentation?.style
   // Older Designer snapshots painted the entire sticky behind the dock.
   if (dockStyle?.['--qe-sticky-background'] === 'var(--designer-surface)') {

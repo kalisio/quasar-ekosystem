@@ -179,7 +179,7 @@ const navigation = { orientation: 'auto', props: { dense: true, activeColor: 'pr
 
 A sticky positions its hosted component in the workspace. Its default surface is transparent with no border, corner rounding, or shadow. Set the sticky CSS custom properties with the [theme runtime](./runtime/theme.md) or locally through `presentation.style` to style the container.
 
-Stickies default to `draggable: false`, `dragHandle: 'auto'`, and `alwaysOnTop: false`. Set `draggable: true` to enable the grip. Each responsive presentation can set its own handle mode.
+Stickies default to `draggable: false`, `dragHandle: 'auto'`, and `alwaysOnTop: false`. Set `draggable: true` to enable the grip. Each responsive presentation can set its own handle mode. A sticky or FAB whose hosted component renders no element is hidden, including its grip.
 
 | Mode | Visibility |
 | --- | --- |
@@ -210,12 +210,47 @@ const presentation = { position: 'bottom-right', offset: [16, 16], draggable: tr
 
 A FAB hosts a component that renders a [QFab](https://quasar.dev/vue-components/floating-action-button) and its actions. It takes the same options and handle modes as a [sticky](#sticky-presentation), but its frame never clips the hosted content, so actions can open past the FAB edges. The workspace still clips anything beyond its own edges, so open the actions toward the workspace.
 
+The FAB works out where its actions should open from its orientation and the position of its center in the workspace, and updates it when the FAB moves or the workspace resizes. It passes the result to the hosted component as the `direction` and `vertical-actions-align` props, named after the [QFab](https://quasar.dev/vue-components/floating-action-button) props, so the component can bind them to its `q-fab`. Props configured on the FAB take precedence.
+
+| Orientation | `direction` | `vertical-actions-align` |
+| --- | --- | --- |
+| `vertical` | `down` in the upper half, `up` in the lower half | `left`, `center` or `right` in the left, middle or right third |
+| `horizontal` | `right` in the left half, `left` in the right half | `center` |
+
+Horizontal actions should show their icon only, with `hide-label` and their label as tooltip, since a row of labels quickly becomes unreadable.
+
+### Options
+
+Besides the [sticky options](#sticky-presentation):
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `orientation` | `string` | No | `'vertical'` | `'vertical'` lists the actions above or below the FAB, `'horizontal'` beside it. |
+
 ### Examples
 
 ```js
 const fab = {
   id: 'quick-actions',
   component: 'QuickActions',
-  presentation: { position: 'bottom-right', offset: [16, 16], draggable: true, alwaysOnTop: true }
+  presentation: { position: 'bottom-right', offset: [16, 16], orientation: 'horizontal', draggable: true, alwaysOnTop: true }
 }
+```
+
+```vue
+<template>
+  <q-fab icon="bolt" label="Quick actions" hide-label :direction="direction" :vertical-actions-align="verticalActionsAlign">
+    <q-fab-action icon="dark_mode" label="Toggle dark mode" :hide-label="horizontal" @click="$q.dark.toggle()">
+      <q-tooltip v-if="horizontal">Toggle dark mode</q-tooltip>
+    </q-fab-action>
+  </q-fab>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
+
+const props = defineProps({ direction: String, verticalActionsAlign: String })
+const horizontal = computed(() => is.oneOf(props.direction, ['left', 'right']))
+</script>
 ```

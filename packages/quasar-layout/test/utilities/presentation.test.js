@@ -9,11 +9,11 @@ describe('presentation bindings', () => {
     expect(presentation.style.width).toBe('10px')
   })
 
-  it('reserves the drawer prefix and only the exact dock width variable', () => {
+  it('reserves only the drawer prefix among custom properties', () => {
     expect(filterStyle([
-      '--q-drawer-width: 1px; --qe-window-dock-width: 2px; --qe-window-dock-width-extra: 3px',
+      '--q-drawer-width: 1px; --qe-window-dock-width: 2px',
       { WebkitTransform: 'none', marginInlineStart: '4px', '--Q-drawer-width': '5px' }
-    ])).toEqual({ '--qe-window-dock-width-extra': '3px', '--Q-drawer-width': '5px' })
+    ])).toEqual({ '--qe-window-dock-width': '2px', '--Q-drawer-width': '5px' })
   })
 
   it('distinguishes nested class conditions from CSS fallback lists', () => {

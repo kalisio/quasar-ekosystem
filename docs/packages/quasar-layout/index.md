@@ -9,7 +9,7 @@ _An extended Quasar layout for Kalisio applications_
 
 ## Overview
 
-[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./configuration.md#widget-navigation). Stickies keep tools such as [QeWindowDock](./components/QeWindowDock.md) within reach as the page scrolls. [FABs](./configuration.md#fab-presentation) host floating action buttons whose actions can open past their frame.
+[QeLayout](./components/QeLayout.md) renders a Quasar layout from a [configuration](./configuration.md). Register Vue components by name for the page, header, footer and drawers. Windows group widgets in a [horizontal bar or vertical rail](./configuration.md#widget-navigation). Stickies keep tools within reach as the page scrolls. [FABs](./configuration.md#fab-presentation) host floating action buttons, such as [QeWindowDock](./components/QeWindowDock.md), whose actions can open past their frame.
 
 The [layout runtime](./runtime/layout.md) manages visibility, focus, widget selection and optional persistence. Use [screen settings](./runtime/screen.md) to switch presentations with the viewport and [container breakpoints](./composables/use-breakpoint.md) to adapt each widget to its available space.
 
@@ -101,10 +101,10 @@ For a larger example, see [Layout Designer](https://github.com/kalisio/quasar-ek
 
 ### Keeping a dock above windows
 
-Import `QeWindowDock` from `@kalisio/quasar-layout`, register it with `app.component('QeWindowDock', QeWindowDock)` and include this descriptor in `page.stickies` when configuring the layout.
+Import `QeWindowDock` from `@kalisio/quasar-layout`, register it with `app.component('QeWindowDock', QeWindowDock)` and include this descriptor in `page.fabs` when configuring the layout.
 
 ```js
-const sticky = {
+const fab = {
   id: 'window-dock',
   component: 'QeWindowDock',
   presentation: {

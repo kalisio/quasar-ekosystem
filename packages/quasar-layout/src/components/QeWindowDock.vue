@@ -1,22 +1,16 @@
 <template>
+  <!-- Render nothing when hidden so that the hosting FAB frame hides as well. -->
   <fieldset
-    v-show="!hidden"
+    v-if="!hidden"
     class="qe-window-dock"
-    :style="{ '--qe-window-dock-width': `${nominalWidth}px` }"
-    :class="{
-      'qe-window-dock--hidden': hidden,
-      'qe-window-dock--vertical': !collapsible && vertical,
-      'qe-window-dock--collapsible': collapsible
-    }"
     aria-label="Minimized windows"
   >
-    <span v-if="is.string(width) && !hidden && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
+    <span v-if="is.string(width) && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
       <span :style="{ display: 'block', width: `${availableWidth}px` }">
         <span ref="measurement" class="qe-window-dock-measure-target" :style="{ width }" />
       </span>
     </span>
     <q-fab
-      v-if="collapsible"
       ref="fab"
       v-model="open"
       class="qe-window-dock-fab"
@@ -35,6 +29,7 @@
           <path d="M4.5 3H8.5A1.5 1.5 0 0 1 10 4.5V8.5A1.5 1.5 0 0 1 8.5 10H4.5A1.5 1.5 0 0 1 3 8.5V4.5A1.5 1.5 0 0 1 4.5 3ZM15.5 3H19.5A1.5 1.5 0 0 1 21 4.5V8.5A1.5 1.5 0 0 1 19.5 10H15.5A1.5 1.5 0 0 1 14 8.5V4.5A1.5 1.5 0 0 1 15.5 3ZM4.5 14H8.5A1.5 1.5 0 0 1 10 15.5V19.5A1.5 1.5 0 0 1 8.5 21H4.5A1.5 1.5 0 0 1 3 19.5V15.5A1.5 1.5 0 0 1 4.5 14ZM15.5 14H19.5A1.5 1.5 0 0 1 21 15.5V19.5A1.5 1.5 0 0 1 19.5 21H15.5A1.5 1.5 0 0 1 14 19.5V15.5A1.5 1.5 0 0 1 15.5 14Z" />
         </svg>
       </template>
+      <!-- QFab has no badge slot, its tooltip slot renders inside the trigger. -->
       <template #tooltip>
         <q-badge floating class="qe-window-dock-badge" :label="windows.length" aria-hidden="true" />
       </template>
@@ -46,54 +41,41 @@
         padding="4px 8px"
         label-class="qe-window-dock-label"
         :icon="window.icon"
-        :label="window.label ?? window.id"
-        :aria-label="`Restore ${window.label ?? window.id}`"
+        :label="actionLabel(window)"
+        :aria-label="`Restore ${windowTitle(window)}`"
         @click="restoreWindow(window.id)"
       >
-        <q-tooltip v-if="open">{{ window.label ?? window.id }}</q-tooltip>
+        <q-tooltip v-if="open">{{ windowTitle(window) }}</q-tooltip>
       </q-fab-action>
-      <span v-if="!hideIfEmpty && !windows.length" class="qe-window-dock-empty">No minimized windows</span>
+      <span v-if="is.emptyArray(windows)" class="qe-window-dock-empty">No minimized windows</span>
     </q-fab>
-    <template v-else>
-      <q-btn
-        v-for="window in windows"
-        :key="window.id"
-        class="qe-window-dock-button"
-        outline
-        dense
-        no-caps
-        :icon="window.icon"
-        :aria-label="`Restore ${window.label ?? window.id}`"
-        @click="restoreWindow(window.id)"
-      >
-        <span class="qe-window-dock-label">{{ window.label ?? window.id }}</span>
-        <q-tooltip>{{ window.label ?? window.id }}</q-tooltip>
-      </q-btn>
-      <span v-if="!hideIfEmpty && !windows.length" class="qe-window-dock-empty">No minimized windows</span>
-    </template>
   </fieldset>
 </template>
 
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
-import { is } from '@kalisio/common-core/predicates'
-import { QBadge, QBtn, QFab, QFabAction, QTooltip, useQuasar } from 'quasar'
+import { assert, is } from '@kalisio/common-core/predicates'
+import { string } from '@kalisio/common-core/utilities'
+import { QBadge, QFab, QFabAction, QTooltip, useQuasar } from 'quasar'
 import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
+import { getFab } from '../runtime/fab.js'
 import { WORKSPACE_KEY } from '../composables/use-workspace.js'
 
 // Data
 const $q = useQuasar()
 const layout = getLayout()
 const workspace = inject(WORKSPACE_KEY, null)
+const host = getFab()
+assert.that(host, is.defined, 'QeWindowDock must be hosted in a QeFab')
+const fab = ref(null)
+const open = ref(false)
+const actionBounds = ref({})
+const measurement = ref(null)
+const measuredWidth = ref(240)
 
 // Props
 const props = defineProps({
-  mode: {
-    type: String,
-    default: 'collapsible',
-    validator: value => is.oneOf(value, ['expanded', 'collapsible'])
-  },
   width: {
     type: [Number, String],
     validator: value => is.nonEmptyString(value) || is.positive(value)
@@ -101,6 +83,17 @@ const props = defineProps({
   hideIfEmpty: {
     type: Boolean,
     default: true
+  },
+  // Provided by the hosting QeFab from its orientation and its position in the workspace.
+  direction: {
+    type: String,
+    default: 'up',
+    validator: value => is.oneOf(value, ['up', 'down', 'left', 'right'])
+  },
+  verticalActionsAlign: {
+    type: String,
+    default: 'center',
+    validator: value => is.oneOf(value, ['left', 'center', 'right'])
   }
 })
 
@@ -117,77 +110,15 @@ const availableWidth = computed(previous => {
   const width = workspace?.contentBounds.value.width ?? $q.screen.width
   return width > 0 ? width : previous ?? 0
 })
-const collapsible = computed(() => props.mode === 'collapsible')
-const fab = ref(null)
-const open = ref(false)
-const direction = ref('up')
-const actionBounds = ref({})
-const measurement = ref(null)
-const measuredWidth = ref(240)
 const nominalWidth = computed(() => is.string(props.width) ? measuredWidth.value : props.width ?? 240)
-const vertical = computed(() => {
-  const count = windows.value.length
-  if (count === 0 || availableWidth.value === 0) return false
-  const requiredWidth = count * nominalWidth.value + (count - 1) * 4 + 8
-  return requiredWidth > availableWidth.value
+const horizontal = computed(() => is.oneOf(props.direction, ['left', 'right']))
+
+// Watch
+watch(hidden, isHidden => {
+  if (isHidden) open.value = false
 })
-
-function positionActions () {
-  const element = fab.value?.$el
-  if (!open.value || !element) return
-  const anchor = element.getBoundingClientRect()
-  const dock = element.closest('.qe-sticky')?.getBoundingClientRect() ?? anchor
-  const bounds = workspace?.content.value?.getBoundingClientRect()
-  const viewport = document.documentElement
-  const left = Math.max(bounds?.left ?? 0, 0)
-  const right = Math.min(bounds?.right ?? viewport.clientWidth, viewport.clientWidth)
-  const top = Math.max(bounds?.top ?? 0, 0)
-  const bottom = Math.min(bounds?.bottom ?? viewport.clientHeight, viewport.clientHeight)
-  if (!anchor.width || !anchor.height || anchor.right <= left || anchor.left >= right ||
-    anchor.bottom <= top || anchor.top >= bottom || right <= left || bottom <= top) {
-    open.value = false
-    return
-  }
-
-  const gap = 12
-  const upperEdge = Math.min(anchor.top - gap, dock.top)
-  const lowerEdge = Math.max(anchor.bottom + gap, dock.bottom)
-  const above = Math.max(0, upperEdge - top)
-  const below = Math.max(0, bottom - lowerEdge)
-  const upward = above > below
-  const start = Math.max(anchor.left, left)
-  const end = Math.min(anchor.right, right)
-  const alignRight = end - left > right - start
-  const available = alignRight ? end - left : right - start
-  const maxWidth = is.nil(props.width) ? available : Math.min(nominalWidth.value, available)
-  direction.value = upward ? 'up' : 'down'
-  actionBounds.value = {
-    '--qe-dock-actions-max-width': `${maxWidth}px`,
-    '--qe-dock-actions-left': alignRight ? 'auto' : `${start - anchor.left}px`,
-    '--qe-dock-actions-right': alignRight ? `${anchor.right - end}px` : 'auto',
-    '--qe-dock-actions-align': alignRight ? 'flex-end' : 'flex-start',
-    '--qe-dock-actions-gap': `${upward ? anchor.bottom - upperEdge : lowerEdge - anchor.top}px`,
-    '--qe-dock-actions-height': `${upward ? above : below}px`
-  }
-}
-
-function dismissOnEscape (event) {
-  if (!open.value) return
-  event.preventDefault()
-  event.stopPropagation()
-  open.value = false
-  fab.value.$el.querySelector('button').focus({ preventScroll: true })
-}
-
-function restoreWindow (id) {
-  layout.restore(`page.windows.${id}`)
-}
-
-watch([hidden, collapsible], ([isHidden, isCollapsible]) => {
-  if (isHidden || !isCollapsible) open.value = false
-})
-watch([nominalWidth, () => workspace?.contentBounds.value], positionActions, { flush: 'post' })
-
+watch([nominalWidth, () => workspace?.contentBounds.value, () => props.direction, () => props.verticalActionsAlign],
+  positionActions, { flush: 'post' })
 watch(open, (isOpen, previous, onCleanup) => {
   if (!isOpen) return
   positionActions()
@@ -208,18 +139,18 @@ watch(open, (isOpen, previous, onCleanup) => {
   globalThis.addEventListener('scroll', repositionOnScroll, options)
   const observer = is.function(globalThis.ResizeObserver) ? new globalThis.ResizeObserver(positionActions) : null
   if (fab.value) observer?.observe(fab.value.$el)
-  const sticky = fab.value?.$el.closest('.qe-sticky')
-  const positionObserver = sticky && is.function(globalThis.MutationObserver)
+  // Follow the FAB frame when its position changes while the actions are open.
+  const frame = host.element.value
+  const positionObserver = frame && is.function(globalThis.MutationObserver)
     ? new globalThis.MutationObserver(positionActions)
     : null
-  positionObserver?.observe(sticky, { attributes: true, attributeFilter: ['style'] })
+  positionObserver?.observe(frame, { attributes: true, attributeFilter: ['style'] })
   onCleanup(() => {
     listeners.abort()
     observer?.disconnect()
     positionObserver?.disconnect()
   })
 }, { flush: 'post' })
-
 watch(measurement, (element, previous, onCleanup) => {
   if (!element) return
   const update = width => {
@@ -242,40 +173,93 @@ watch(measurement, (element, previous, onCleanup) => {
     globalThis.cancelAnimationFrame(frame)
   })
 }, { flush: 'post' })
+
+// Functions
+function positionActions () {
+  const element = fab.value?.$el
+  if (!open.value || !element) return
+  const anchor = element.getBoundingClientRect()
+  // Open beyond the whole FAB frame so that the actions never cover its drag handle.
+  const dock = host.element.value?.getBoundingClientRect() ?? anchor
+  const bounds = workspace?.content.value?.getBoundingClientRect()
+  const viewport = document.documentElement
+  const left = Math.max(bounds?.left ?? 0, 0)
+  const right = Math.min(bounds?.right ?? viewport.clientWidth, viewport.clientWidth)
+  const top = Math.max(bounds?.top ?? 0, 0)
+  const bottom = Math.min(bounds?.bottom ?? viewport.clientHeight, viewport.clientHeight)
+  if (!anchor.width || !anchor.height || anchor.right <= left || anchor.left >= right ||
+    anchor.bottom <= top || anchor.top >= bottom || right <= left || bottom <= top) {
+    open.value = false
+    return
+  }
+
+  const gap = 12
+  if (horizontal.value) {
+    const rightward = props.direction === 'right'
+    const edge = rightward ? Math.max(anchor.right + gap, dock.right) : Math.min(anchor.left - gap, dock.left)
+    actionBounds.value = {
+      '--qe-dock-actions-max-width': `${Math.max(0, rightward ? right - edge : edge - left)}px`,
+      '--qe-dock-actions-gap': `${rightward ? edge - anchor.left : anchor.right - edge}px`
+    }
+    return
+  }
+  const upward = props.direction !== 'down'
+  const align = props.verticalActionsAlign
+  const upperEdge = Math.min(anchor.top - gap, dock.top)
+  const lowerEdge = Math.max(anchor.bottom + gap, dock.bottom)
+  const above = Math.max(0, upperEdge - top)
+  const below = Math.max(0, bottom - lowerEdge)
+  const start = Math.max(anchor.left, left)
+  const end = Math.min(anchor.right, right)
+  const middle = anchor.left + anchor.width / 2
+  const available = {
+    left: right - start,
+    center: 2 * Math.max(0, Math.min(middle - left, right - middle)),
+    right: end - left
+  }[align]
+  const maxWidth = is.nil(props.width) ? available : Math.min(nominalWidth.value, available)
+  actionBounds.value = {
+    '--qe-dock-actions-max-width': `${maxWidth}px`,
+    '--qe-dock-actions-left': { left: `${start - anchor.left}px`, center: '50%', right: 'auto' }[align],
+    '--qe-dock-actions-right': align === 'right' ? `${anchor.right - end}px` : 'auto',
+    '--qe-dock-actions-shift': align === 'center' ? '-50%' : '0',
+    '--qe-dock-actions-align': { left: 'flex-start', center: 'center', right: 'flex-end' }[align],
+    '--qe-dock-actions-gap': `${upward ? anchor.bottom - upperEdge : lowerEdge - anchor.top}px`,
+    '--qe-dock-actions-height': `${upward ? above : below}px`
+  }
+}
+
+function windowTitle (window) {
+  return window.label ?? window.id
+}
+
+// Horizontal actions show the window icon, or the title initials, with the title as tooltip.
+function actionLabel (window) {
+  if (!horizontal.value) return windowTitle(window)
+  return window.icon ? undefined : string.initials(String(windowTitle(window)), { max: 2 }) || string.initials(window.id, { max: 2 })
+}
+
+function dismissOnEscape (event) {
+  if (!open.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  open.value = false
+  fab.value.$el.querySelector('button').focus({ preventScroll: true })
+}
+
+function restoreWindow (id) {
+  layout.restore(`page.windows.${id}`)
+}
 </script>
 
 <style scoped>
-:global(.qe-sticky:has(> .qe-window-dock--hidden)) {
-  display: none;
-}
-
 .qe-window-dock {
   display: flex;
-  flex-wrap: nowrap;
   box-sizing: border-box;
   width: max-content;
   min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
-  gap: 4px;
   margin: 0;
   border: 0;
-  padding: 4px;
-  overflow: auto;
-}
-
-.qe-window-dock--vertical {
-  flex-direction: column;
-  width: var(--qe-window-dock-width);
-}
-
-:global(.qe-sticky:has(> .qe-window-dock.qe-window-dock--collapsible)),
-.qe-window-dock--collapsible {
-  overflow: visible;
-}
-
-.qe-window-dock--collapsible {
   padding: 6px;
 }
 
@@ -324,17 +308,22 @@ watch(measurement, (element, previous, onCleanup) => {
 
 /* QFab animates the direct action children. Constrain its own action strip. */
 .qe-window-dock-fab :deep(.q-fab__actions) {
-  left: var(--qe-dock-actions-left, 0);
-  right: var(--qe-dock-actions-right, auto);
   width: max-content;
   max-width: var(--qe-dock-actions-max-width, 0);
-  max-height: var(--qe-dock-actions-height, 0);
   margin: 0;
   gap: 8px;
-  align-items: var(--qe-dock-actions-align, flex-start);
   justify-content: flex-start;
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+.qe-window-dock-fab :deep(.q-fab__actions--up),
+.qe-window-dock-fab :deep(.q-fab__actions--down) {
+  left: var(--qe-dock-actions-left, 0);
+  right: var(--qe-dock-actions-right, auto);
+  translate: var(--qe-dock-actions-shift, 0) 0;
+  max-height: var(--qe-dock-actions-height, 0);
+  align-items: var(--qe-dock-actions-align, flex-start);
 }
 
 .qe-window-dock-fab :deep(.q-fab__actions--up) {
@@ -343,6 +332,19 @@ watch(measurement, (element, previous, onCleanup) => {
 
 .qe-window-dock-fab :deep(.q-fab__actions--down) {
   top: var(--qe-dock-actions-gap, 100%);
+}
+
+.qe-window-dock-fab :deep(.q-fab__actions--left) {
+  right: var(--qe-dock-actions-gap, 100%);
+}
+
+.qe-window-dock-fab :deep(.q-fab__actions--right) {
+  left: var(--qe-dock-actions-gap, 100%);
+}
+
+.qe-window-dock-fab :deep(.q-fab__actions--left.q-fab__actions--opened),
+.qe-window-dock-fab :deep(.q-fab__actions--right.q-fab__actions--opened) {
+  overflow: auto hidden;
 }
 
 .qe-window-dock-fab :deep(.q-fab__actions--opened) {
@@ -384,14 +386,9 @@ watch(measurement, (element, previous, onCleanup) => {
 
 .qe-window-dock-button {
   flex: 0 0 auto;
-  width: var(--qe-window-dock-width);
   min-width: 0;
   max-width: 100%;
   padding-inline: 8px;
-}
-
-.qe-window-dock--vertical .qe-window-dock-button {
-  width: 100%;
 }
 
 .qe-window-dock-button :deep(.q-btn__content) {
@@ -404,7 +401,6 @@ watch(measurement, (element, previous, onCleanup) => {
   flex-shrink: 0;
 }
 
-.qe-window-dock-label,
 .qe-window-dock-fab :deep(.qe-window-dock-label),
 .qe-window-dock-empty {
   min-width: 0;

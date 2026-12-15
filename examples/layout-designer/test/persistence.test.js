@@ -41,12 +41,12 @@ test('the designer keeps the current layout separate from the saved snapshot', {
       configuration.footer.presentation.style = { backgroundColor: '#17253b' }
       configuration.drawers.left.component = 'DrawerControls'
       configuration.drawers.right.component = 'StateInspector'
-      const dock = configuration.page.stickies.find(sticky => sticky.id === 'window-dock')
+      const dock = configuration.page.fabs.find(fab => fab.id === 'window-dock')
       dock.presentation.style = {
         '--qe-sticky-background': 'var(--designer-surface)',
         '--qe-window-dock-trigger-color': '#fff'
       }
-      // Version 1 snapshots host the quick actions in a sticky.
+      // Version 1 snapshots host the window dock and the quick actions in stickies.
       configuration.designerVersion = 1
       configuration.page.stickies.push(...configuration.page.fabs)
       delete configuration.page.fabs
@@ -56,6 +56,7 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     await trigger.waitFor()
     await page.locator('.qe-fab').getByRole('button', { name: 'Quick actions', exact: true }).waitFor()
     assert.equal(await button('Quick actions').count(), 1)
+    assert.equal(await page.locator('.qe-fab').filter({ has: dock }).count(), 1)
     const dockSticky = page.locator('.qe-sticky').filter({ has: dock })
     assert.equal(await dockSticky.evaluate(element => globalThis.getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)')
     assert.equal(await notifications.count(), 0)
@@ -70,7 +71,7 @@ test('the designer keeps the current layout separate from the saved snapshot', {
     assert.equal(footer.presentation.style.backgroundColor, undefined)
     assert.equal(drawers.left.component, 'LeftDrawer')
     assert.equal(drawers.right.component, 'RightDrawer')
-    assert.deepEqual(savedPage.stickies.find(sticky => sticky.id === 'window-dock').presentation.style,
+    assert.deepEqual(savedPage.fabs.find(fab => fab.id === 'window-dock').presentation.style,
       { '--qe-window-dock-trigger-color': '#fff' })
     await trigger.click()
     await list.getByRole('button', { name: `Restore ${deployments.label}` }).click()
@@ -118,8 +119,8 @@ test('the designer keeps the current layout separate from the saved snapshot', {
         sticky.bottom <= Math.min(content.bottom, globalThis.innerHeight)
     })
 
-    const requestedGeometry = async () => JSON.parse(await current()).page.stickies
-      .find(sticky => sticky.id === 'window-dock').requestedGeometry
+    const requestedGeometry = async () => JSON.parse(await current()).page.fabs
+      .find(fab => fab.id === 'window-dock').requestedGeometry
     const requested = await requestedGeometry()
     const closedBounds = await trigger.boundingBox()
     await trigger.click()

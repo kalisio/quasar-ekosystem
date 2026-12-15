@@ -11,7 +11,7 @@ Set optional `class` and `style` fields on the [presentation](./configuration.md
 - `class` accepts a string, a class-to-condition object, or an array of these values.
 - `style` accepts a CSS declaration string, a property-to-value object, or an array of these values. Object keys can use camelCase, kebab-case or CSS custom property names. Property values can be strings, finite numbers, or arrays of fallback strings or numbers.
 - Both bindings accept nested arrays, with `null` and `false` as empty entries. Class conditions accept nested JSON values. A style property can also be `null`. Configuration rejects cycles before copying the layout. Responsive profiles carry their own bindings. The active profile replaces the desktop presentation when present and falls back to desktop when absent. Saving and loading a layout preserves the bindings in every profile.
-- The layout reserves inline properties for positioning, sizing, stacking, grid and flex placement, visibility, transforms, and related behavior. Those declarations are filtered from `presentation.style`, including shorthands and declarations marked `!important`. The filter also reserves custom properties starting with `--q-drawer-` and the exact name `--qe-window-dock-width` on all elements. Set geometry using presentation fields such as `width`, `height`, `placement` and `alwaysOnTop`. Classes follow the normal CSS cascade, so keep geometry rules out of theme classes.
+- The layout reserves inline properties for positioning, sizing, stacking, grid and flex placement, visibility, transforms, and related behavior. Those declarations are filtered from `presentation.style`, including shorthands and declarations marked `!important`. The filter also reserves custom properties starting with `--q-drawer-` on all elements. Set geometry using presentation fields such as `width`, `height`, `placement` and `alwaysOnTop`. Classes follow the normal CSS cascade, so keep geometry rules out of theme classes.
 
 ```js
 const presentation = {
@@ -45,13 +45,13 @@ const presentation = {
 | FAB | `qe-fab`, with `qe-sticky` and `qe-sticky--unclipped` on the same element. FABs use the sticky custom properties. |
 | Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle) |
 | Resize handles | `qe-resize-handle` and `qe-resize-{direction}`, where direction is `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
-| Window dock | `qe-window-dock`, `qe-window-dock--collapsible`, `qe-window-dock-fab`, `qe-window-dock-badge`, `qe-window-dock-action`, `qe-window-dock--vertical`, `qe-window-dock--hidden`, `qe-window-dock-button`, `qe-window-dock-label`, `qe-window-dock-empty` |
+| Window dock | `qe-window-dock`, `qe-window-dock-fab`, `qe-window-dock-badge`, `qe-window-dock-action`, `qe-window-dock-button`, `qe-window-dock-label`, `qe-window-dock-empty` |
 
 ## CSS custom properties
 
 Set custom properties globally on `:root`, on a layout ancestor for one layout, or on an element through its presentation. CSS inheritance carries the value to the relevant parts. Use `.body--dark` to define dark-mode overrides. Header, footer and drawer retain Quasar's defaults and can be styled through their presentation bindings or public classes. Quasar popup menus and tooltips can render outside the layout tree, so style those using Quasar's APIs or application-level CSS.
 
-Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons, paired defaults list expanded mode first and collapsible mode second.
+Use [getTheme](./runtime/theme.md) to set variables at runtime.
 
 | Name | Default | Description |
 | --- | --- | --- |
@@ -87,13 +87,13 @@ Use [getTheme](./runtime/theme.md) to set variables at runtime. For dock buttons
 | `--qe-drag-handle-opacity` | `0.3` | Drag handle opacity. |
 | `--qe-drag-handle-active-opacity` | `0.7` | Grip opacity on hover or during dragging. |
 | `--qe-window-dock-color` | `inherit` | Window dock color. |
-| `--qe-window-dock-background` | `transparent` | Window dock background. |
-| `--qe-window-dock-border` | `none` | Window dock border. |
-| `--qe-window-dock-radius` | `0` | Window dock radius. |
-| `--qe-window-dock-shadow` | `none` | Window dock shadow. |
-| `--qe-window-dock-button-color` | `inherit / dock color or trigger color` | Window dock button color. |
-| `--qe-window-dock-button-background` | `transparent / trigger background` | Window dock button background. |
-| `--qe-window-dock-button-border` | `1px solid currentColor / none` | Window dock button border. |
+| `--qe-window-dock-background` | `transparent` | Background of the open dock list. |
+| `--qe-window-dock-border` | `none` | Border of the open dock list. |
+| `--qe-window-dock-radius` | `0` | Radius of the open dock list. |
+| `--qe-window-dock-shadow` | `none` | Shadow of the open dock list. |
+| `--qe-window-dock-button-color` | Dock color, then trigger color | Dock action color. |
+| `--qe-window-dock-button-background` | Trigger background | Dock action background. |
+| `--qe-window-dock-button-border` | `none` | Dock action border. |
 | `--qe-window-dock-empty-font-size` | `0.75rem` | Window dock empty font size. |
 | `--qe-window-dock-trigger-background` | `#26394d` | Window dock trigger background. |
 | `--qe-window-dock-trigger-color` | `white` | Window dock trigger color. |

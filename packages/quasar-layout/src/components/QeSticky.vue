@@ -160,9 +160,4 @@ function onHandleKeyDown (event) {
 .qe-sticky > .qe-drag-handle {
   margin-bottom: 4px;
 }
-
-:global(.qe-sticky:has(> .qe-window-dock:not(.qe-window-dock--hidden))) {
-  display: flex;
-  flex-direction: column;
-}
 </style>

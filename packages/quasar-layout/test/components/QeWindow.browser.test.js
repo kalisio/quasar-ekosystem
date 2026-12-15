@@ -99,9 +99,9 @@ describe('QeWindow', () => {
     await nextTick()
   }
 
-  async function mount (windows, stickies = []) {
+  async function mount (windows, fabs = []) {
     layout.configure({
-      page: { windows, stickies }
+      page: { windows, fabs }
     })
     app = createApp({
       setup () {
@@ -285,7 +285,7 @@ describe('QeWindow', () => {
           current: 'other'
         }),
         createWindow({ minimizable: true })
-      ], [{ id: 'dock', component: 'QeWindowDock', props: { mode: 'expanded' }, presentation: { draggable: true, dragHandle: 'always' } }])
+      ], [{ id: 'dock', component: 'QeWindowDock', presentation: { draggable: true, dragHandle: 'always' } }])
       const content = find('.qe-page-content')
       const dock = page.getByRole('group', { name: 'Minimized windows' })
       const [pane, window] = layout.state.page.windows
@@ -296,32 +296,35 @@ describe('QeWindow', () => {
       expect(pane.minimized).toBe(true)
       expect(window.minimized).toBe(true)
       expect(content.getBoundingClientRect().width).toBe(800)
-      const paneButton = dock.getByRole('button', { name: 'Restore Toolbox' })
-      await expect.element(paneButton).toBeVisible()
-      expect(find('.qe-window-dock-button .q-icon').textContent).toBe('info')
-      const sticky = find('.qe-sticky')
-      const grip = sticky.querySelector('.qe-drag-handle')
-      const stickyOffset = () => sticky.getBoundingClientRect().left - content.getBoundingClientRect().left
-      const start = stickyOffset()
+      const frame = find('.qe-fab')
+      const grip = frame.querySelector('.qe-drag-handle')
+      const frameOffset = () => frame.getBoundingClientRect().left - content.getBoundingClientRect().left
+      const start = frameOffset()
       await userEvent.pointer({ target: grip, keys: '[MouseLeft>]' })
       try {
         await userEvent.pointer({ target: grip, coords: { x: 10, y: 5 } })
       } finally {
         await userEvent.pointer('[/MouseLeft]')
       }
-      expect(stickyOffset()).toBeLessThan(start)
+      expect(frameOffset()).toBeLessThan(start)
+      await dock.getByRole('button', { name: 'Minimized windows (2)' }).click()
+      const paneButton = dock.getByRole('button', { name: 'Restore Toolbox' })
+      await expect.element(paneButton).toBeVisible()
+      expect(find('.qe-window-dock-action .q-icon').textContent).toBe('info')
       await paneButton.click()
       expect(pane.minimized).toBe(false)
       expect(window.minimized).toBe(true)
       expect(content.getBoundingClientRect().width).toBe(600)
       expect(pane.current).toBe('other')
       expect(findWidget('other').textContent).toBe('other: 1')
-      find('.qe-window-dock-button').focus()
+      find('.qe-window-dock-fab > button').focus()
+      await userEvent.keyboard('{Enter}')
+      await userEvent.tab()
       await userEvent.keyboard('{Enter}')
       expect(window.minimized).toBe(false)
       await page.getByRole('button', { name: 'Close window' }).click()
-      await expect.element(dock.getByRole('button')).not.toBeInTheDocument()
-      expect(layout.state.page.stickies[0].visible).toBe(true)
+      await expect.element(dock).not.toBeInTheDocument()
+      expect(layout.state.page.fabs[0].visible).toBe(true)
     })
   })
 

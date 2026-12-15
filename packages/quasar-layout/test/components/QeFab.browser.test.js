@@ -11,11 +11,15 @@ describe('QeFab', () => {
   // Mimics a FAB whose actions open on the left of the trigger, outside the hosting box.
   const TestFab = {
     props: {
-      label: String
+      label: String,
+      direction: String,
+      verticalActionsAlign: String
     },
     setup (props) {
       return () => h('div', {
         'data-testid': props.label,
+        'data-direction': props.direction,
+        'data-align': props.verticalActionsAlign,
         style: { position: 'relative', width: '56px', height: '56px' }
       }, [
         h('button', {
@@ -171,6 +175,31 @@ describe('QeFab', () => {
     await nextTick()
     const zIndex = selector => Number(globalThis.getComputedStyle(find(selector)).zIndex)
     expect(zIndex('.qe-fab')).toBeGreaterThan(zIndex('.qe-window'))
+  })
+  it.each([
+    ['top-left', 'vertical', 'down', 'left'],
+    ['top', 'vertical', 'down', 'center'],
+    ['bottom-right', 'vertical', 'up', 'right'],
+    ['left', 'horizontal', 'right', 'center'],
+    ['bottom-right', 'horizontal', 'left', 'center']
+  ])('opens a %s %s fab %s aligned %s', async (position, orientation, direction, align) => {
+    await mount({ fabs: [createFab({ position, orientation })] })
+    const content = find('[data-testid="fab"]')
+    await expect.poll(() => content.dataset.direction).toBe(direction)
+    expect(content.dataset.align).toBe(align)
+  })
+  it('updates the opening direction and alignment when the fab is dragged', async () => {
+    await mount({ fabs: [createFab({ position: 'bottom-right', draggable: true })] })
+    const content = find('[data-testid="fab"]')
+    await expect.poll(() => content.dataset.direction).toBe('up')
+    expect(content.dataset.align).toBe('right')
+    await drag(find('.qe-fab'), -700, -500)
+    await expect.poll(() => content.dataset.direction).toBe('down')
+    expect(content.dataset.align).toBe('left')
+  })
+  it('lets configured props force the direction', async () => {
+    await mount({ fabs: [createFab({}, { props: { label: 'fab', direction: 'right' } })] })
+    expect(find('[data-testid="fab"]').dataset.direction).toBe('right')
   })
   it('follows the visibility of its layout path', async () => {
     await mount({ fabs: [createFab()] })

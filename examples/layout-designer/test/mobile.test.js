@@ -85,6 +85,7 @@ test('touch minimization releases the pane track and restores widget state on sm
         const [first, second] = await Promise.all([handoffButton.boundingBox(), deploymentsButton.boundingBox()])
         const align = await list.evaluate(element => globalThis.getComputedStyle(element).alignItems)
         if (align === 'flex-end') assert.ok(Math.abs((first.x + first.width) - (second.x + second.width)) < 1)
+        else if (align === 'center') assert.ok(Math.abs((first.x + first.width / 2) - (second.x + second.width / 2)) < 1)
         else assert.equal(first.x, second.x)
         const opensUp = await list.evaluate(element => element.classList.contains('q-fab__actions--up'))
         const [upper, lower] = opensUp ? [second, first] : [first, second]

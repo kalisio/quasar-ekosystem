@@ -18,7 +18,7 @@ export function filterStyle (style) {
   // Wrapping a CSS string in an array makes Vue normalize it to a property map.
   return Object.fromEntries(Object.entries(normalizeStyle([style])).filter(([property]) => {
     const key = property.trim()
-    if (key.startsWith('--')) return !key.startsWith('--q-drawer-') && key !== '--qe-window-dock-width'
+    if (key.startsWith('--')) return !key.startsWith('--q-drawer-')
     const name = key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
       .replace(/^-?(webkit|moz|ms|o)-/, '')
     return !structuralProperties.some(prefix => name === prefix || name.startsWith(`${prefix}-`))

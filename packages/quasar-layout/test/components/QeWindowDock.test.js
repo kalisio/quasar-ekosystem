@@ -1,10 +1,20 @@
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { Quasar } from 'quasar'
 import { QeWindowDock, setupLayout } from '../../src/index.js'
+import { provideFab } from '../../src/runtime/fab.js'
 
 describe('QeWindowDock', () => {
   let layout, dock
+
+  // Stands in for the QeFab frame that hosts the dock.
+  const Host = defineComponent({
+    props: { dock: Object },
+    setup (props) {
+      provideFab({ element: ref(null) })
+      return () => h(QeWindowDock, props.dock)
+    }
+  })
 
   beforeAll(() => {
     layout = setupLayout({ persistence: false })
@@ -18,30 +28,31 @@ describe('QeWindowDock', () => {
 
   afterEach(() => {
     dock?.unmount()
+    dock = null
   })
 
-  it('uses natural sizing by default and updates the nominal width when the prop changes', async () => {
-    dock = mount(QeWindowDock, { global: { plugins: [Quasar] } })
-    expect(dock.props('width')).toBeUndefined()
-    expect(dock.props('mode')).toBe('collapsible')
-    expect(dock.element.style.getPropertyValue('--qe-window-dock-width')).toBe('240px')
-    await dock.setProps({ width: 180 })
-    expect(dock.element.style.getPropertyValue('--qe-window-dock-width')).toBe('180px')
+  it('requires a hosting QeFab', () => {
+    expect(() => mount(QeWindowDock, { global: { plugins: [Quasar] } })).toThrow('QeWindowDock must be hosted in a QeFab')
   })
-
-  it('restores minimized windows and hides the empty dock', async () => {
-    dock = mount(QeWindowDock, { props: { mode: 'expanded' }, global: { plugins: [Quasar] } })
-    expect(dock.classes()).toContain('qe-window-dock--hidden')
+  it('uses natural sizing by default', () => {
+    dock = mount(Host, { global: { plugins: [Quasar] } })
+    expect(dock.findComponent(QeWindowDock).props('width')).toBeUndefined()
+  })
+  it('lists minimized windows and renders nothing when empty', async () => {
+    dock = mount(Host, { global: { plugins: [Quasar] } })
+    expect(dock.find('.qe-window-dock').exists()).toBe(false)
     layout.minimize('page.windows.notes')
     await nextTick()
-    expect(dock.classes()).not.toContain('qe-window-dock--hidden')
-    await dock.get('button[aria-label="Restore Release notes"]').trigger('click')
-    expect(dock.classes()).toContain('qe-window-dock--hidden')
+    expect(dock.find('.qe-window-dock').exists()).toBe(true)
+    expect(dock.get('.qe-window-dock-badge').text()).toBe('1')
+    expect(dock.find('button[aria-label="Restore Release notes"]').exists()).toBe(true)
+    layout.restore('page.windows.notes')
+    await nextTick()
+    expect(dock.find('.qe-window-dock').exists()).toBe(false)
     layout.minimize('page.windows.notes')
     await nextTick()
     layout.hide('page.windows.notes')
     await nextTick()
-    expect(dock.find('button').exists()).toBe(false)
-    expect(dock.classes()).toContain('qe-window-dock--hidden')
+    expect(dock.find('.qe-window-dock').exists()).toBe(false)
   })
 })

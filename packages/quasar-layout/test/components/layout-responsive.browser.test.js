@@ -231,7 +231,6 @@ describe('layout responsive', () => {
         position: 'fixed',
         maxWidth: '1px',
         zIndex: 9000,
-        '--qe-window-dock-width': '1px',
         '--q-drawer-width': '1px',
         '--custom-accent': 'teal'
       }
@@ -268,7 +267,6 @@ describe('layout responsive', () => {
       expect(element.style.position).not.toBe('fixed')
       expect(element.style.inset).toBe('')
       expect(element.style.transform).toBe('')
-      expect(element.style.getPropertyValue('--qe-window-dock-width')).toBe('')
       expect(element.style.getPropertyValue('--q-drawer-width')).toBe('')
       expect(element.style.getPropertyValue('--custom-accent')).toBe('teal')
     }

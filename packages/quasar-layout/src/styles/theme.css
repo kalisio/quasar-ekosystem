@@ -81,22 +81,6 @@
   color: var(--qe-window-dock-color, inherit);
 }
 
-.qe-window-dock:not(.qe-window-dock--collapsible) {
-  background: var(--qe-window-dock-background, transparent);
-  border: var(--qe-window-dock-border, none);
-  border-radius: var(--qe-window-dock-radius, 0);
-  box-shadow: var(--qe-window-dock-shadow, none);
-}
-
-.qe-window-dock-button.q-btn {
-  color: var(--qe-window-dock-button-color, inherit);
-}
-
-.qe-window-dock-button.q-btn--outline::before {
-  background: var(--qe-window-dock-button-background, transparent);
-  border: var(--qe-window-dock-button-border, 1px solid currentColor);
-}
-
 .qe-window-dock-empty {
   font-size: var(--qe-window-dock-empty-font-size, 0.75rem);
 }

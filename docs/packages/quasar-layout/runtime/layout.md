@@ -71,7 +71,7 @@ console.log(layout.state.page.windows)
 
 ## Layout methods
 
-Read `layout.state` directly in a Vue computed getter to follow replacements. Paths use dots, for example `header`, `footer`, `drawers.left`, `drawers.right`, `page`, `page.windows.notes`, `page.stickies.dock` and `page.fabs.actions`. Use collection IDs in paths. All path methods throw for unknown targets. Window operations also throw for other elements.
+Read `layout.state` directly in a Vue computed getter to follow replacements. Paths use dots, for example `header`, `footer`, `drawers.left`, `drawers.right`, `page`, `page.windows.notes`, `page.stickies.marker` and `page.fabs.dock`. Use collection IDs in paths. All path methods throw for unknown targets. Window operations also throw for other elements.
 
 The examples assume an initialized layout with the named elements.
 
