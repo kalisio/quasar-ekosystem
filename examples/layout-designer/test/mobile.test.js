@@ -75,8 +75,23 @@ test('touch minimization releases the pane track and restores widget state on sm
         if (orientation === 'landscape') await page.setViewportSize({ width: 568, height: 360 })
         await pane.getByRole('button', { name: `Increment ${widgetLabel} counter, currently 1` }).waitFor()
 
-        await page.getByRole('button', { name: `Minimize ${handoff.label}`, exact: true }).tap()
-        await page.getByRole('button', { name: `Minimize ${deployments.label}`, exact: true }).tap()
+        // Sheets have no minimize button, dragging their handle outward minimizes them
+        for (const [label, type] of [[handoff.label, 'side-sheet'], [deployments.label, 'bottom-sheet']]) {
+          const sheet = page.locator(`.qe-window--${type}`)
+          assert.equal(await sheet.getByRole('button', { name: `Minimize ${label}` }).count(), 0)
+          const handle = sheet.locator('.qe-sheet-handle')
+          // The top of the side sheet handle stays clear of the bottom sheet. Hovering waits for the
+          // handle to settle after the viewport change and to receive the pointer.
+          const position = type === 'side-sheet' ? { x: 8, y: 24 } : undefined
+          await handle.hover({ position })
+          const box = await handle.boundingBox()
+          const start = position ? { x: box.x + position.x, y: box.y + position.y } : { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+          const { width, height } = page.viewportSize()
+          await page.mouse.down()
+          await page.mouse.move(type === 'side-sheet' ? width : start.x, type === 'side-sheet' ? start.y : height, { steps: 5 })
+          await page.mouse.up()
+          await sheet.waitFor({ state: 'hidden' })
+        }
         await dock.getByRole('button', { name: 'Minimized windows (2)' }).tap()
         const handoffButton = list.getByRole('button', { name: `Restore ${handoff.label}`, exact: true })
         const deploymentsButton = list.getByRole('button', { name: `Restore ${deployments.label}`, exact: true })

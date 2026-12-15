@@ -43,7 +43,7 @@ const presentation = {
 | Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`) |
 | Sticky | `qe-sticky` |
 | FAB | `qe-fab`, with `qe-sticky` and `qe-sticky--unclipped` on the same element. FABs use the sticky custom properties. |
-| Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle) |
+| Drag handles | `qe-window-draggable` (interactive title area), `qe-window-grip` (visual indicator), `qe-drag-handle` (sticky handle), `qe-dragging` (active handle), `qe-sheet-handle` with `qe-sheet-handle--top`, `qe-sheet-handle--left` or `qe-sheet-handle--right` (sheet handle on that edge), `qe-resizing` (active sheet handle) |
 | Resize handles | `qe-resize-handle` and `qe-resize-{direction}`, where direction is `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left` or `bottom-right` |
 | Window dock | `qe-window-dock`, `qe-window-dock-fab`, `qe-window-dock-badge`, `qe-window-dock-action`, `qe-window-dock-button`, `qe-window-dock-label`, `qe-window-dock-empty` |
 
@@ -85,7 +85,7 @@ Sheets touch the edges of the content area, so they only frame their free edge, 
 | `--qe-window-control-color` | `inherit` | Window control color. |
 | `--qe-window-control-radius` | `50%` | Window control radius. |
 | `--qe-window-control-stroke-width` | `1.5` | Window control stroke width. |
-| `--qe-drag-handle-background` | `currentColor` | Drag handle background. |
+| `--qe-drag-handle-background` | `currentColor` | Background of the drag handles and sheet handles, which share the variables below. |
 | `--qe-drag-handle-radius` | `2px` | Drag handle radius. |
 | `--qe-drag-handle-opacity` | `0.3` | Drag handle opacity. |
 | `--qe-drag-handle-active-opacity` | `0.7` | Grip opacity on hover or during dragging. |

@@ -18,7 +18,8 @@ export function useFloatingFrame (element, presentation, enabled, {
     ? computed({
       get () {
         const requested = layoutElement.value.requestedGeometry
-        return requested && (requested.profile ?? null) === profile.value ? requested : null
+        // Sheets save a size without a position
+        return requested && is.defined(requested.x) && (requested.profile ?? null) === profile.value ? requested : null
       },
       set (value) {
         setRequestedGeometry(path.value, value && { ...value, profile: profile.value })

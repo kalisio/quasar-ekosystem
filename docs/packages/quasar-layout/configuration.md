@@ -54,7 +54,7 @@ Use a nonblank string ID unique within each collection. Avoid dots in IDs used i
 | `props` | `Object` | No | `{}` | Props passed to hosted content. |
 | `visible` | `boolean` | No | `true` | Initial visibility. |
 | `presentation` | `Object` | No | `{}` | [Visual and behavioral settings](#presentation). |
-| `requestedGeometry` | `Object` | No | — | Saved window, sticky or FAB geometry. |
+| `requestedGeometry` | `Object` | No | — | Saved window, sticky or FAB geometry. Sheets save only their `height` or `width`, without `x` and `y`. |
 
 A saved geometry request contains finite pixel coordinates `x` and `y`, optional finite nonnegative `width` and `height`, and a `profile` (a profile name or `null` for flat presentations). The workspace constrains the displayed geometry. Changing profiles clears the departing profile's active request.
 
@@ -141,8 +141,8 @@ Only floating windows support dragging, resizing and maximizing. Maximizing susp
 | `placement` | `string` | No | `'left'` for panes, otherwise `'right'` | Left or right for floating windows and side sheets. Panes also accept `'top'` and `'bottom'`. Bottom sheets ignore placement. |
 | `width` | `number` or `string` | No | Floating `400`, side pane `300`, side sheet `'40%'` | Pixels or CSS size. |
 | `height` | `number` or `string` | No | Floating `500`, horizontal pane `200`, bottom sheet `'50%'` | Pixels or CSS size. |
-| `draggable`, `resizable` | `boolean` | No | `false` each | Enable title dragging or edge and corner resizing. |
-| `minWidth`, `minHeight` | `number` | No | `100`, `80` | Resize limits in pixels, subject to available space. |
+| `draggable`, `resizable` | `boolean` | No | `false` each | Enable title dragging of floating windows, and resizing: from the edges and corners of floating windows, from the handle along the free edge of sheets, which also responds to the arrow keys and replaces their minimize and close buttons. Side sheets keep a 16 px gutter for their handle. |
+| `minWidth`, `minHeight` | `number` | No | `100`, `80` | Resize limits in pixels, subject to available space. A sheet released below its minimum size is minimized when `minimizable`, otherwise closed when `closable`. |
 | `closable` | `boolean` | No | `true` | Show the close button, which hides the window. |
 | `minimizable` | `boolean` | No | `false` | Enable minimization. |
 | `maximizable` | `boolean` | No | `true` | Enable floating maximize and show maximize and restore controls. |

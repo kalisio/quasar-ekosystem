@@ -4,10 +4,21 @@
     v-show="displayed"
     class="qe-window"
     :class="[presentation.class, `qe-window--${type}`, placement && `qe-window--placement-${placement}`, { 'qe-window--focused': focused }]"
-    :style="[filterStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
+    :style="[filterStyle(presentation.style), windowStyle, frameStyle]"
     @pointerdown.capture="layout.focus(path)"
     @focusin="layout.focus(path)"
   >
+    <div
+      v-if="sheetResizable"
+      class="qe-sheet-handle"
+      :class="[`qe-sheet-handle--${sheetEdge}`, { 'qe-resizing': sheetResizing }]"
+      role="separator"
+      :aria-orientation="type === 'bottom-sheet' ? 'horizontal' : 'vertical'"
+      tabindex="0"
+      :aria-label="`Resize ${label}`"
+      v-on="sheetHandlers"
+      @keydown="onSheetKeyDown"
+    />
     <div class="qe-window-titlebar">
       <div
         class="qe-window-title-area"
@@ -20,7 +31,7 @@
         </div>
         <span v-if="draggable" class="qe-window-grip" aria-hidden="true" />
       </div>
-      <div v-if="minimizable || maximizable || closable" class="qe-window-controls">
+      <div v-if="!sheetResizable && (minimizable || maximizable || closable)" class="qe-window-controls">
         <q-btn
           v-if="minimizable"
           class="qe-window-control qe-window-control--minimize"
@@ -130,6 +141,7 @@ import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
 import { useBreakpoint } from '../composables/use-breakpoint.js'
 import { useFloatingFrame } from '../composables/use-floating-frame.js'
+import { useSheetFrame } from '../composables/use-sheet-frame.js'
 import QeWindowPanel from './QeWindowPanel.vue'
 
 // Data
@@ -194,6 +206,19 @@ const resizeOptions = computed(() => {
     minHeight: presentation.value.minHeight ?? 80
   }
 })
+const sheet = computed(() => type.value === 'bottom-sheet' || type.value === 'side-sheet')
+// The handle of a resizable sheet replaces its minimize and close buttons, as dragging it outward does both
+const sheetResizable = computed(() => displayed.value && sheet.value && presentation.value.resizable === true)
+// Sheets are resized from their free edge
+const sheetEdge = computed(() => {
+  if (type.value === 'bottom-sheet') return 'top'
+  return placement.value === 'left' ? 'right' : 'left'
+})
+const sheetMinimum = computed(() => {
+  return type.value === 'bottom-sheet'
+    ? presentation.value.minHeight ?? 80
+    : presentation.value.minWidth ?? 100
+})
 const windowStyle = computed(() => {
   if (maximized.value) {
     return { ...contentAreaStyle(), inset: 0 }
@@ -243,6 +268,26 @@ const {
   maximized,
   layoutElement: computed(() => props.window),
   path
+})
+const {
+  resizing: sheetResizing,
+  handlers: sheetHandlers,
+  onKeyDown: onSheetKeyDown,
+  sizeStyle: sheetStyle
+} = useSheetFrame(element, {
+  edge: sheetEdge,
+  enabled: sheetResizable,
+  minimum: sheetMinimum,
+  // Dragging a sheet below its minimum size minimizes it, or else closes it
+  dismissible: computed(() => minimizable.value || closable.value),
+  dismiss: () => minimizable.value ? layout.minimize(path.value) : layout.hide(path.value),
+  layoutElement: computed(() => props.window),
+  path
+})
+// Floating windows apply their saved geometry, sheets their saved size
+const frameStyle = computed(() => {
+  if (floating.value) return maximized.value ? null : geometryStyle.value
+  return sheet.value ? sheetStyle.value : null
 })
 
 // Functions
@@ -333,18 +378,30 @@ function setCurrent (current) {
   user-select: none;
 }
 
-.qe-window-draggable .qe-window-title {
-  max-width: calc(50% - 24px);
-  max-width: min(calc(50cqw - 24px), calc(100% - 40px));
-}
-
+/* The grip sits in a strip above the title, like the handle of a sheet, so the title keeps the full width */
 .qe-window-titlebar:has(.qe-window-grip) {
   container-type: inline-size;
-  container-name: qe-window-titlebar;
+  padding-top: 10px;
+}
+
+/* The controls center on the whole title bar, grip strip included */
+.qe-window-titlebar:has(.qe-window-grip) .qe-window-controls {
+  margin-top: -10px;
+}
+
+/* The strip belongs to the draggable area */
+.qe-window-draggable::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
 }
 
 .qe-window-grip {
   position: absolute;
+  top: -7px;
   left: min(50cqw, calc(100% - 16px));
   transform: translateX(-50%);
   width: min(32px, 100%);
@@ -354,16 +411,6 @@ function setCurrent (current) {
 
 .qe-window-draggable.qe-dragging {
   cursor: grabbing;
-}
-
-@container qe-window-titlebar (max-width: 280px) {
-  .qe-window-draggable .qe-window-title {
-    max-width: 100%;
-  }
-
-  .qe-window-grip {
-    display: none;
-  }
 }
 
 .qe-window-controls {

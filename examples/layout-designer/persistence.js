@@ -42,6 +42,17 @@ function updateExampleLabels (windows) {
   }
 }
 
+// Older snapshots keep the example sheets at a fixed size.
+function updateExampleSheets (windows) {
+  for (const window of windows) {
+    const example = initialLayout.page.windows.find(({ id }) => id === window.id)
+    for (const [profile, defaults] of Object.entries(example?.presentation ?? {})) {
+      const saved = window.presentation?.[profile]
+      if (has.key(defaults, 'resizable') && saved?.type === defaults.type) saved.resizable ??= defaults.resizable
+    }
+  }
+}
+
 function updateExampleComponents (configuration) {
   const regions = [
     [configuration?.header, 'DesignerToolbar', initialLayout.header.component],
@@ -99,6 +110,7 @@ function loadConfiguration () {
   }
   const windows = configuration?.page?.windows ?? []
   updateExampleLabels(windows)
+  updateExampleSheets(windows)
   const activity = windows.find(window => window.id === 'activity')
   if (!activity) return configuration
 

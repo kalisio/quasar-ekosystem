@@ -45,6 +45,14 @@ describe('configuration schema', () => {
     ])
   })
 
+  it('accepts a requested size without a position, but not half a position', async () => {
+    const geometry = requestedGeometry => getPageErrors({ windows: [{ id: 'window', requestedGeometry }] })
+    expect(await geometry({ height: 240, profile: 'mobile-portrait' })).toEqual([])
+    expect(await geometry({ x: 10, height: 240 })).toEqual([
+      '/page/windows/0/requestedGeometry must have property y when property x is present'
+    ])
+  })
+
   describe('presentations', () => {
     const element = (collection, presentation) => getPageErrors({ [collection]: [{ id: 'element', presentation }] })
     const enumError = path => `/page/${path} must be equal to one of the allowed values`

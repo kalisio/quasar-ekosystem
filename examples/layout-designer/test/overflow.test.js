@@ -117,8 +117,9 @@ test('realistic labels fit the Designer during resize, maximize and minimize', {
     })
     await mobile.goto(server.resolvedUrls.local[0])
     await mobile.getByText('mobile-portrait', { exact: true }).waitFor()
+    // On phones the notes window is a resizable side sheet, whose handle replaces its buttons
     const mobileNotes = mobile.locator('.qe-window').filter({
-      has: mobile.getByRole('button', { name: `Minimize ${notesConfig.label}`, exact: true })
+      has: mobile.getByRole('separator', { name: `Resize ${notesConfig.label}`, exact: true })
     })
     await mobile.getByRole('button', { name: `Maximize ${notesConfig.label}` }).waitFor({ state: 'hidden' })
     const tablist = mobileNotes.locator('[role="tablist"][aria-orientation="vertical"]')

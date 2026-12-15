@@ -199,12 +199,23 @@ describe('layout resize', () => {
       expect(find('.qe-window-draggable')).not.toBeNull()
       expect(host.querySelectorAll('.qe-resize-handle')).toHaveLength(0)
     })
-    it.each(['pane', 'bottom-sheet', 'side-sheet'])('does not allow resizing a %s', async type => {
+    it('does not allow resizing a pane', async () => {
+      await mount({
+        type: 'pane',
+        resizable: true
+      })
+      expect(host.querySelectorAll('.qe-resize-handle')).toHaveLength(0)
+    })
+    it.each([
+      ['bottom-sheet', '.qe-sheet-handle'],
+      ['side-sheet', '.qe-sheet-handle--left']
+    ])('only resizes a %s from its free edge', async (type, selector) => {
       await mount({
         type,
         resizable: true
       })
-      expect(host.querySelectorAll('.qe-resize-handle')).toHaveLength(0)
+      expect(host.querySelectorAll('.qe-resize-handle, .qe-sheet-handle')).toHaveLength(1)
+      expect(find(selector)).not.toBeNull()
     })
     it('removes handles while the window is hidden', async () => {
       await mount()
@@ -416,19 +427,19 @@ describe('layout resize', () => {
       }
       const widget = () => readBreakpoint('.qe-window-widget')
       await expect.poll(() => readBreakpoint('.qe-page-content')).toEqual({ breakpoint: 'lg', width: 800, height: 600 })
-      // Widget sizes exclude the fixed 1 px window border on each side.
-      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 198, height: 113 })
+      // Widget sizes exclude the fixed 1 px window border on each side, and the grip strip of draggable windows.
+      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 198, height: 109 })
 
       await drag(-250, 150)
       await resize('bottom-right', 160, 40)
-      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 358, height: 153 })
+      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 358, height: 149 })
 
       await page.getByRole('button', { name: 'Maximize window' }).click()
       await expect.poll(widget).toEqual({ breakpoint: 'lg', width: 798, height: 563 })
       await page.getByRole('button', { name: 'Restore window' }).click()
-      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 358, height: 153 })
+      await expect.poll(widget).toEqual({ breakpoint: 'sm', width: 358, height: 149 })
       find('.qe-window-widget').style.paddingInline = '24px'
-      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 310, height: 153 })
+      await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 310, height: 149 })
 
       await layout.configure({
         page: {

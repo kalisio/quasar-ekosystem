@@ -101,6 +101,7 @@
 }
 
 .qe-drag-handle::before,
+.qe-sheet-handle::before,
 .qe-window-grip {
   background: var(--qe-drag-handle-background, currentColor);
   border-radius: var(--qe-drag-handle-radius, 2px);
@@ -109,6 +110,8 @@
 
 .qe-drag-handle:hover::before,
 .qe-drag-handle.qe-dragging::before,
+.qe-sheet-handle:hover::before,
+.qe-sheet-handle.qe-resizing::before,
 .qe-window-draggable:hover .qe-window-grip,
 .qe-dragging .qe-window-grip {
   opacity: var(--qe-drag-handle-active-opacity, 0.7);

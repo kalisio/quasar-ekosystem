@@ -42,6 +42,64 @@
   cursor: grabbing;
 }
 
+/* Handle of resizable sheets, a grabber like the sticky drag handle on their free edge */
+.qe-sheet-handle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.qe-sheet-handle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.qe-sheet-handle::before {
+  content: '';
+  width: 32px;
+  height: 4px;
+}
+
+.qe-sheet-handle--top {
+  padding: 8px 0 2px;
+  cursor: ns-resize;
+}
+
+/* Side sheets keep a gutter along their free edge for the handle, so it never covers their content */
+.qe-sheet-handle--left,
+.qe-sheet-handle--right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  cursor: ew-resize;
+}
+
+.qe-sheet-handle--left {
+  left: 0;
+}
+
+.qe-sheet-handle--right {
+  right: 0;
+}
+
+.qe-sheet-handle--left::before,
+.qe-sheet-handle--right::before {
+  width: 4px;
+  height: 32px;
+}
+
+.qe-window:has(> .qe-sheet-handle--left) {
+  padding-left: 16px;
+}
+
+.qe-window:has(> .qe-sheet-handle--right) {
+  padding-right: 16px;
+}
+
 /* Resize handles */
 
 .qe-resize-handle {

@@ -61,8 +61,8 @@ export const initialLayout = {
         ],
         presentation: {
           desktop: { placement: 'left', width: '59%', height: 252, draggable: true, resizable: true, minimizable: true, minWidth: 200, minHeight: 160, navigation: { orientation: 'auto', props: { dense: true } } },
-          'mobile-portrait': { type: 'side-sheet', width: '58%', minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
-          'mobile-landscape': { type: 'side-sheet', width: '45%', minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
+          'mobile-portrait': { type: 'side-sheet', width: '58%', resizable: true, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } },
+          'mobile-landscape': { type: 'side-sheet', width: '45%', resizable: true, minimizable: true, navigation: { orientation: 'vertical', props: { dense: true } } }
         }
       },
       {
@@ -76,8 +76,8 @@ export const initialLayout = {
         ],
         presentation: {
           desktop: { width: '51%', height: 310, draggable: true, resizable: true, minimizable: true, minWidth: 220, minHeight: 180, navigation: { orientation: 'auto', props: { dense: true } } },
-          'mobile-portrait': { type: 'bottom-sheet', height: '55%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } },
-          'mobile-landscape': { type: 'bottom-sheet', height: '58%', minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } }
+          'mobile-portrait': { type: 'bottom-sheet', height: '55%', resizable: true, minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } },
+          'mobile-landscape': { type: 'bottom-sheet', height: '58%', resizable: true, minimizable: true, navigation: { orientation: 'auto', props: { dense: true } } }
         }
       }
     ],

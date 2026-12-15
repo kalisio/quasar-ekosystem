@@ -1,4 +1,5 @@
 import { ref, readonly, onBeforeUnmount } from 'vue'
+import { is } from '@kalisio/common-core/predicates'
 
 const DIRECTIONS = [
   'top',
@@ -11,7 +12,8 @@ const DIRECTIONS = [
   'top-left'
 ]
 
-export function useResizable (getGeometry, onResize) {
+// onEnd receives the pointer event that ends an actual resize, so callers can tell a release from a cancellation
+export function useResizable (getGeometry, onResize, onEnd) {
   const resizing = ref(false)
   let interaction = null
 
@@ -70,7 +72,9 @@ export function useResizable (getGeometry, onResize) {
 
   function onPointerEnd (event) {
     if (!interaction || interaction.pointerId !== event.pointerId) return
+    const resized = resizing.value
     stop()
+    if (resized && is.function(onEnd)) onEnd(event)
   }
 
   const handlers = Object.fromEntries(

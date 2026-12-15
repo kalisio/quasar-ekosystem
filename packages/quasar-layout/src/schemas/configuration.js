@@ -82,9 +82,10 @@ function presentation (options, rules) {
   }
 }
 
+// Floating elements save their position, sheets only their size
 const geometry = {
   type: 'object',
-  required: ['x', 'y'],
+  dependencies: { x: ['y'], y: ['x'] },
   properties: {
     x: { type: 'number' },
     y: { type: 'number' },

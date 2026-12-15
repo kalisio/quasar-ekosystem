@@ -550,6 +550,27 @@ describe('QeWindow', () => {
       })])
       expect(find('.qe-window-draggable')).not.toBeNull()
     })
+    it('places the grip above the title, which keeps the full width up to the controls', async () => {
+      await mount([createWindow({ draggable: true, width: 400 }, {
+        label: 'Release handoff: outstanding decisions, approval owners and partner commitments'
+      })])
+      const titlebar = find('.qe-window-titlebar').getBoundingClientRect()
+      const area = find('.qe-window-title-area').getBoundingClientRect()
+      const grip = find('.qe-window-grip').getBoundingClientRect()
+      expect(grip.bottom).toBeLessThanOrEqual(area.top)
+      expect(grip.left + grip.width / 2).toBeCloseTo(titlebar.left + titlebar.width / 2, 0)
+      expect(find('.qe-window-title').getBoundingClientRect().right).toBeCloseTo(area.right, 0)
+      // The strip above the title belongs to the draggable area
+      expect(document.elementFromPoint(grip.left + grip.width / 2, grip.top + grip.height / 2)).toBe(find('.qe-window-title-area'))
+      // The controls center on the whole title bar
+      const controls = find('.qe-window-controls').getBoundingClientRect()
+      const bottom = titlebar.bottom - Number.parseFloat(globalThis.getComputedStyle(find('.qe-window-titlebar')).borderBottomWidth)
+      expect(controls.top + controls.height / 2).toBeCloseTo((titlebar.top + bottom) / 2, 0)
+    })
+    it('keeps the grip of narrow windows', async () => {
+      await mount([createWindow({ draggable: true, width: 200 })])
+      expect(globalThis.getComputedStyle(find('.qe-window-grip')).display).not.toBe('none')
+    })
     it('supports dragging with the default presentation type', async () => {
       await mount([createWindow({ draggable: true })])
       expect(find('.qe-window-draggable')).not.toBeNull()
@@ -700,6 +721,129 @@ describe('QeWindow', () => {
       await nextTick()
       expect(globalThis.getComputedStyle(findWindow('first')).zIndex).toBe('2')
       expect(findWindow('first').classList.contains('qe-window--focused')).toBe(true)
+    })
+  })
+
+  describe('sheet resizing', () => {
+    const height = () => findWindow().getBoundingClientRect().height
+    const width = () => findWindow().getBoundingClientRect().width
+    const requested = () => layout.state.page.windows[0].requestedGeometry
+
+    async function dragSheet (handle, dx, dy, end = 'pointerup') {
+      let captured = false
+      vi.spyOn(handle, 'setPointerCapture').mockImplementation(() => {
+        captured = true
+      })
+      vi.spyOn(handle, 'hasPointerCapture').mockImplementation(() => captured)
+      vi.spyOn(handle, 'releasePointerCapture').mockImplementation(() => {
+        captured = false
+      })
+      function dispatch (type, x, y) {
+        handle.dispatchEvent(new globalThis.PointerEvent(type, {
+          pointerId: 1,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          bubbles: true,
+          clientX: x,
+          clientY: y
+        }))
+      }
+      dispatch('pointerdown', 300, 300)
+      dispatch('pointermove', 300 + dx, 300 + dy)
+      await nextTick()
+      const during = findWindow().getBoundingClientRect()
+      dispatch(end, 300 + dx, 300 + dy)
+      await nextTick()
+      return during
+    }
+
+    function bottomSheet (presentation = {}, options = {}) {
+      return createWindow({ type: 'bottom-sheet', height: 200, resizable: true, ...presentation }, options)
+    }
+
+    it.each(['bottom-sheet', 'side-sheet'])('does not render a %s handle unless resizable', async type => {
+      await mount([createWindow({ type })])
+      expect(find('.qe-sheet-handle')).toBeNull()
+    })
+    it.each([
+      ['a resizable bottom sheet', { type: 'bottom-sheet', resizable: true }, false],
+      ['a bottom sheet', { type: 'bottom-sheet' }, true],
+      ['a resizable side sheet', { type: 'side-sheet', resizable: true }, false],
+      ['a side sheet', { type: 'side-sheet' }, true]
+    ])('toggles the minimize and close buttons of %s', async (name, presentation, shown) => {
+      await mount([createWindow({ minimizable: true, ...presentation })])
+      expect(Boolean(find('.qe-window-controls'))).toBe(shown)
+    })
+    it('resizes a bottom sheet from its handle and saves its height', async () => {
+      await mount([bottomSheet()])
+      const handle = find('.qe-sheet-handle')
+      expect(handle.getAttribute('aria-label')).toBe('Resize window')
+      await dragSheet(handle, 0, -100)
+      expect(height()).toBe(300)
+      expect(requested()).toEqual({ height: 300, profile: null })
+    })
+    it.each([
+      ['right', 'left', -50],
+      ['left', 'right', 50]
+    ])('resizes a %s side sheet from the handle on its %s edge', async (placement, edge, dx) => {
+      await mount([createWindow({ type: 'side-sheet', placement, width: 300, resizable: true })])
+      const handle = find(`.qe-sheet-handle--${edge}`)
+      expect(handle.getAttribute('aria-orientation')).toBe('vertical')
+      // The handle sits in a gutter along the free edge, beside the content
+      const gutter = globalThis.getComputedStyle(findWindow())[`padding${edge === 'left' ? 'Left' : 'Right'}`]
+      expect(gutter).toBe('16px')
+      await dragSheet(handle, dx, 0)
+      expect(width()).toBe(350)
+      expect(requested()).toEqual({ width: 350, profile: null })
+    })
+    it('limits a sheet that cannot be dismissed to its minimum size and the content area', async () => {
+      await mount([bottomSheet({ closable: false, minHeight: 120 })])
+      const content = find('.qe-page-content').getBoundingClientRect()
+      const during = await dragSheet(find('.qe-sheet-handle'), 0, 150)
+      expect(during.height).toBe(120)
+      expect(height()).toBe(120)
+      await dragSheet(find('.qe-sheet-handle'), 0, -1000)
+      expect(height()).toBe(content.height)
+    })
+    it('minimizes a sheet released below its minimum size and brings it back at its previous size', async () => {
+      await mount([bottomSheet({ minimizable: true })])
+      await dragSheet(find('.qe-sheet-handle'), 0, -50)
+      expect(height()).toBe(250)
+      const during = await dragSheet(find('.qe-sheet-handle'), 0, 200)
+      expect(during.height).toBe(50)
+      expect(layout.state.page.windows[0].minimized).toBe(true)
+      expect(requested()).toEqual({ height: 250, profile: null })
+      layout.restore('page.windows.window')
+      await nextTick()
+      expect(height()).toBe(250)
+    })
+    it('closes a sheet released below its minimum size when it cannot be minimized', async () => {
+      await mount([bottomSheet()])
+      await dragSheet(find('.qe-sheet-handle'), 0, 150)
+      expect(layout.state.page.windows[0].visible).toBe(false)
+      expect(requested()).toBeUndefined()
+    })
+    it('keeps a sheet at its minimum size when the gesture is cancelled', async () => {
+      await mount([bottomSheet()])
+      await dragSheet(find('.qe-sheet-handle'), 0, 150, 'pointercancel')
+      expect(layout.state.page.windows[0].visible).toBe(true)
+      expect(height()).toBe(80)
+    })
+    it('resizes a bottom sheet with the arrow keys', async () => {
+      await mount([bottomSheet()])
+      find('.qe-sheet-handle').focus()
+      await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowDown}')
+      expect(height()).toBe(210)
+    })
+    it('keeps floating geometry and sheet sizes apart', async () => {
+      await mount([bottomSheet({}, { requestedGeometry: { x: 10, y: 20, width: 300, height: 400 } })])
+      expect(height()).toBe(200)
+      await layout.configure({
+        page: { windows: [createWindow({}, { requestedGeometry: { height: 300 } })] }
+      })
+      await nextTick()
+      expect(height()).toBe(500)
     })
   })
 
