@@ -691,5 +691,54 @@ describe('QeWindow', () => {
       expect(globalThis.getComputedStyle(findWindow('first')).zIndex).toBe('2')
       expect(globalThis.getComputedStyle(findWindow('second')).zIndex).toBe('1')
     })
+    it('raises a window when a widget receives keyboard focus', async () => {
+      await mount([
+        createWindow({}, { id: 'first', widgets: [createWidget('first')] }),
+        createWindow({}, { id: 'second', widgets: [createWidget('second')] })
+      ])
+      findWidget('first').focus()
+      await nextTick()
+      expect(globalThis.getComputedStyle(findWindow('first')).zIndex).toBe('2')
+      expect(findWindow('first').classList.contains('qe-window--focused')).toBe(true)
+    })
+  })
+
+  describe('active window', () => {
+    const borderColor = label => globalThis.getComputedStyle(findWindow(label)).borderTopColor
+    const focused = () => Array.from(host.querySelectorAll('.qe-window--focused'))
+      .map(element => element.querySelector('[data-testid]').dataset.testid)
+
+    function createWindows () {
+      return ['first', 'second', 'third'].map(id => createWindow({ minimizable: true }, { id, widgets: [createWidget(id)] }))
+    }
+
+    it('marks the displayed window raised last', async () => {
+      await mount(createWindows())
+      expect(focused()).toEqual(['third'])
+      layout.focus('page.windows.first')
+      await nextTick()
+      expect(focused()).toEqual(['first'])
+    })
+    it.each(['hide', 'minimize'])('passes to the next window raised when the active one is %sd', async operation => {
+      await mount(createWindows())
+      layout[operation]('page.windows.third')
+      await nextTick()
+      expect(focused()).toEqual(['second'])
+    })
+    it('stays on the window when a FAB is raised above it', async () => {
+      await mount(createWindows(), [{ id: 'fab', component: 'TestWidget', props: { label: 'fab' } }])
+      layout.focus('page.windows.first')
+      layout.focus('page.fabs.fab')
+      await nextTick()
+      expect(focused()).toEqual(['first'])
+    })
+    it('uses the primary color by default and the focus border variable when set', async () => {
+      await mount(createWindows())
+      expect(borderColor('third')).toBe('rgb(25, 118, 210)')
+      expect(borderColor('first')).toBe('rgba(127, 127, 127, 0.3)')
+      host.style.setProperty('--qe-window-focus-border-color', 'rgb(255, 0, 0)')
+      expect(borderColor('third')).toBe('rgb(255, 0, 0)')
+      expect(findWindow('third').getBoundingClientRect().width).toBe(findWindow('first').getBoundingClientRect().width)
+    })
   })
 })

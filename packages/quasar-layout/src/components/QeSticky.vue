@@ -8,6 +8,7 @@
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
     @pointerdown.capture="onPointerDown"
+    @focusin="layout.focus(path)"
     @pointerup.capture="onPointerRelease"
     @pointercancel.capture="onPointerCancel"
     @lostpointercapture.capture="onLostPointerCapture"

@@ -3,9 +3,10 @@
     ref="element"
     v-show="displayed"
     class="qe-window"
-    :class="[presentation.class, `qe-window--${type}`]"
+    :class="[presentation.class, `qe-window--${type}`, placement && `qe-window--placement-${placement}`, { 'qe-window--focused': focused }]"
     :style="[filterStyle(presentation.style), windowStyle, maximized ? null : geometryStyle]"
     @pointerdown.capture="layout.focus(path)"
+    @focusin="layout.focus(path)"
   >
     <div class="qe-window-titlebar">
       <div
@@ -158,10 +159,21 @@ const verticalTabs = computed(() => {
 const path = computed(() => `page.windows.${props.window.id}`)
 const label = computed(() => props.window.label ?? props.window.id)
 const displayed = computed(() => props.window.visible && !props.window.minimized)
+// The active window is the displayed window raised last, whatever the stickies and FABs above it
+const focused = computed(() => {
+  return displayed.value && layout.state.page.windows
+    .filter(window => window.visible && !window.minimized)
+    .every(window => window.zIndex <= props.window.zIndex)
+})
 const closable = computed(() => presentation.value.closable !== false)
 const minimizable = computed(() => presentation.value.minimizable === true)
 const type = computed(() => presentation.value.type ?? 'floating')
 const floating = computed(() => type.value === 'floating')
+// Bottom sheets ignore their placement
+const placement = computed(() => {
+  if (type.value === 'bottom-sheet') return null
+  return presentation.value.placement ?? (type.value === 'pane' ? 'left' : 'right')
+})
 const maximizable = computed(() => floating.value && presentation.value.maximizable !== false)
 const maximized = computed(() => floating.value && props.window.maximized)
 const maximizeAction = computed(() => maximized.value ? 'Restore' : 'Maximize')
@@ -187,14 +199,13 @@ const windowStyle = computed(() => {
     return { ...contentAreaStyle(), inset: 0 }
   }
   const {
-    placement,
     width,
     height
   } = presentation.value
   switch (type.value) {
     case 'pane':
       return {
-        gridArea: placement ?? 'left'
+        gridArea: placement.value
       }
     case 'bottom-sheet':
       return {
@@ -209,14 +220,14 @@ const windowStyle = computed(() => {
         ...contentAreaStyle(),
         top: 0,
         bottom: 0,
-        [placement ?? 'right']: 0,
+        [placement.value]: 0,
         width: toCssSize(width ?? '40%')
       }
     default:
       return {
         ...contentAreaStyle(),
         top: 0,
-        [placement ?? 'right']: 0,
+        [placement.value]: 0,
         width: toCssSize(width ?? 400),
         height: toCssSize(height ?? 500)
       }

@@ -37,7 +37,7 @@ const presentation = {
 | --- | --- |
 | Layout | `qe-layout`, `qe-page-container`, `qe-page`, `qe-page-workspace`, `qe-page-content` |
 | Marginals | `qe-header`, `qe-footer`, `qe-drawer` |
-| Window | `qe-window`, `qe-window--floating`, `qe-window--pane`, `qe-window--bottom-sheet`, `qe-window--side-sheet`, `qe-window-body` |
+| Window | `qe-window`, `qe-window--floating`, `qe-window--pane`, `qe-window--bottom-sheet`, `qe-window--side-sheet`, `qe-window--placement-left`, `qe-window--placement-right`, `qe-window--placement-top` and `qe-window--placement-bottom` except on bottom sheets, `qe-window--focused` on the [active window](./index.md#workspace-stacking), `qe-window-body` |
 | Window title | `qe-window-titlebar`, `qe-window-title-area`, `qe-window-title`, `qe-window-label`, `qe-window-icon` |
 | Window controls | `qe-window-controls`, `qe-window-control`, `qe-window-control--minimize`, `qe-window-control--maximize` (also restores), `qe-window-control--close`, `qe-window-control-icon` |
 | Window navigation | `qe-window-tabs`, `qe-window-tab`, `qe-window-panels`, `qe-window-panel` (also `qe-window-widget`) |
@@ -53,19 +53,22 @@ Set custom properties globally on `:root`, on a layout ancestor for one layout, 
 
 Use [getTheme](./runtime/theme.md) to set variables at runtime.
 
+Sheets touch the edges of the content area, so they only frame their free edge, with `--qe-window-border-color` or the focus color, and round its corners. Their title bar has no tint or bottom border unless a theme sets them.
+
 | Name | Default | Description |
 | --- | --- | --- |
 | `--qe-window-background` | `white (dark mode uses var(--q-dark, #1d1d1d))` | Window background. |
 | `--qe-window-color` | `inherit` | Window color. |
 | `--qe-window-border-color` | `rgba(127, 127, 127, 0.3)` | Color of the 1 px window border. Use `transparent` to hide it, the border keeps its width so the window geometry does not change. |
+| `--qe-window-focus-border-color` | `var(--q-primary, #1976d2)` | Border color of the [active window](./index.md#workspace-stacking). Give it the value of `--qe-window-border-color` to leave the active window unmarked. To hide all borders, set both to `transparent`. |
 | `--qe-window-radius` | `0` | Window radius. |
-| `--qe-window-shadow` | `0 2px 8px rgba(0, 0, 0, 0.15)` | Floating window shadow. Panes and sheets fall back to no shadow. |
+| `--qe-window-shadow` | `0 2px 8px rgba(0, 0, 0, 0.15)` | Floating window shadow. Panes fall back to no shadow and sheets have their own. |
 | `--qe-pane-radius` | `var(--qe-window-radius, 0)` | Pane radius. |
 | `--qe-pane-shadow` | `var(--qe-window-shadow, none)` | Pane shadow. |
-| `--qe-bottom-sheet-radius` | `var(--qe-window-radius, 0)` | Bottom sheet radius. |
-| `--qe-bottom-sheet-shadow` | `var(--qe-window-shadow, none)` | Bottom sheet shadow. |
-| `--qe-side-sheet-radius` | `var(--qe-window-radius, 0)` | Side sheet radius. |
-| `--qe-side-sheet-shadow` | `var(--qe-window-shadow, none)` | Side sheet shadow. |
+| `--qe-bottom-sheet-radius` | `16px` | Radius of the top corners of bottom sheets. Use a single length. |
+| `--qe-bottom-sheet-shadow` | `0 -2px 16px rgba(0, 0, 0, 0.18)` | Bottom sheet shadow, cast upward. |
+| `--qe-side-sheet-radius` | `16px` | Radius of the side sheet corners facing the content. Use a single length. |
+| `--qe-side-sheet-shadow` | `-2px 0 16px rgba(0, 0, 0, 0.18)` on the right, `2px 0 16px rgba(0, 0, 0, 0.18)` on the left | Side sheet shadow, cast toward the content. A custom value applies to both placements, use the placement classes to mirror it. |
 | `--qe-page-content-background` | `transparent` | Page content background. |
 | `--qe-page-content-color` | `inherit` | Page content color. |
 | `--qe-sticky-background` | `transparent` | Sticky background. |

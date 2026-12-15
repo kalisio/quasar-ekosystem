@@ -47,16 +47,16 @@ const themes = {
     '--q-primary': '#006f88',
     '--q-dark': '#172c35',
     '--qe-window-radius': '12px',
-    '--qe-bottom-sheet-radius': '12px 12px 0 0',
-    '--qe-side-sheet-radius': '12px 0 0 12px'
+    '--qe-bottom-sheet-radius': '12px',
+    '--qe-side-sheet-radius': '12px'
   },
   Orchard: {
     ...themedSurfaces,
     '--q-primary': '#557328',
     '--q-dark': '#252f1e',
     '--qe-window-radius': '8px',
-    '--qe-bottom-sheet-radius': '8px 8px 0 0',
-    '--qe-side-sheet-radius': '8px 0 0 8px'
+    '--qe-bottom-sheet-radius': '8px',
+    '--qe-side-sheet-radius': '8px'
   }
 }
 const themeOptions = ['Default', ...Object.keys(themes)]

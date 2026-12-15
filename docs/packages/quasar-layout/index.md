@@ -21,7 +21,9 @@ The [screen profile](./runtime/screen.md) selects the presentation for the devic
 
 ### Workspace stacking
 
-Set `presentation.alwaysOnTop: true` on a window, sticky or FAB to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level.
+Set `presentation.alwaysOnTop: true` on a window, sticky or FAB to keep it above normal workspace elements, including focused or maximized windows. The default is `false`. Focus brings an element to the front of its own level. Pressing a pointer on an element or moving the keyboard focus into it focuses it.
+
+The active window is the displayed window focused last. Its border takes the focus color, see [styling](./styling.md#css-custom-properties). Focusing a sticky or a FAB, for instance to open the actions of a FAB above the windows, keeps the active window. When the active window is hidden or minimized, the displayed window focused just before becomes active.
 
 Set the property in a responsive presentation profile to change levels with the active profile. Switching levels preserves the element's logical focus order and does not change its visibility or interactions.
 

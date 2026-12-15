@@ -216,7 +216,7 @@ getLayout().toggle('page.windows.notes')
 
 ### layout.focus
 
-Bring a window, sticky or FAB to the front of its stacking level without changing visibility. Other element types throw.
+Bring a window, sticky or FAB to the front of its stacking level without changing visibility. A focused window becomes the [active window](../index.md#workspace-stacking). Other element types throw.
 
 #### Signature
 

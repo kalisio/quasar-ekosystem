@@ -106,8 +106,10 @@ test('theme presets style controls and windows and sticky content keeps its own 
         await page.locator(dark ? 'body.body--dark' : 'body.body--light').waitFor()
         await page.locator('.qe-window--side-sheet').waitFor()
         const [, sideSheet, bottomSheet] = await readWindows()
-        assert.equal(sideSheet[1], theme === 'Default' ? '0px' : `${radius} 0px 0px ${radius}`)
-        assert.equal(bottomSheet[1], theme === 'Default' ? '0px' : `${radius} ${radius} 0px 0px`)
+        // Sheets round their free corners, 16px by default
+        const sheetRadius = theme === 'Default' ? '16px' : radius
+        assert.equal(sideSheet[1], `${sheetRadius} 0px 0px ${sheetRadius}`)
+        assert.equal(bottomSheet[1], `${sheetRadius} ${sheetRadius} 0px 0px`)
         await button('Quick actions').waitFor()
         const stickyBackgrounds = await page.locator('.qe-sticky').evaluateAll(elements =>
           elements.map(element => globalThis.getComputedStyle(element).backgroundColor))

@@ -5,8 +5,12 @@
   /* Fixed width, so changing the color never changes the window geometry. */
   border: 1px solid var(--qe-window-border-color, rgba(127, 127, 127, 0.3));
   border-radius: var(--qe-window-radius, 0);
-  /* Panes and sheets fall back to no shadow below. */
+  /* Panes fall back to no shadow, sheets cast their own toward the content below. */
   box-shadow: var(--qe-window-shadow, 0 2px 8px rgba(0, 0, 0, 0.15));
+}
+
+.qe-window.qe-window--focused {
+  border-color: var(--qe-window-focus-border-color, var(--q-primary, #1976d2));
 }
 
 .qe-window--pane {
@@ -14,14 +18,40 @@
   box-shadow: var(--qe-pane-shadow, var(--qe-window-shadow, none));
 }
 
-.qe-window--bottom-sheet {
-  border-radius: var(--qe-bottom-sheet-radius, var(--qe-window-radius, 0));
-  box-shadow: var(--qe-bottom-sheet-shadow, var(--qe-window-shadow, none));
+/* Sheets touch the content area edges, so only their free edges are framed and rounded. */
+.qe-window.qe-window--bottom-sheet,
+.qe-window.qe-window--side-sheet {
+  border-color: transparent;
 }
 
-.qe-window--side-sheet {
-  border-radius: var(--qe-side-sheet-radius, var(--qe-window-radius, 0));
-  box-shadow: var(--qe-side-sheet-shadow, var(--qe-window-shadow, none));
+.qe-window.qe-window--bottom-sheet {
+  border-top-color: var(--qe-window-border-color, rgba(127, 127, 127, 0.3));
+  border-radius: var(--qe-bottom-sheet-radius, 16px) var(--qe-bottom-sheet-radius, 16px) 0 0;
+  box-shadow: var(--qe-bottom-sheet-shadow, 0 -2px 16px rgba(0, 0, 0, 0.18));
+}
+
+.qe-window.qe-window--side-sheet.qe-window--placement-right {
+  border-left-color: var(--qe-window-border-color, rgba(127, 127, 127, 0.3));
+  border-radius: var(--qe-side-sheet-radius, 16px) 0 0 var(--qe-side-sheet-radius, 16px);
+  box-shadow: var(--qe-side-sheet-shadow, -2px 0 16px rgba(0, 0, 0, 0.18));
+}
+
+.qe-window.qe-window--side-sheet.qe-window--placement-left {
+  border-right-color: var(--qe-window-border-color, rgba(127, 127, 127, 0.3));
+  border-radius: 0 var(--qe-side-sheet-radius, 16px) var(--qe-side-sheet-radius, 16px) 0;
+  box-shadow: var(--qe-side-sheet-shadow, 2px 0 16px rgba(0, 0, 0, 0.18));
+}
+
+.qe-window.qe-window--bottom-sheet.qe-window--focused {
+  border-top-color: var(--qe-window-focus-border-color, var(--q-primary, #1976d2));
+}
+
+.qe-window.qe-window--side-sheet.qe-window--placement-right.qe-window--focused {
+  border-left-color: var(--qe-window-focus-border-color, var(--q-primary, #1976d2));
+}
+
+.qe-window.qe-window--side-sheet.qe-window--placement-left.qe-window--focused {
+  border-right-color: var(--qe-window-focus-border-color, var(--q-primary, #1976d2));
 }
 
 .body--dark .qe-window {
@@ -45,6 +75,13 @@
   background: var(--qe-window-titlebar-background, rgba(127, 127, 127, 0.1));
   color: var(--qe-window-titlebar-color, inherit);
   border-bottom: var(--qe-window-titlebar-border, 1px solid rgba(127, 127, 127, 0.3));
+}
+
+/* Sheet title bars blend with the sheet unless a theme sets them. */
+.qe-window--bottom-sheet .qe-window-titlebar,
+.qe-window--side-sheet .qe-window-titlebar {
+  background: var(--qe-window-titlebar-background, transparent);
+  border-bottom: var(--qe-window-titlebar-border, none);
 }
 
 .qe-window-title {

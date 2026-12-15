@@ -290,12 +290,13 @@ describe('layout styles', () => {
   })
 
   describe('window frame', () => {
-    it('frames floating windows with a gray border, a shadow and a light title bar', async () => {
+    it('frames floating windows with a border, a shadow and a light title bar', async () => {
       await mount('window')
       const style = globalThis.getComputedStyle(findWindow())
       expect(style.borderTopStyle).toBe('solid')
       expect(style.borderTopWidth).toBe('1px')
-      expect(style.borderTopColor).toBe('rgba(127, 127, 127, 0.3)')
+      // The only window is the active one
+      expect(style.borderTopColor).toBe('rgb(25, 118, 210)')
       expect(style.boxShadow).not.toBe('none')
       expect(globalThis.getComputedStyle(findWindow().querySelector('.qe-window-titlebar')).backgroundColor)
         .toBe('rgba(127, 127, 127, 0.1)')
@@ -311,6 +312,7 @@ describe('layout styles', () => {
       const bounds = findWindow().getBoundingClientRect()
       const content = findWindow().querySelector('.qe-window-body').getBoundingClientRect()
       host.style.setProperty('--qe-window-border-color', 'transparent')
+      host.style.setProperty('--qe-window-focus-border-color', 'transparent')
       host.style.setProperty('--qe-window-shadow', 'none')
       host.style.setProperty('--qe-window-titlebar-background', 'transparent')
       const style = globalThis.getComputedStyle(findWindow())
@@ -320,6 +322,47 @@ describe('layout styles', () => {
       expect(findWindow().querySelector('.qe-window-body').getBoundingClientRect()).toEqual(content)
       expect(globalThis.getComputedStyle(findWindow().querySelector('.qe-window-titlebar')).backgroundColor)
         .toBe('rgba(0, 0, 0, 0)')
+    })
+  })
+
+  describe('sheet frame', () => {
+    const none = 'rgba(0, 0, 0, 0)'
+    const primary = 'rgb(25, 118, 210)'
+    const style = () => globalThis.getComputedStyle(findWindow())
+    const titlebar = () => globalThis.getComputedStyle(findWindow().querySelector('.qe-window-titlebar'))
+    const edges = () => ['Top', 'Right', 'Bottom', 'Left'].map(edge => style()[`border${edge}Color`])
+    const corners = () => ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(corner => style()[`border${corner}Radius`])
+
+    it.each([
+      ['bottom sheet', { type: 'bottom-sheet' }, null, [primary, none, none, none], ['16px', '16px', '0px', '0px'], '0px -2px 16px'],
+      ['right side sheet', { type: 'side-sheet' }, 'right', [none, none, none, primary], ['16px', '0px', '0px', '16px'], '-2px 0px 16px'],
+      ['left side sheet', { type: 'side-sheet', placement: 'left' }, 'left', [none, primary, none, none], ['0px', '16px', '16px', '0px'], '2px 0px 16px']
+    ])('frames and rounds the free edge of a %s and casts its shadow toward the content', async (name, presentation, placement, colors, radii, shadow) => {
+      await mount('window', presentation)
+      expect(Array.from(findWindow().classList).filter(name => name.startsWith('qe-window--placement-')))
+        .toEqual(placement ? [`qe-window--placement-${placement}`] : [])
+      expect(edges()).toEqual(colors)
+      expect(style().borderTopWidth).toBe('1px')
+      expect(corners()).toEqual(radii)
+      expect(style().boxShadow).toBe(`rgba(0, 0, 0, 0.18) ${shadow} 0px`)
+      expect(titlebar().backgroundColor).toBe(none)
+      expect(titlebar().borderBottomStyle).toBe('none')
+    })
+    it('lets themes set the sheet colors, radius, shadow and title bar', async () => {
+      await mount('window', { type: 'bottom-sheet' })
+      host.style.setProperty('--qe-window-border-color', 'rgb(0, 128, 0)')
+      host.style.setProperty('--qe-window-focus-border-color', 'rgb(255, 0, 0)')
+      host.style.setProperty('--qe-bottom-sheet-radius', '8px')
+      host.style.setProperty('--qe-bottom-sheet-shadow', 'none')
+      host.style.setProperty('--qe-window-titlebar-background', 'rgb(1, 2, 3)')
+      expect(edges()).toEqual(['rgb(255, 0, 0)', none, none, none])
+      expect(corners()).toEqual(['8px', '8px', '0px', '0px'])
+      expect(style().boxShadow).toBe('none')
+      expect(titlebar().backgroundColor).toBe('rgb(1, 2, 3)')
+    })
+    it('places panes on the left by default', async () => {
+      await mount('window', { type: 'pane' })
+      expect(findWindow().classList.contains('qe-window--placement-left')).toBe(true)
     })
   })
 })
