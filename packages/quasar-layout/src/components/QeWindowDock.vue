@@ -3,7 +3,7 @@
   <fieldset
     v-if="!hidden"
     class="qe-window-dock"
-    aria-label="Minimized windows"
+    :aria-label="t('QeWindowDock.minimizedWindows', 'Minimized windows')"
   >
     <span v-if="is.string(width) && availableWidth > 0" class="qe-window-dock-measure" aria-hidden="true">
       <span :style="{ display: 'block', width: `${availableWidth}px` }">
@@ -24,7 +24,7 @@
       @keydown.esc="dismissOnEscape"
     >
       <template #label>
-        <span class="qe-window-dock-trigger-name">Minimized windows ({{ windows.length }})</span>
+        <span class="qe-window-dock-trigger-name">{{ t('QeWindowDock.minimizedWindowCount', { count: windows.length }, 'Minimized windows ({count})') }}</span>
         <svg class="qe-window-dock-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4.5 3H8.5A1.5 1.5 0 0 1 10 4.5V8.5A1.5 1.5 0 0 1 8.5 10H4.5A1.5 1.5 0 0 1 3 8.5V4.5A1.5 1.5 0 0 1 4.5 3ZM15.5 3H19.5A1.5 1.5 0 0 1 21 4.5V8.5A1.5 1.5 0 0 1 19.5 10H15.5A1.5 1.5 0 0 1 14 8.5V4.5A1.5 1.5 0 0 1 15.5 3ZM4.5 14H8.5A1.5 1.5 0 0 1 10 15.5V19.5A1.5 1.5 0 0 1 8.5 21H4.5A1.5 1.5 0 0 1 3 19.5V15.5A1.5 1.5 0 0 1 4.5 14ZM15.5 14H19.5A1.5 1.5 0 0 1 21 15.5V19.5A1.5 1.5 0 0 1 19.5 21H15.5A1.5 1.5 0 0 1 14 19.5V15.5A1.5 1.5 0 0 1 15.5 14Z" />
         </svg>
@@ -42,7 +42,7 @@
         label-class="qe-window-dock-label"
         :icon="window.icon"
         :label="actionLabel(window)"
-        :aria-label="`Restore ${windowTitle(window)}`"
+        :aria-label="t('QeWindowDock.restoreWindow', { label: windowTitle(window) }, 'Restore {label}')"
         @click="restoreWindow(window.id)"
       >
         <!-- Horizontal actions show only an icon or initials -->
@@ -50,7 +50,7 @@
           {{ windowTitle(window) }}
         </qe-overflow-tooltip>
       </q-fab-action>
-      <span v-if="is.emptyArray(windows)" class="qe-window-dock-empty">No minimized windows</span>
+      <span v-if="is.emptyArray(windows)" class="qe-window-dock-empty">{{ t('QeWindowDock.empty', 'No minimized windows') }}</span>
     </q-fab>
   </fieldset>
 </template>
@@ -60,6 +60,7 @@ import { computed, inject, ref, watch } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
 import { QBadge, QFab, QFabAction, useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
 import { getFab } from '../runtime/fab.js'
@@ -67,6 +68,7 @@ import QeOverflowTooltip from './QeOverflowTooltip.vue'
 import { WORKSPACE_KEY } from '../composables/use-workspace.js'
 
 // Data
+const { t } = useI18n({ useScope: 'global' })
 const $q = useQuasar()
 const layout = getLayout()
 const workspace = inject(WORKSPACE_KEY, null)

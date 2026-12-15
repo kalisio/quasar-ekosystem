@@ -18,7 +18,7 @@
       v-if="draggable"
       ref="handle"
       type="button"
-      aria-label="Move sticky"
+      :aria-label="t('QeSticky.move', 'Move sticky')"
       aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
       class="qe-drag-handle"
       :class="{ 'qe-dragging': dragging, 'qe-drag-handle--hidden': !handleVisible && !dragging }"
@@ -38,12 +38,14 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { has } from '@kalisio/common-core/predicates'
+import { useI18n } from 'vue-i18n'
 import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { useFloatingFrame } from '../composables/use-floating-frame.js'
 import { useStickyDragHandle } from '../composables/use-sticky-drag-handle.js'
 
 // Data
+const { t } = useI18n({ useScope: 'global' })
 const layout = getLayout()
 const element = ref(null)
 const handle = ref(null)

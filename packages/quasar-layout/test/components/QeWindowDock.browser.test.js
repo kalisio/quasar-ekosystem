@@ -1,6 +1,7 @@
 import { createApp, h, nextTick } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
@@ -8,6 +9,8 @@ import { QeWindowDock } from '../../src/components/index.js'
 
 describe('QeWindowDock', () => {
   let app, host, layout
+  // Application translations of the component labels
+  let messages = {}
 
   const TestContent = {
     props: {
@@ -112,6 +115,7 @@ describe('QeWindowDock', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n(messages))
     app.component('TestContent', TestContent)
     app.component('QeWindowDock', QeWindowDock)
     app.mount(host)
@@ -134,6 +138,7 @@ describe('QeWindowDock', () => {
   })
 
   afterEach(() => {
+    messages = {}
     if (app) {
       app.unmount()
       app = null
@@ -338,6 +343,24 @@ describe('QeWindowDock', () => {
       await new Promise(resolve => setTimeout(resolve, 300))
       expect(document.querySelector('.q-tooltip')).toBeNull()
     }
+  })
+
+  it('translates its labels with the application messages', async () => {
+    messages = {
+      en: {
+        QeWindowDock: {
+          minimizedWindows: 'Fenêtres réduites',
+          minimizedWindowCount: 'Fenêtres réduites ({count})',
+          restoreWindow: 'Restaurer {label}',
+          empty: 'Aucune fenêtre réduite'
+        }
+      }
+    }
+    await mount([createDock({ position: 'bottom' }, { props: { hideIfEmpty: false } })], [{ ...createWindow(), label: 'Notes', minimized: true }])
+    expect(find('fieldset').getAttribute('aria-label')).toBe('Fenêtres réduites')
+    await page.getByRole('button', { name: 'Fenêtres réduites (1)', exact: true }).click()
+    await page.getByRole('button', { name: 'Restaurer Notes', exact: true }).click()
+    await expect.poll(() => find('.qe-window-dock-empty')?.textContent).toBe('Aucune fenêtre réduite')
   })
 
   it('resolves CSS width expressions for the action strip', async () => {

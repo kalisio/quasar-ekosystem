@@ -1,12 +1,15 @@
 import { createApp, h, ref, nextTick } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
 
 describe('QeSticky', () => {
   let app, host, layout
+  // Application translations of the component labels
+  let messages = {}
 
   const TestContent = {
     props: {
@@ -140,6 +143,7 @@ describe('QeSticky', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n(messages))
     app.component('TestContent', TestContent)
     app.component('EmptyContent', { render: () => null })
     app.mount(host)
@@ -165,6 +169,7 @@ describe('QeSticky', () => {
   })
 
   afterEach(() => {
+    messages = {}
     if (app) {
       app.unmount()
       app = null
@@ -539,6 +544,12 @@ describe('QeSticky', () => {
       await userEvent.tab()
       expect(opacity()).toBe('0')
     })
+  })
+
+  it('translates the label of its handle with the application messages', async () => {
+    messages = { en: { QeSticky: { move: 'Déplacer' } } }
+    await mount([createSticky({ draggable: true, dragHandle: 'always' })])
+    expect(find('.qe-drag-handle').getAttribute('aria-label')).toBe('Déplacer')
   })
 
   describe('focus', () => {

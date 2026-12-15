@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from 'vue'
 import { Quasar } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QeLayout from '../../src/components/QeLayout.vue'
@@ -34,6 +35,7 @@ describe('QeLayout', () => {
     await layout.configure(configuration)
     app = createApp(QeLayout)
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestContent', TestContent)
     app.mixin({
       mounted () {

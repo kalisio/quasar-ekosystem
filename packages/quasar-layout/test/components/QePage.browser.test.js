@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
@@ -99,6 +100,7 @@ describe('QePage', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestContent', TestContent)
     app.mount(host)
     await nextTick()

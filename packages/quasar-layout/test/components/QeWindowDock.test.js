@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { Quasar } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import { QeWindowDock, setupLayout } from '../../src/index.js'
 import { provideFab } from '../../src/runtime/fab.js'
 
@@ -32,14 +33,14 @@ describe('QeWindowDock', () => {
   })
 
   it('requires a hosting QeFab', () => {
-    expect(() => mount(QeWindowDock, { global: { plugins: [Quasar] } })).toThrow('QeWindowDock must be hosted in a QeFab')
+    expect(() => mount(QeWindowDock, { global: { plugins: [Quasar, createTestI18n()] } })).toThrow('QeWindowDock must be hosted in a QeFab')
   })
   it('uses natural sizing by default', () => {
-    dock = mount(Host, { global: { plugins: [Quasar] } })
+    dock = mount(Host, { global: { plugins: [Quasar, createTestI18n()] } })
     expect(dock.findComponent(QeWindowDock).props('width')).toBeUndefined()
   })
   it('lists minimized windows and renders nothing when empty', async () => {
-    dock = mount(Host, { global: { plugins: [Quasar] } })
+    dock = mount(Host, { global: { plugins: [Quasar, createTestI18n()] } })
     expect(dock.find('.qe-window-dock').exists()).toBe(false)
     layout.minimize('page.windows.notes')
     await nextTick()

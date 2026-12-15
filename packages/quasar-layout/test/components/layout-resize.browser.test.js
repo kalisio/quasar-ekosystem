@@ -1,6 +1,7 @@
 import { page, userEvent } from 'vitest/browser'
 import { createApp, h, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import { getBreakpoint } from '../../src/runtime/breakpoint.js'
@@ -132,6 +133,7 @@ describe('layout resize', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestWidget', TestWidget)
     app.mount(host)
     await nextTick()

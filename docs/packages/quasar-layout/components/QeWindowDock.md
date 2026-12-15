@@ -12,7 +12,7 @@ In the vertical orientation, each action sizes to its label. The actions align t
 
 In the horizontal orientation, each action shows the window icon, or the initials of its title when the window has none, and the title becomes a tooltip. The row scrolls when it exceeds the space beside the trigger.
 
-When no window is minimized, the dock renders nothing and its FAB frame hides, including its drag handle. Its position and stacking level are preserved when it reappears. Pass `hideIfEmpty: false` in the FAB's component props to keep the trigger visible.
+When no window is minimized, the dock renders nothing and its FAB frame hides, including its drag handle. Its position and stacking level are preserved when it reappears. Pass `hideIfEmpty: false` in the FAB's component props to keep the trigger visible. The dock's labels can be [translated](../index.md#translating-labels).
 
 ## Props
 
@@ -32,11 +32,12 @@ See the [dock defaults](../styling.md#css-custom-properties).
 ```js
 import { createApp } from 'vue'
 import { Quasar } from 'quasar'
+import { createI18n } from 'vue-i18n'
 import { QeLayout, QeWindowDock, setupLayout } from '@kalisio/quasar-layout'
 import 'quasar/dist/quasar.css'
 import '@kalisio/quasar-layout/style.css'
 
-const app = createApp(QeLayout).use(Quasar)
+const app = createApp(QeLayout).use(Quasar).use(createI18n({ legacy: false, locale: 'en' }))
 app.component('QeWindowDock', QeWindowDock)
 await setupLayout({
   page: {

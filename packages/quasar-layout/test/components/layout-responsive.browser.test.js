@@ -1,6 +1,7 @@
 import { page, userEvent } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
 import { Platform, Quasar } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import { getScreen } from '../../src/runtime/screen.js'
@@ -166,6 +167,7 @@ describe('layout responsive', () => {
     })
     app = createApp(QeLayout)
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestWidget', TestWidget)
     app.component('TestSection', TestSection)
     app.mount(host)

@@ -1,6 +1,7 @@
 import { page } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
 import { Quasar, QMenu, QDialog, QTooltip } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QeLayout from '../../src/components/QeLayout.vue'
@@ -184,6 +185,7 @@ describe('layout stacking', () => {
     })
     app = createApp(QeLayout)
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestContent', TestContent)
     app.component('TestWidget', TestWidget)
     app.mount(host)

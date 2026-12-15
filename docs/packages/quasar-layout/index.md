@@ -50,32 +50,34 @@ Use Node.js 24 or later. The package declares `vue`, `quasar`, `vue-i18n`, `@kal
 ::: code-group
 
 ```bash [pnpm]
-pnpm add @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
+pnpm add @kalisio/quasar-layout vue-i18n ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 ```bash [npm]
-npm install @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
+npm install @kalisio/quasar-layout vue-i18n ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 ```bash [yarn]
-yarn add @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
+yarn add @kalisio/quasar-layout vue-i18n ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 :::
 
 ## Usage
 
-Create an element with `id="app"` in your HTML. Register the page and wait for [setupLayout](./runtime/layout.md#setuplayout) once before mounting.
+Create an element with `id="app"` in your HTML. Install Vue I18n in composition mode, register the page and wait for [setupLayout](./runtime/layout.md#setuplayout) once before mounting.
 
 ```js
 import { createApp, h } from 'vue'
 import { Quasar } from 'quasar'
+import { createI18n } from 'vue-i18n'
 import { QeLayout, setupLayout } from '@kalisio/quasar-layout'
 import 'quasar/dist/quasar.css'
 import '@kalisio/quasar-layout/style.css'
 
 const app = createApp(QeLayout)
 app.use(Quasar)
+app.use(createI18n({ legacy: false, locale: 'en' }))
 app.component('WorkspacePage', { render: () => h('main', 'My workspace') })
 await setupLayout({ page: { component: 'WorkspacePage' } })
 app.mount('#app')
@@ -117,6 +119,42 @@ const fab = {
     alwaysOnTop: true
   }
 }
+```
+
+### Translating labels
+
+The components translate their tooltips, accessible names and messages with the global Vue I18n instance of the application. Provide these keys in its locale messages. Their default messages are in English. `{label}` is the title of the window and `{count}` the number of minimized windows.
+
+| Key | Default message |
+| --- | --- |
+| `QeWindow.minimize` | Minimize |
+| `QeWindow.maximize` | Maximize |
+| `QeWindow.restore` | Restore |
+| `QeWindow.minimizeWindow` | Minimize {label} |
+| `QeWindow.maximizeWindow` | Maximize {label} |
+| `QeWindow.restoreWindow` | Restore {label} |
+| `QeWindow.closeWindow` | Close {label} |
+| `QeWindow.resizeWindow` | Resize {label} |
+| `QeWindowDock.minimizedWindows` | Minimized windows |
+| `QeWindowDock.minimizedWindowCount` | Minimized windows ({count}) |
+| `QeWindowDock.restoreWindow` | Restore {label} |
+| `QeWindowDock.empty` | No minimized windows |
+| `QeSticky.move` | Move sticky |
+
+```js
+import { createI18n } from 'vue-i18n'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  messages: {
+    fr: {
+      QeWindow: { closeWindow: 'Fermer {label}' },
+      QeWindowDock: { minimizedWindowCount: 'Fenêtres réduites ({count})' }
+    }
+  }
+})
+app.use(i18n)
 ```
 
 ### Saving and restoring a layout

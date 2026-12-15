@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { Quasar, AppFullscreen, Notify } from 'quasar'
+import { createI18n } from 'vue-i18n'
 import { QeLayout, QeWindowDock, setupScreen } from '@kalisio/quasar-layout'
 import Header from './components/Header.vue'
 import LeftDrawer from './components/LeftDrawer.vue'
@@ -16,6 +17,8 @@ import './style.css'
 
 const app = createApp(QeLayout)
 app.use(Quasar, { plugins: { AppFullscreen, Notify } })
+// The layout components translate their labels with the application messages
+app.use(createI18n({ legacy: false, locale: 'en' }))
 app.component('Header', Header)
 app.component('LeftDrawer', LeftDrawer)
 app.component('Footer', Footer)

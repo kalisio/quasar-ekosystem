@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { getTheme, setupLayout } from '../../src/index.js'
 import QePage from '../../src/components/QePage.vue'
@@ -62,6 +63,7 @@ describe('layout styles', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n())
     app.component('TestContent', TestContent)
     dark = app.config.globalProperties.$q.dark
     previousDarkMode = dark.mode

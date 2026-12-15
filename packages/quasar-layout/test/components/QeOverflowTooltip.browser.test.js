@@ -1,6 +1,7 @@
 import { createApp, h, nextTick, reactive } from 'vue'
 import { userEvent } from 'vitest/browser'
 import { Quasar } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import QeOverflowTooltip from '../../src/components/QeOverflowTooltip.vue'
 
@@ -24,6 +25,7 @@ describe('QeOverflowTooltip', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n())
     app.mount(host)
     return state
   }

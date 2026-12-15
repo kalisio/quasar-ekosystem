@@ -15,7 +15,7 @@
       role="separator"
       :aria-orientation="type === 'bottom-sheet' ? 'horizontal' : 'vertical'"
       tabindex="0"
-      :aria-label="`Resize ${label}`"
+      :aria-label="t('QeWindow.resizeWindow', { label }, 'Resize {label}')"
       v-on="sheetHandlers"
       @keydown="onSheetKeyDown"
     />
@@ -38,13 +38,13 @@
           flat
           dense
           round
-          :aria-label="`Minimize ${label}`"
+          :aria-label="t('QeWindow.minimizeWindow', { label }, 'Minimize {label}')"
           @click="layout.minimize(path)"
         >
           <svg class="qe-window-control-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 8h10" />
           </svg>
-          <q-tooltip>Minimize</q-tooltip>
+          <q-tooltip>{{ t('QeWindow.minimize', 'Minimize') }}</q-tooltip>
         </q-btn>
         <q-btn
           v-if="maximizable"
@@ -52,7 +52,7 @@
           flat
           dense
           round
-          :aria-label="`${maximizeAction} ${label}`"
+          :aria-label="maximizeLabel"
           @click="maximized ? layout.restore(path) : layout.maximize(path)"
         >
           <svg class="qe-window-control-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -67,7 +67,7 @@
           flat
           dense
           round
-          :aria-label="`Close ${label}`"
+          :aria-label="t('QeWindow.closeWindow', { label }, 'Close {label}')"
           @click="layout.hide(path)"
         >
           <svg class="qe-window-control-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -137,6 +137,7 @@ import { is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
 import { ref, computed } from 'vue'
 import { QBtn, QIcon, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import { filterStyle } from '../utilities/presentation.js'
 import { getLayout } from '../runtime/layout.js'
 import { provideBreakpoint } from '../runtime/breakpoint.js'
@@ -147,6 +148,7 @@ import QeWindowPanel from './QeWindowPanel.vue'
 import QeOverflowTooltip from './QeOverflowTooltip.vue'
 
 // Data
+const { t } = useI18n({ useScope: 'global' })
 const layout = getLayout()
 const element = ref(null)
 const body = ref(null)
@@ -190,7 +192,12 @@ const placement = computed(() => {
 })
 const maximizable = computed(() => floating.value && presentation.value.maximizable !== false)
 const maximized = computed(() => floating.value && props.window.maximized)
-const maximizeAction = computed(() => maximized.value ? 'Restore' : 'Maximize')
+const maximizeAction = computed(() => maximized.value ? t('QeWindow.restore', 'Restore') : t('QeWindow.maximize', 'Maximize'))
+const maximizeLabel = computed(() => {
+  return maximized.value
+    ? t('QeWindow.restoreWindow', { label: label.value }, 'Restore {label}')
+    : t('QeWindow.maximizeWindow', { label: label.value }, 'Maximize {label}')
+})
 const draggable = computed(() => {
   return displayed.value && !maximized.value &&
     floating.value &&

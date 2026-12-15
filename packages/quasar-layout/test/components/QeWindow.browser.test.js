@@ -1,6 +1,7 @@
 import { cdp, page, userEvent } from 'vitest/browser'
 import { createApp, h, ref, nextTick } from 'vue'
 import { Quasar, QLayout, QPageContainer } from 'quasar'
+import { createTestI18n } from '../i18n.js'
 import 'quasar/dist/quasar.css'
 import { setupLayout } from '../../src/runtime/layout.js'
 import QePage from '../../src/components/QePage.vue'
@@ -8,6 +9,8 @@ import { QeWindowDock } from '../../src/components/index.js'
 
 describe('QeWindow', () => {
   let app, host, layout
+  // Application translations of the component labels
+  let messages = {}
 
   const TestWidget = {
     props: {
@@ -124,6 +127,7 @@ describe('QeWindow', () => {
       }
     })
     app.use(Quasar)
+    app.use(createTestI18n(messages))
     app.component('TestWidget', TestWidget)
     app.component('QeWindowDock', QeWindowDock)
     app.mount(host)
@@ -149,6 +153,7 @@ describe('QeWindow', () => {
   })
 
   afterEach(() => {
+    messages = {}
     if (app) {
       app.unmount()
       app = null
@@ -249,6 +254,37 @@ describe('QeWindow', () => {
       layout.show('page.windows.window')
       await nextTick()
       expect(findWidget('widget').textContent).toBe('widget: 1')
+    })
+  })
+
+  describe('translations', () => {
+    it('translates its controls with the application messages', async () => {
+      messages = {
+        en: {
+          QeWindow: {
+            minimize: 'Réduire',
+            minimizeWindow: 'Réduire {label}',
+            maximize: 'Agrandir',
+            maximizeWindow: 'Agrandir {label}',
+            restore: 'Restaurer',
+            restoreWindow: 'Restaurer {label}',
+            closeWindow: 'Fermer {label}'
+          }
+        }
+      }
+      await mount([createWindow({ minimizable: true }, { label: 'Notes' })])
+      const labels = () => Array.from(host.querySelectorAll('.qe-window-controls button')).map(button => button.getAttribute('aria-label'))
+      expect(labels()).toEqual(['Réduire Notes', 'Agrandir Notes', 'Fermer Notes'])
+      layout.maximize('page.windows.window')
+      await nextTick()
+      expect(labels()).toEqual(['Réduire Notes', 'Restaurer Notes', 'Fermer Notes'])
+      await userEvent.hover(find('.qe-window-control--maximize'))
+      await expect.element(page.getByRole('tooltip')).toHaveTextContent('Restaurer')
+    })
+    it('translates the handle of a resizable sheet', async () => {
+      messages = { en: { QeWindow: { resizeWindow: 'Redimensionner {label}' } } }
+      await mount([createWindow({ type: 'bottom-sheet', resizable: true }, { label: 'Notes' })])
+      expect(find('.qe-sheet-handle').getAttribute('aria-label')).toBe('Redimensionner Notes')
     })
   })
 
