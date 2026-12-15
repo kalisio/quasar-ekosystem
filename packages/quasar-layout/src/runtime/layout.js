@@ -1,43 +1,66 @@
 import { ref, readonly } from 'vue'
-import { assert, ensure, has, is, optional } from '@kalisio/common-core/predicates'
+import { assert, ensure, has, is } from '@kalisio/common-core/predicates'
 import { object } from '@kalisio/common-core/utilities'
 import { getLogger } from '@kalisio/common-core/runtime'
-import { isPresentationClass, isPresentationStyle } from '../utilities/presentation.js'
+import { validate } from '@kalisio/common-core/operators/validate'
+import { configurationSchema } from '../schemas/configuration.js'
 import { getScreen } from './screen.js'
 
 const logger = getLogger(['quasar-layout', 'layout'])
 const screen = getScreen()
 const state = ref(null)
-const profiles = ['desktop', 'mobile-portrait', 'mobile-landscape']
+let initialized = false
 let persistence
+let validator
 
-function createPresentation (presentation = {}, check) {
-  check.that(presentation, is.plainObject, 'Presentation must be a plain object')
-  validatePresentationStyle(presentation, check)
-  if (profiles.some(profile => has.key(presentation, profile))) {
-    check.that(presentation.desktop, is.plainObject, 'Desktop presentation is required')
-    profiles.forEach(profile => {
-      if (has.key(presentation, profile)) {
-        check.that(presentation[profile], is.plainObject, `Invalid presentation: ${profile}`)
-        validatePresentationStyle(presentation[profile], check)
-      }
-    })
+function getValidator () {
+  // Compiled on first use, then shared by all configurations
+  validator ??= validate(configurationSchema, { ajvOptions: { allowUnionTypes: true } })
+  return validator
+}
+
+// Ajv messages name neither unknown properties nor allowed values
+function describeError ({ instancePath, message, params }) {
+  const detail = params.additionalProperty ?? params.allowedValues?.map(value => JSON.stringify(value)).join(', ')
+  return is.defined(detail) ? `${instancePath} ${message}: ${detail}` : `${instancePath} ${message}`
+}
+
+// Ajv reports a failing "if" keyword besides the errors of its "then" schema
+function describeErrors (errors) {
+  return errors
+    .filter(({ keyword }) => keyword !== 'if')
+    .map(describeError)
+    .join(', ')
+}
+
+// Developer configurations are asserted, persisted snapshots are ensured even in production
+async function checkConfiguration (configuration, check, description) {
+  const { valid, errors } = await getValidator()(configuration)
+  check.that(valid, is.booleanTrue, `Invalid ${description}: ${describeErrors(errors)}`)
+  // Constraints between items, which the schema cannot express
+  for (const { id, widgets = [], current } of configuration.page?.windows ?? []) {
+    check.that(current, value => is.nil(value) || widgets.some(widget => widget.id === value),
+      `Invalid current widget of window ${id}: ${current}`)
   }
-  return presentation
 }
 
-function validatePresentationStyle ({ class: classes, style }, check) {
-  check.that(classes, optional(isPresentationClass), 'Invalid presentation class')
-  check.that(style, optional(isPresentationStyle), 'Invalid presentation style')
+// A persisted stacking order must number all page elements from 1
+function checkStackingOrder (page = {}) {
+  const elements = [...(page.windows ?? []), ...(page.stickies ?? []), ...(page.fabs ?? [])]
+  if (!elements.some(element => has.key(element, 'zIndex'))) return
+  const indexes = new Set(elements.map(({ zIndex }) => zIndex))
+  ensure.that(indexes.size, value => value === elements.length, 'Duplicate persisted stacking order')
+  for (const index of indexes) {
+    ensure.that(index, value => is.integer(value) && is.inRange(value, 1, elements.length), 'Invalid persisted stacking order')
+  }
 }
 
-function createElement (element, check) {
-  check.that(element, is.plainObject, 'Element must be a plain object')
+function createElement (element) {
   return {
     ...element,
     visible: element.visible ?? true,
     props: element.props ?? {},
-    presentation: createPresentation(element.presentation, check)
+    presentation: element.presentation ?? {}
   }
 }
 
@@ -48,67 +71,33 @@ function createWidget (widget) {
   }
 }
 
-function createElements (elements, create, name, check) {
-  check.that(elements, is.array, `${name} must be an array`)
-  const ids = new Set()
-  return elements.map(element => {
-    check.that(element, is.plainObject, `${name} element must be a plain object`)
-    check.that(element.id, is.nonEmptyString, `${name} element must have an id`)
-    check.that(element.id, value => !ids.has(value), `Duplicate ${name} id: ${element.id}`)
-    ids.add(element.id)
-    return create(element, check)
-  })
-}
-
-function createFloatingElement (element, check) {
-  const floating = createElement(element, check)
-  const requested = floating.requestedGeometry
-  check.that(requested, optional(is.plainObject), 'Requested geometry must be a plain object')
-  if (is.defined(requested)) {
-    const { x, y, width, height, profile = null } = requested
-    check.that(x, is.number, 'Invalid requested x position')
-    check.that(y, is.number, 'Invalid requested y position')
-    check.that(profile, value => is.nil(value) || is.oneOf(value, profiles), 'Invalid geometry profile')
-    for (const size of [width, height]) {
-      check.that(size, optional(is.nonNegative), 'Invalid requested dimension')
-    }
-  }
-  return floating
-}
-
-function createWindow (window, check) {
-  const element = createFloatingElement(window, check)
-  const widgets = createElements(window.widgets ?? [], createWidget, 'Widgets', check)
-  const current = window.current ?? widgets[0]?.id ?? null
-  check.that(current, value => {
-    return is.emptyArray(widgets)
-      ? is.nil(value)
-      : widgets.some(widget => widget.id === value)
-  }, `Invalid current widget: ${current}`)
+function createWindow (window) {
+  const element = createElement(window)
+  const widgets = (window.widgets ?? []).map(createWidget)
   return {
     ...element,
     minimized: element.visible && window.minimized === true,
     maximized: window.maximized === true,
     widgets,
-    current
+    current: window.current ?? widgets[0]?.id ?? null
   }
 }
 
-function createState (configuration, check) {
+function createState (configuration) {
   const page = configuration.page ?? {}
   return {
     ...configuration,
-    header: configuration.header ? createElement(configuration.header, check) : null,
-    footer: configuration.footer ? createElement(configuration.footer, check) : null,
+    header: configuration.header ? createElement(configuration.header) : null,
+    footer: configuration.footer ? createElement(configuration.footer) : null,
     drawers: {
-      left: configuration.drawers?.left ? createElement(configuration.drawers.left, check) : null,
-      right: configuration.drawers?.right ? createElement(configuration.drawers.right, check) : null
+      left: configuration.drawers?.left ? createElement(configuration.drawers.left) : null,
+      right: configuration.drawers?.right ? createElement(configuration.drawers.right) : null
     },
     page: {
-      ...createElement(page, check),
-      windows: createElements(page.windows ?? [], createWindow, 'Windows', check),
-      stickies: createElements(page.stickies ?? [], createFloatingElement, 'Stickies', check),
-      fabs: createElements(page.fabs ?? [], createFloatingElement, 'Fabs', check)
+      ...createElement(page),
+      windows: (page.windows ?? []).map(createWindow),
+      stickies: (page.stickies ?? []).map(createElement),
+      fabs: (page.fabs ?? []).map(createElement)
     }
   }
 }
@@ -117,23 +106,17 @@ function getPageElements (page) {
   return [...page.windows, ...page.stickies, ...page.fabs]
 }
 
-function configure (configuration = {}) {
+async function configure (configuration = {}) {
+  assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
+  await checkConfiguration(configuration, assert, 'layout configuration')
   applyConfiguration(configuration)
 }
 
-// Developer configurations are asserted, persisted snapshots are ensured even in production.
-function applyConfiguration (configuration, { restoreOrder = false, check = assert } = {}) {
-  check.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
-  // Validate presentation bindings before cloning, so cyclic data is rejected explicitly.
-  const nextState = object.clone(createState(configuration, check))
+// Expects a checked configuration
+function applyConfiguration (configuration, { restoreOrder = false } = {}) {
+  const nextState = object.clone(createState(configuration))
   const elements = getPageElements(nextState.page)
-  if (restoreOrder && elements.some(element => has.key(element, 'zIndex'))) {
-    const indexes = new Set(elements.map(element => element.zIndex))
-    check.that(indexes.size, value => value === elements.length, 'Duplicate persisted stacking order')
-    for (const index of indexes) {
-      check.that(index, value => is.integer(value) && is.inRange(value, 1, elements.length), 'Invalid persisted stacking order')
-    }
-  } else {
+  if (!restoreOrder || !elements.some(element => has.key(element, 'zIndex'))) {
     elements.forEach((element, index) => {
       element.zIndex = index + 1
     })
@@ -176,7 +159,10 @@ function createPersistence (option = 'qe-layout') {
   assert.that(option, is.plainObject, 'Invalid layout persistence option')
   assert.that(option.load, is.function, 'Persistence load must be a function')
   assert.that(option.save, is.function, 'Persistence save must be a function')
-  return option
+  return {
+    load: () => option.load(),
+    save: configuration => option.save(configuration)
+  }
 }
 
 function serializableConfiguration (configuration) {
@@ -196,9 +182,12 @@ async function save () {
 async function load () {
   if (!persistence) return false
   const configuration = await persistence.load()
-  if (configuration == null) return false
+  if (is.nil(configuration)) return false
   ensure.that(configuration, is.plainObject, 'Persisted layout configuration must be a plain object')
-  applyConfiguration(serializableConfiguration(configuration), { restoreOrder: true, check: ensure })
+  const snapshot = serializableConfiguration(configuration)
+  await checkConfiguration(snapshot, ensure, 'persisted layout configuration')
+  checkStackingOrder(snapshot.page)
+  applyConfiguration(snapshot, { restoreOrder: true })
   return true
 }
 
@@ -315,12 +304,19 @@ const layout = readonly({
   focus
 })
 
-export function setupLayout (configuration = {}) {
-  assert.that(state.value, is.nil, 'Layout is already initialized')
+export async function setupLayout (configuration = {}) {
+  assert.that(initialized, is.booleanFalse, 'Layout is already initialized')
   assert.that(configuration, is.plainObject, 'Layout configuration must be a plain object')
   const { persistence: option, ...initialConfiguration } = configuration
   const implementation = is.booleanFalse(option) ? null : createPersistence(option)
-  configure(initialConfiguration)
+  // Set before awaiting, so that concurrent setups are rejected
+  initialized = true
+  try {
+    await configure(initialConfiguration)
+  } catch (error) {
+    initialized = false
+    throw error
+  }
   persistence = implementation
   return layout
 }

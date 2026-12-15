@@ -16,12 +16,12 @@ describe('QeWindowDock', () => {
     }
   })
 
-  beforeAll(() => {
-    layout = setupLayout({ persistence: false })
+  beforeAll(async () => {
+    layout = await setupLayout({ persistence: false })
   })
 
-  beforeEach(() => {
-    layout.configure({
+  beforeEach(async () => {
+    await layout.configure({
       page: { windows: [{ id: 'notes', label: 'Release notes', presentation: { minimizable: true } }] }
     })
   })

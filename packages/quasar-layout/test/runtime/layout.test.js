@@ -25,29 +25,40 @@ describe('Layout', () => {
     it('rejects access before initialization', () => {
       expect(() => getLayout()).toThrow()
     })
-    it('initializes the layout', () => {
-      const layout = setupLayout()
+    it('initializes the layout', async () => {
+      const layout = await setupLayout()
       expect(layout).toBeDefined()
       expect(layout.state).toBeDefined()
     })
-    it('returns the same layout instance', () => {
-      const layout = setupLayout()
+    it('returns the same layout instance', async () => {
+      const layout = await setupLayout()
       expect(getLayout()).toBe(layout)
       expect(getLayout()).toBe(getLayout())
     })
-    it('rejects multiple initializations', () => {
-      setupLayout()
-      expect(() => setupLayout()).toThrow()
+    it('rejects multiple initializations', async () => {
+      await setupLayout()
+      await expect(setupLayout()).rejects.toThrow()
     })
-    it('initializes with a configuration', () => {
-      const layout = setupLayout({
+    it('rejects a setup while another one is pending', async () => {
+      const pending = setupLayout()
+      await expect(setupLayout()).rejects.toThrow('Layout is already initialized')
+      expect(await pending).toBe(getLayout())
+    })
+    it('can be set up again after an invalid configuration', async () => {
+      await expect(setupLayout({ view: 1 })).rejects.toThrow('Invalid layout configuration: /view must be string')
+      expect(() => getLayout()).toThrow()
+      const layout = await setupLayout({ view: 'hHh Lpr fFf' })
+      expect(layout.state.view).toBe('hHh Lpr fFf')
+    })
+    it('initializes with a configuration', async () => {
+      const layout = await setupLayout({
         view: 'hHh Lpr fFf'
       })
       expect(layout.state.view).toBe('hHh Lpr fFf')
     })
     it('exposes a readonly layout and state', async () => {
       const { isReadonly } = await import('vue')
-      const layout = setupLayout()
+      const layout = await setupLayout()
       expect(isReadonly(layout)).toBe(true)
       expect(isReadonly(layout.state)).toBe(true)
       expect(isReadonly(layout.state.page)).toBe(true)
@@ -55,40 +66,59 @@ describe('Layout', () => {
   })
 
   it.each([
-    { class: { invalid: () => true } },
-    { class: new Set(['invalid']) },
-    { style: { color: () => 'red' } },
-    { desktop: {}, 'mobile-portrait': { style: { opacity: Infinity } } }
-  ])('rejects invalid presentation bindings %# without replacing state', presentation => {
-    const layout = setupLayout()
+    [{ class: { invalid: () => true } }, '/page/presentation/class/invalid must be null,boolean,number,string,array,object'],
+    [{ class: true }, '/page/presentation/class must be equal to constant'],
+    [{ class: [Symbol('invalid')] }, '/page/presentation/class/0 must be null,boolean,string,array,object'],
+    [{ style: { color: () => 'red' } }, '/page/presentation/style/color must be null,number,string,array'],
+    [{ desktop: {}, 'mobile-portrait': { style: { opacity: Infinity } } }, '/page/presentation/mobile-portrait/style/opacity must be null,number,string,array']
+  ])('rejects invalid presentation bindings %# without replacing state', async (presentation, message) => {
+    const layout = await setupLayout()
     const previous = layout.state
-    expect(() => layout.configure({ page: { presentation } })).toThrow(/presentation (class|style)/)
+    await expect(layout.configure({ page: { presentation } }))
+      .rejects.toThrow(`Invalid layout configuration: ${message}`)
     expect(layout.state).toBe(previous)
   })
 
-  it.each(['class', 'style'])('rejects a cyclic %s binding before cloning it', key => {
-    const layout = setupLayout()
+  it.each(['class', 'style'])('rejects a cyclic %s binding without replacing state', async key => {
+    const layout = await setupLayout()
     const previous = layout.state
     const binding = []
     binding.push(binding)
-    expect(() => layout.configure({ page: { presentation: { [key]: binding } } }))
-      .toThrow(`Invalid presentation ${key}`)
+    await expect(layout.configure({ page: { presentation: { [key]: binding } } })).rejects.toThrow()
     expect(layout.state).toBe(previous)
   })
 
-  it('rejects cycles and non-serializable values inside class conditions', () => {
-    const layout = setupLayout()
-    const condition = {}
-    condition.self = condition
-    for (const invalid of [condition, [Symbol('invalid')]]) {
-      expect(() => layout.configure({ page: { presentation: { class: { invalid } } } }))
-        .toThrow('Invalid presentation class')
-    }
+  it('names unknown properties and allowed values', async () => {
+    const layout = await setupLayout()
+    await expect(layout.configure({ page: { stickies: [{ id: 'sticky', presentation: { dragable: true, dragHandle: 'never' } }] } }))
+      .rejects.toThrow('Invalid layout configuration: /page/stickies/0/presentation must NOT have additional properties: dragable, ' +
+        '/page/stickies/0/presentation/dragHandle must be equal to one of the allowed values: "always", "hover", "long-press", "auto"')
+  })
+
+  it('reports every invalid configuration property with its path', async () => {
+    const layout = await setupLayout()
+    const error = await layout.configure({
+      view: 1,
+      page: {
+        windows: [{ id: 'notes', visible: 'yes' }, { id: ' ' }],
+        stickies: [{ id: 'sticky' }, { id: 'sticky' }],
+        fabs: [{ id: 'fab', requestedGeometry: { x: 0, y: '0', width: -1 } }]
+      }
+    }).catch(error => error)
+    expect(error).toMatchObject({ name: 'AssertionError' })
+    expect(error.message.split('Invalid layout configuration: ')[1].split(', ')).toEqual([
+      '/view must be string',
+      '/page/windows/0/visible must be boolean',
+      '/page/windows/1/id must match pattern "\\S"',
+      '/page/stickies must pass "uniqueItemProperties" keyword validation',
+      '/page/fabs/0/requestedGeometry/y must be number',
+      '/page/fabs/0/requestedGeometry/width must be >= 0'
+    ])
   })
 
   it('persists nested class conditions and CSS fallback values', async () => {
     let saved
-    const layout = setupLayout({
+    const layout = await setupLayout({
       persistence: {
         save: configuration => { saved = configuration },
         load: () => saved
@@ -99,13 +129,13 @@ describe('Layout', () => {
       class: ['card', false, null, [{ first: condition, second: condition }]],
       style: [null, false, { color: ['red', 'oklch(50% 0.1 30)'], opacity: [0.5, 1], borderColor: null }]
     }
-    layout.configure({ page: { presentation } })
+    await layout.configure({ page: { presentation } })
     await layout.save()
-    layout.configure()
+    await layout.configure()
     expect(await layout.load()).toBe(true)
     expect(layout.state.page.presentation).toEqual(presentation)
-    expect(() => layout.configure({ page: { presentation: { style: { color: ['red', true] } } } }))
-      .toThrow('Invalid presentation style')
+    await expect(layout.configure({ page: { presentation: { style: { color: ['red', true] } } } }))
+      .rejects.toThrow('Invalid layout configuration: /page/presentation/style/color/1 must be number,string')
   })
 
   describe('persistence', () => {
@@ -123,13 +153,13 @@ describe('Layout', () => {
         setItem: vi.fn((key, value) => data.set(key, value))
       }
       vi.stubGlobal('localStorage', storage)
-      const layout = setupLayout({ ...options, header: { component: 'Header' } })
+      const layout = await setupLayout({ ...options, header: { component: 'Header' } })
       expect(storage.getItem).not.toHaveBeenCalled()
       expect(storage.setItem).not.toHaveBeenCalled()
       expect(layout.state).not.toHaveProperty('persistence')
       await layout.save()
       expect(JSON.parse(data.get(key)).header.component).toBe('Header')
-      layout.configure({})
+      await layout.configure({})
       expect(await layout.load()).toBe(true)
       expect(storage.getItem).toHaveBeenCalledExactlyOnceWith(key)
       expect(storage.setItem).toHaveBeenCalledTimes(1)
@@ -149,8 +179,8 @@ describe('Layout', () => {
         desktop: { minimizable: true, alwaysOnTop: true },
         'mobile-portrait': { type: 'bottom-sheet' }
       }
-      const layout = setupLayout({ persistence })
-      layout.configure({
+      const layout = await setupLayout({ persistence })
+      await layout.configure({
         header: { component: 'Header', visible: false },
         page: {
           windows: [{
@@ -185,7 +215,7 @@ describe('Layout', () => {
       })
       expect(saved.page.stickies[0]).toMatchObject({ visible: false, zIndex: 1 })
       expect(saved.page.fabs[0]).toMatchObject({ visible: true, zIndex: 2, requestedGeometry: { x: 10, y: 20, profile: 'desktop' } })
-      layout.configure({ page: {} })
+      await layout.configure({ page: {} })
       expect(await layout.load()).toBe(true)
       expect(layout.state).toEqual(saved)
       saved.page.windows[0].visible = false
@@ -195,7 +225,7 @@ describe('Layout', () => {
     it('does nothing when disabled', async () => {
       const storage = { getItem: vi.fn(), setItem: vi.fn() }
       vi.stubGlobal('localStorage', storage)
-      const layout = setupLayout({ persistence: false })
+      const layout = await setupLayout({ persistence: false })
       const previous = layout.state
       await layout.save()
       expect(await layout.load()).toBe(false)
@@ -205,15 +235,22 @@ describe('Layout', () => {
     })
 
     it('leaves the live layout intact when nothing is stored', async () => {
-      const layout = setupLayout({ persistence: { load: () => undefined, save: () => {} } })
+      const layout = await setupLayout({ persistence: { load: () => undefined, save: () => {} } })
       const previous = layout.state
       expect(await layout.load()).toBe(false)
       expect(layout.state).toBe(previous)
     })
 
+    it('loads snapshots without a page', async () => {
+      const layout = await setupLayout({ persistence: { load: () => ({ view: 'hHh Lpr fFf' }), save: () => {} } })
+      expect(await layout.load()).toBe(true)
+      expect(layout.state.view).toBe('hHh Lpr fFf')
+      expect(layout.state.page.windows).toEqual([])
+    })
+
     it('loads snapshots saved without fabs', async () => {
       const snapshot = { page: { windows: [{ id: 'window', zIndex: 2 }], stickies: [{ id: 'sticky', zIndex: 1 }] } }
-      const layout = setupLayout({ persistence: { load: () => snapshot, save: () => {} } })
+      const layout = await setupLayout({ persistence: { load: () => snapshot, save: () => {} } })
       expect(await layout.load()).toBe(true)
       expect(layout.state.page.fabs).toEqual([])
       expect(layout.state.page.windows[0].zIndex).toBe(2)
@@ -227,11 +264,18 @@ describe('Layout', () => {
       { page: { windows: [{ id: 'window', widgets: [{ id: 'one' }], current: 'missing' }] } },
       { header: { presentation: { style: { color: {} } } } }
     ].map(data => [data]))('rejects invalid snapshots atomically with production checks (%j)', async data => {
-      const layout = setupLayout({ persistence: { load: () => data, save: () => {} } })
+      const layout = await setupLayout({ persistence: { load: () => data, save: () => {} } })
       const previous = layout.state
       // ensure throws a TypeError where a development assertion would throw an AssertionError.
       await expect(layout.load()).rejects.toBeInstanceOf(TypeError)
       expect(layout.state).toBe(previous)
+    })
+
+    it('reports invalid snapshots with their paths', async () => {
+      const snapshot = { page: { stickies: [{ id: 'sticky', requestedGeometry: { x: 1, y: 'bad' } }] } }
+      const layout = await setupLayout({ persistence: { load: () => snapshot, save: () => {} } })
+      await expect(layout.load()).rejects
+        .toThrow(new TypeError('Invalid persisted layout configuration: /page/stickies/0/requestedGeometry/y must be number'))
     })
 
     it('rejects malformed JSON and propagates storage failures', async () => {
@@ -240,7 +284,7 @@ describe('Layout', () => {
         getItem: () => '{',
         setItem: () => { throw error }
       })
-      const layout = setupLayout()
+      const layout = await setupLayout()
       const previous = layout.state
       await expect(layout.save()).rejects.toBe(error)
       await expect(layout.load()).rejects.toBeInstanceOf(SyntaxError)
@@ -249,33 +293,33 @@ describe('Layout', () => {
 
     it('initializes without localStorage and rejects explicit storage operations', async () => {
       vi.stubGlobal('localStorage', undefined)
-      const layout = setupLayout()
+      const layout = await setupLayout()
       await expect(layout.save()).rejects.toThrow('localStorage is unavailable')
       await expect(layout.load()).rejects.toThrow('localStorage is unavailable')
     })
 
     it('propagates a custom load rejection', async () => {
       const error = new Error('Load failed')
-      const layout = setupLayout({ persistence: { load: () => Promise.reject(error), save: () => {} } })
+      const layout = await setupLayout({ persistence: { load: () => Promise.reject(error), save: () => {} } })
       await expect(layout.load()).rejects.toBe(error)
     })
 
     it('rejects configurations containing inline components when saving', async () => {
       const save = vi.fn()
-      const layout = setupLayout({ header: { component: () => {} }, persistence: { load: () => null, save } })
+      const layout = await setupLayout({ header: { component: () => {} }, persistence: { load: () => null, save } })
       await expect(layout.save()).rejects.toThrow('cannot be serialized')
       expect(save).not.toHaveBeenCalled()
     })
 
-    it.each([true, null, '', {}, { load: () => null }])('rejects invalid persistence options (%j)', persistence => {
-      expect(() => setupLayout({ persistence })).toThrow()
-      expect(() => setupLayout()).not.toThrow()
+    it.each([true, null, '', {}, { load: () => null }])('rejects invalid persistence options (%j)', async persistence => {
+      await expect(setupLayout({ persistence })).rejects.toThrow()
+      await expect(setupLayout()).resolves.toBeDefined()
     })
   })
 
   describe('configuration', () => {
-    it('creates an empty layout by default', () => {
-      const layout = setupLayout()
+    it('creates an empty layout by default', async () => {
+      const layout = await setupLayout()
       expect(layout.state).toEqual({
         header: null,
         footer: null,
@@ -293,26 +337,26 @@ describe('Layout', () => {
         }
       })
     })
-    it('preserves configured layout properties', () => {
-      const layout = setupLayout({
+    it('preserves configured layout properties', async () => {
+      const layout = await setupLayout({
         view: 'hHh Lpr fFf'
       })
       expect(layout.state.view).toBe('hHh Lpr fFf')
     })
-    it('replaces the entire configuration', () => {
-      const layout = setupLayout({
+    it('replaces the entire configuration', async () => {
+      const layout = await setupLayout({
         header: { component: 'Header' },
         page: { component: 'Page' }
       })
-      layout.configure({
+      await layout.configure({
         footer: { component: 'Footer' }
       })
       expect(layout.state.header).toBeNull()
       expect(layout.state.footer.component).toBe('Footer')
       expect(layout.state.page.component).toBeUndefined()
     })
-    it('clears the configuration', () => {
-      const layout = setupLayout({
+    it('clears the configuration', async () => {
+      const layout = await setupLayout({
         header: { component: 'Header' },
         footer: { component: 'Footer' },
         drawers: {
@@ -326,7 +370,7 @@ describe('Layout', () => {
           fabs: [{ id: 'fab' }]
         }
       })
-      layout.configure()
+      await layout.configure()
       expect(layout.state.header).toBeNull()
       expect(layout.state.footer).toBeNull()
       expect(layout.state.drawers).toEqual({
@@ -338,7 +382,7 @@ describe('Layout', () => {
       expect(layout.state.page.stickies).toEqual([])
       expect(layout.state.page.fabs).toEqual([])
     })
-    it('does not mutate the source configuration', () => {
+    it('does not mutate the source configuration', async () => {
       const configuration = {
         header: {
           component: 'Header'
@@ -347,7 +391,7 @@ describe('Layout', () => {
           windows: [{ id: 'window' }]
         }
       }
-      const layout = setupLayout(configuration)
+      const layout = await setupLayout(configuration)
       layout.hide('header')
       expect(configuration.header).toEqual({
         component: 'Header'
@@ -356,7 +400,7 @@ describe('Layout', () => {
         { id: 'window' }
       ])
     })
-    it('clones nested configuration properties', () => {
+    it('clones nested configuration properties', async () => {
       const configuration = {
         page: {
           component: 'Page',
@@ -367,14 +411,14 @@ describe('Layout', () => {
           }
         }
       }
-      const layout = setupLayout(configuration)
+      const layout = await setupLayout(configuration)
       configuration.page.props.options.enabled = false
       expect(layout.state.page.props.options.enabled).toBe(true)
     })
-    it('preserves the layout instance when reconfigured', () => {
-      const layout = setupLayout()
+    it('preserves the layout instance when reconfigured', async () => {
+      const layout = await setupLayout()
       const previousState = layout.state
-      layout.configure({
+      await layout.configure({
         page: { component: 'Page' }
       })
       expect(getLayout()).toBe(layout)
@@ -385,26 +429,26 @@ describe('Layout', () => {
       [],
       'invalid',
       42
-    ])('rejects an invalid configuration (%s)', configuration => {
-      expect(() => setupLayout(configuration)).toThrow()
+    ])('rejects an invalid configuration (%s)', async configuration => {
+      await expect(setupLayout(configuration)).rejects.toThrow()
     })
-    it('preserves the previous state when configuration fails', () => {
-      const layout = setupLayout({
+    it('preserves the previous state when configuration fails', async () => {
+      const layout = await setupLayout({
         page: { component: 'Page' }
       })
       const previousState = layout.state
-      expect(() => layout.configure({
+      await expect(layout.configure({
         page: {
           windows: [{ id: 'duplicate' }, { id: 'duplicate' }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
       expect(layout.state).toBe(previousState)
     })
   })
 
   describe('elements', () => {
-    it('normalizes the header', () => {
-      const layout = setupLayout({
+    it('normalizes the header', async () => {
+      const layout = await setupLayout({
         header: { component: 'Header' }
       })
       expect(layout.state.header).toEqual({
@@ -414,8 +458,8 @@ describe('Layout', () => {
         presentation: {}
       })
     })
-    it('normalizes the footer', () => {
-      const layout = setupLayout({
+    it('normalizes the footer', async () => {
+      const layout = await setupLayout({
         footer: { component: 'Footer' }
       })
       expect(layout.state.footer).toEqual({
@@ -425,8 +469,8 @@ describe('Layout', () => {
         presentation: {}
       })
     })
-    it('normalizes the left drawer', () => {
-      const layout = setupLayout({
+    it('normalizes the left drawer', async () => {
+      const layout = await setupLayout({
         drawers: {
           left: { component: 'Left' }
         }
@@ -439,8 +483,8 @@ describe('Layout', () => {
       })
       expect(layout.state.drawers.right).toBeNull()
     })
-    it('normalizes the right drawer', () => {
-      const layout = setupLayout({
+    it('normalizes the right drawer', async () => {
+      const layout = await setupLayout({
         drawers: {
           right: { component: 'Right' }
         }
@@ -453,8 +497,8 @@ describe('Layout', () => {
       })
       expect(layout.state.drawers.left).toBeNull()
     })
-    it('normalizes both drawers', () => {
-      const layout = setupLayout({
+    it('normalizes both drawers', async () => {
+      const layout = await setupLayout({
         drawers: {
           left: { component: 'Left' },
           right: { component: 'Right' }
@@ -463,8 +507,8 @@ describe('Layout', () => {
       expect(layout.state.drawers.left.component).toBe('Left')
       expect(layout.state.drawers.right.component).toBe('Right')
     })
-    it('normalizes page content', () => {
-      const layout = setupLayout({
+    it('normalizes page content', async () => {
+      const layout = await setupLayout({
         page: {
           component: 'Page',
           props: { label: 'Content' }
@@ -480,26 +524,26 @@ describe('Layout', () => {
         fabs: []
       })
     })
-    it('preserves explicitly configured element properties', () => {
+    it('preserves explicitly configured element properties', async () => {
       const header = {
         component: 'Header',
         visible: false,
         props: { title: 'Title' },
         presentation: { bordered: true }
       }
-      const layout = setupLayout({ header })
+      const layout = await setupLayout({ header })
       expect(layout.state.header).toEqual(header)
     })
-    it('rejects invalid elements', () => {
-      expect(() => setupLayout({
+    it('rejects invalid elements', async () => {
+      await expect(setupLayout({
         header: 'Header'
-      })).toThrow()
+      })).rejects.toThrow()
     })
   })
 
   describe('windows', () => {
-    it('normalizes an empty window', () => {
-      const layout = setupLayout({
+    it('normalizes an empty window', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{ id: 'window' }]
         }
@@ -516,8 +560,8 @@ describe('Layout', () => {
         zIndex: 1
       })
     })
-    it('normalizes window widgets', () => {
-      const layout = setupLayout({
+    it('normalizes window widgets', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -534,7 +578,7 @@ describe('Layout', () => {
         props: {}
       }])
     })
-    it('preserves widget properties', () => {
+    it('preserves widget properties', async () => {
       const widget = {
         id: 'widget',
         component: 'Widget',
@@ -542,7 +586,7 @@ describe('Layout', () => {
         icon: 'settings',
         props: { title: 'Title' }
       }
-      const layout = setupLayout({
+      const layout = await setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -552,8 +596,8 @@ describe('Layout', () => {
       })
       expect(layout.state.page.windows[0].widgets[0]).toEqual(widget)
     })
-    it('selects the first widget by default', () => {
-      const layout = setupLayout({
+    it('selects the first widget by default', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -566,8 +610,8 @@ describe('Layout', () => {
       })
       expect(layout.state.page.windows[0].current).toBe('first')
     })
-    it('preserves the configured current widget', () => {
-      const layout = setupLayout({
+    it('preserves the configured current widget', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -581,8 +625,8 @@ describe('Layout', () => {
       })
       expect(layout.state.page.windows[0].current).toBe('second')
     })
-    it('rejects an unknown current widget', () => {
-      expect(() => setupLayout({
+    it('rejects an unknown current widget', async () => {
+      await expect(setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -590,62 +634,62 @@ describe('Layout', () => {
             widgets: [{ id: 'widget' }]
           }]
         }
-      })).toThrow()
+      })).rejects.toThrow('Invalid current widget of window window: unknown')
     })
-    it('rejects a current widget in an empty window', () => {
-      expect(() => setupLayout({
+    it('rejects a current widget in an empty window', async () => {
+      await expect(setupLayout({
         page: {
           windows: [{
             id: 'window',
             current: 'widget'
           }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects invalid window collections', () => {
-      expect(() => setupLayout({
+    it('rejects invalid window collections', async () => {
+      await expect(setupLayout({
         page: { windows: {} }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects invalid widget collections', () => {
-      expect(() => setupLayout({
+    it('rejects invalid widget collections', async () => {
+      await expect(setupLayout({
         page: {
           windows: [{
             id: 'window',
             widgets: {}
           }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects invalid window elements', () => {
-      expect(() => setupLayout({
+    it('rejects invalid window elements', async () => {
+      await expect(setupLayout({
         page: { windows: [null] }
-      })).toThrow()
+      })).rejects.toThrow()
     })
     it.each([
       undefined,
       '',
       ' ',
       42
-    ])('rejects invalid window ids (%s)', id => {
-      expect(() => setupLayout({
+    ])('rejects invalid window ids (%s)', async id => {
+      await expect(setupLayout({
         page: {
           windows: [{ id }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects duplicate window ids with a development assertion', () => {
-      expect(() => setupLayout({
+    it('rejects duplicate window ids with a development assertion', async () => {
+      await expect(setupLayout({
         page: {
           windows: [
             { id: 'window' },
             { id: 'window' }
           ]
         }
-      })).toThrow(expect.objectContaining({ name: 'AssertionError' }))
+      })).rejects.toThrow(expect.objectContaining({ name: 'AssertionError' }))
     })
-    it('rejects duplicate widget ids within a window', () => {
-      expect(() => setupLayout({
+    it('rejects duplicate widget ids within a window', async () => {
+      await expect(setupLayout({
         page: {
           windows: [{
             id: 'window',
@@ -655,10 +699,10 @@ describe('Layout', () => {
             ]
           }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('allows identical widget ids in different windows', () => {
-      const layout = setupLayout({
+    it('allows identical widget ids in different windows', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [
             {
@@ -677,8 +721,8 @@ describe('Layout', () => {
   })
 
   describe('stickies', () => {
-    it('normalizes a sticky', () => {
-      const layout = setupLayout({
+    it('normalizes a sticky', async () => {
+      const layout = await setupLayout({
         page: {
           stickies: [{
             id: 'sticky',
@@ -695,8 +739,8 @@ describe('Layout', () => {
         zIndex: 1
       })
     })
-    it('preserves sticky properties', () => {
-      const layout = setupLayout({
+    it('preserves sticky properties', async () => {
+      const layout = await setupLayout({
         page: {
           stickies: [{
             id: 'sticky',
@@ -720,23 +764,23 @@ describe('Layout', () => {
         draggable: true
       })
     })
-    it('rejects invalid sticky collections', () => {
-      expect(() => setupLayout({
+    it('rejects invalid sticky collections', async () => {
+      await expect(setupLayout({
         page: { stickies: {} }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects duplicate sticky ids', () => {
-      expect(() => setupLayout({
+    it('rejects duplicate sticky ids', async () => {
+      await expect(setupLayout({
         page: {
           stickies: [
             { id: 'sticky' },
             { id: 'sticky' }
           ]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('allows identical ids for windows and stickies', () => {
-      const layout = setupLayout({
+    it('allows identical ids for windows and stickies', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{ id: 'element' }],
           stickies: [{ id: 'element' }]
@@ -748,8 +792,8 @@ describe('Layout', () => {
   })
 
   describe('fabs', () => {
-    it('normalizes a fab after windows and stickies', () => {
-      const layout = setupLayout({
+    it('normalizes a fab after windows and stickies', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{ id: 'window' }],
           stickies: [{ id: 'sticky' }],
@@ -765,30 +809,30 @@ describe('Layout', () => {
         zIndex: 3
       })
     })
-    it('rejects invalid fab collections', () => {
-      expect(() => setupLayout({
+    it('rejects invalid fab collections', async () => {
+      await expect(setupLayout({
         page: { fabs: {} }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects duplicate fab ids', () => {
-      expect(() => setupLayout({
+    it('rejects duplicate fab ids', async () => {
+      await expect(setupLayout({
         page: {
           fabs: [
             { id: 'fab' },
             { id: 'fab' }
           ]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects invalid requested geometry', () => {
-      expect(() => setupLayout({
+    it('rejects invalid requested geometry', async () => {
+      await expect(setupLayout({
         page: {
           fabs: [{ id: 'fab', requestedGeometry: { x: 1, y: 'bad' } }]
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('allows identical ids across windows, stickies and fabs', () => {
-      const layout = setupLayout({
+    it('allows identical ids across windows, stickies and fabs', async () => {
+      const layout = await setupLayout({
         page: {
           windows: [{ id: 'element' }],
           stickies: [{ id: 'element' }],
@@ -797,8 +841,8 @@ describe('Layout', () => {
       })
       expect(layout.state.page.fabs).toHaveLength(1)
     })
-    it('shows, hides, toggles and focuses a fab', () => {
-      const layout = setupLayout({
+    it('shows, hides, toggles and focuses a fab', async () => {
+      const layout = await setupLayout({
         page: {
           stickies: [{ id: 'sticky' }],
           fabs: [{ id: 'fab' }]
@@ -815,8 +859,8 @@ describe('Layout', () => {
       expect(fab().zIndex).toBe(2)
       expect(layout.state.page.stickies[0].zIndex).toBe(1)
     })
-    it('rejects window operations', () => {
-      const layout = setupLayout({
+    it('rejects window operations', async () => {
+      const layout = await setupLayout({
         page: { fabs: [{ id: 'fab' }] }
       })
       for (const operation of ['minimize', 'maximize', 'restore']) {
@@ -826,14 +870,14 @@ describe('Layout', () => {
   })
 
   describe('presentation', () => {
-    it('returns an empty presentation by default', () => {
-      const layout = setupLayout({
+    it('returns an empty presentation by default', async () => {
+      const layout = await setupLayout({
         header: { component: 'Header' }
       })
       expect(layout.getPresentation(layout.state.header)).toEqual({})
     })
-    it('returns an unprofiled presentation', () => {
-      const layout = setupLayout({
+    it('returns an unprofiled presentation', async () => {
+      const layout = await setupLayout({
         header: {
           presentation: { bordered: true }
         }
@@ -842,9 +886,9 @@ describe('Layout', () => {
         bordered: true
       })
     })
-    it('returns an unprofiled presentation on mobile', () => {
+    it('returns an unprofiled presentation on mobile', async () => {
       screen.profile = 'mobile-portrait'
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: { bordered: true }
         }
@@ -853,8 +897,8 @@ describe('Layout', () => {
         bordered: true
       })
     })
-    it('returns the desktop presentation', () => {
-      const layout = setupLayout({
+    it('returns the desktop presentation', async () => {
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: { elevated: true },
@@ -867,9 +911,9 @@ describe('Layout', () => {
         elevated: true
       })
     })
-    it('returns the mobile portrait presentation', () => {
+    it('returns the mobile portrait presentation', async () => {
       screen.profile = 'mobile-portrait'
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: { elevated: true },
@@ -881,9 +925,9 @@ describe('Layout', () => {
         bordered: true
       })
     })
-    it('returns the mobile landscape presentation', () => {
+    it('returns the mobile landscape presentation', async () => {
       screen.profile = 'mobile-landscape'
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: { elevated: true },
@@ -895,9 +939,9 @@ describe('Layout', () => {
         reveal: true
       })
     })
-    it('falls back to desktop when a mobile profile is missing', () => {
+    it('falls back to desktop when a mobile profile is missing', async () => {
       screen.profile = 'mobile-landscape'
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: { elevated: true },
@@ -909,9 +953,9 @@ describe('Layout', () => {
         elevated: true
       })
     })
-    it('does not merge presentations', () => {
+    it('does not merge presentations', async () => {
       screen.profile = 'mobile-portrait'
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: {
@@ -930,7 +974,7 @@ describe('Layout', () => {
     })
     it('reacts to screen changes', async () => {
       const { computed } = await import('vue')
-      const layout = setupLayout({
+      const layout = await setupLayout({
         header: {
           presentation: {
             desktop: { elevated: true },
@@ -950,40 +994,40 @@ describe('Layout', () => {
       screen.profile = 'desktop'
       expect(presentation.value).toEqual({ elevated: true })
     })
-    it('rejects profiled presentations without a desktop profile', () => {
-      expect(() => setupLayout({
+    it('rejects profiled presentations without a desktop profile', async () => {
+      await expect(setupLayout({
         header: {
           presentation: {
             'mobile-portrait': {}
           }
         }
-      })).toThrow()
+      })).rejects.toThrow('Invalid layout configuration: /header/presentation must have property desktop when property mobile-portrait is present')
     })
     it.each([
       null,
       [],
       'invalid'
-    ])('rejects invalid presentations (%s)', presentation => {
-      expect(() => setupLayout({
+    ])('rejects invalid presentations (%s)', async presentation => {
+      await expect(setupLayout({
         header: { presentation }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects an invalid desktop profile', () => {
-      expect(() => setupLayout({
+    it('rejects an invalid desktop profile', async () => {
+      await expect(setupLayout({
         header: {
           presentation: { desktop: false }
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
-    it('rejects an invalid mobile profile', () => {
-      expect(() => setupLayout({
+    it('rejects an invalid mobile profile', async () => {
+      await expect(setupLayout({
         header: {
           presentation: {
             desktop: {},
             'mobile-portrait': false
           }
         }
-      })).toThrow()
+      })).rejects.toThrow()
     })
   })
 
@@ -999,15 +1043,15 @@ describe('Layout', () => {
       })
     }
 
-    it('requires an eligible displayed window', () => {
-      const layout = configure({ presentation: { maximizable: false } })
+    it('requires an eligible displayed window', async () => {
+      const layout = await configure({ presentation: { maximizable: false } })
       const [window] = layout.state.page.windows
       layout.minimize(path)
       layout.maximize(path)
       expect(window).toMatchObject({ minimized: false, maximized: false })
       expect(() => layout.minimize('page.stickies.sticky')).toThrow()
       expect(() => layout.restore('page.windows.missing')).toThrow()
-      layout.configure({
+      await layout.configure({
         page: {
           windows: [{
             id: 'window', visible: false, minimized: true, presentation: { minimizable: true }
@@ -1018,16 +1062,16 @@ describe('Layout', () => {
       expect(layout.state.page.windows[0].minimized).toBe(false)
     })
 
-    it('supports programmatic maximization by default on floating windows', () => {
-      const layout = configure({ presentation: {} })
+    it('supports programmatic maximization by default on floating windows', async () => {
+      const layout = await configure({ presentation: {} })
       layout.maximize(path)
       expect(layout.state.page.windows[0].maximized).toBe(true)
       layout.restore(path)
       expect(layout.state.page.windows[0].maximized).toBe(false)
     })
 
-    it('restores minimization before maximization and focuses the window', () => {
-      const layout = configure()
+    it('restores minimization before maximization and focuses the window', async () => {
+      const layout = await configure()
       const [window] = layout.state.page.windows
       layout.maximize(path)
       layout.minimize(path)
@@ -1041,8 +1085,8 @@ describe('Layout', () => {
       expect(window.maximized).toBe(false)
     })
 
-    it.each(['show', 'hide', 'toggle'])('%s clears minimization and preserves maximization', operation => {
-      const layout = configure({ minimized: true, maximized: true })
+    it.each(['show', 'hide', 'toggle'])('%s clears minimization and preserves maximization', async operation => {
+      const layout = await configure({ minimized: true, maximized: true })
       layout[operation](path)
       expect(layout.state.page.windows[0]).toMatchObject({
         visible: operation !== 'hide',
@@ -1052,8 +1096,8 @@ describe('Layout', () => {
       })
     })
 
-    it('allows restoration after the active profile stops allowing minimization', () => {
-      const layout = configure({
+    it('allows restoration after the active profile stops allowing minimization', async () => {
+      const layout = await configure({
         presentation: { desktop: { minimizable: true }, 'mobile-portrait': { type: 'bottom-sheet' } }
       })
       const [window] = layout.state.page.windows
@@ -1092,8 +1136,8 @@ describe('Layout', () => {
       ['page', state => state.page],
       ['page.windows.window', state => state.page.windows[0]],
       ['page.stickies.sticky', state => state.page.stickies[0]]
-    ])('controls visibility of %s', (path, getElement) => {
-      const layout = configure()
+    ])('controls visibility of %s', async (path, getElement) => {
+      const layout = await configure()
       expect(getElement(layout.state).visible).toBe(true)
       layout.hide(path)
       expect(getElement(layout.state).visible).toBe(false)
@@ -1104,30 +1148,30 @@ describe('Layout', () => {
       layout.toggle(path)
       expect(getElement(layout.state).visible).toBe(true)
     })
-    it('supports initially hidden elements', () => {
-      const layout = setupLayout({
+    it('supports initially hidden elements', async () => {
+      const layout = await setupLayout({
         header: { visible: false }
       })
       expect(layout.state.header.visible).toBe(false)
       layout.show('header')
       expect(layout.state.header.visible).toBe(true)
     })
-    it('does not change other elements when hiding an element', () => {
-      const layout = configure()
+    it('does not change other elements when hiding an element', async () => {
+      const layout = await configure()
       layout.hide('page.windows.window')
       expect(layout.state.page.windows[0].visible).toBe(false)
       expect(layout.state.page.stickies[0].visible).toBe(true)
       expect(layout.state.page.visible).toBe(true)
     })
-    it('does not hide windows or stickies when hiding the page', () => {
-      const layout = configure()
+    it('does not hide windows or stickies when hiding the page', async () => {
+      const layout = await configure()
       layout.hide('page')
       expect(layout.state.page.visible).toBe(false)
       expect(layout.state.page.windows[0].visible).toBe(true)
       expect(layout.state.page.stickies[0].visible).toBe(true)
     })
-    it('supports repeated show and hide operations', () => {
-      const layout = configure()
+    it('supports repeated show and hide operations', async () => {
+      const layout = await configure()
       layout.hide('header')
       layout.hide('header')
       expect(layout.state.header.visible).toBe(false)
@@ -1142,14 +1186,14 @@ describe('Layout', () => {
       'page.windows.unknown',
       'page.stickies.unknown',
       'page.windows.0'
-    ])('rejects invalid element paths (%s)', path => {
-      const layout = configure()
+    ])('rejects invalid element paths (%s)', async path => {
+      const layout = await configure()
       expect(() => layout.show(path)).toThrow()
       expect(() => layout.hide(path)).toThrow()
       expect(() => layout.toggle(path)).toThrow()
     })
-    it('rejects unconfigured elements', () => {
-      const layout = setupLayout()
+    it('rejects unconfigured elements', async () => {
+      const layout = await setupLayout()
       expect(() => layout.show('header')).toThrow()
       expect(() => layout.hide('footer')).toThrow()
       expect(() => layout.toggle('drawers.left')).toThrow()
@@ -1183,42 +1227,42 @@ describe('Layout', () => {
       })
     }
 
-    it('changes the current widget', () => {
-      const layout = configure()
+    it('changes the current widget', async () => {
+      const layout = await configure()
       expect(layout.state.page.windows[0].current).toBe('a')
       layout.setCurrent('first', 'b')
       expect(layout.state.page.windows[0].current).toBe('b')
     })
-    it('does not change other windows', () => {
-      const layout = configure()
+    it('does not change other windows', async () => {
+      const layout = await configure()
       layout.setCurrent('first', 'b')
       expect(layout.state.page.windows[1].current).toBe('c')
     })
-    it('supports selecting the current widget again', () => {
-      const layout = configure()
+    it('supports selecting the current widget again', async () => {
+      const layout = await configure()
       layout.setCurrent('first', 'a')
       expect(layout.state.page.windows[0].current).toBe('a')
     })
-    it('rejects unknown windows', () => {
-      const layout = configure()
+    it('rejects unknown windows', async () => {
+      const layout = await configure()
       expect(() => layout.setCurrent('unknown', 'a')).toThrow()
     })
-    it('rejects unknown widgets', () => {
-      const layout = configure()
+    it('rejects unknown widgets', async () => {
+      const layout = await configure()
       expect(() => layout.setCurrent('first', 'unknown')).toThrow()
       expect(layout.state.page.windows[0].current).toBe('a')
     })
-    it('rejects widgets belonging to another window', () => {
-      const layout = configure()
+    it('rejects widgets belonging to another window', async () => {
+      const layout = await configure()
       expect(() => layout.setCurrent('first', 'c')).toThrow()
     })
-    it('rejects widget selection in an empty window', () => {
-      const layout = configure()
+    it('rejects widget selection in an empty window', async () => {
+      const layout = await configure()
       expect(() => layout.setCurrent('empty', 'a')).toThrow()
       expect(layout.state.page.windows[2].current).toBeNull()
     })
-    it('does not change the stacking order', () => {
-      const layout = configure()
+    it('does not change the stacking order', async () => {
+      const layout = await configure()
       const previousOrder = layout.state.page.windows.map(window => window.zIndex)
       layout.setCurrent('first', 'b')
       expect(layout.state.page.windows.map(window => window.zIndex)).toEqual(previousOrder)
@@ -1254,29 +1298,29 @@ describe('Layout', () => {
       ].map(element => element.zIndex)
     }
 
-    it('initializes a shared stacking order', () => {
-      const layout = configure()
+    it('initializes a shared stacking order', async () => {
+      const layout = await configure()
       expect(getZIndexes(layout)).toEqual([1, 2, 3, 4])
     })
-    it('focuses a window', () => {
-      const layout = configure()
+    it('focuses a window', async () => {
+      const layout = await configure()
       layout.focus('page.windows.first')
       expect(getZIndexes(layout)).toEqual([4, 1, 2, 3])
     })
-    it('focuses a sticky', () => {
-      const layout = configure()
+    it('focuses a sticky', async () => {
+      const layout = await configure()
       layout.focus('page.stickies.third')
       expect(getZIndexes(layout)).toEqual([1, 2, 4, 3])
     })
-    it('preserves the relative stacking order of other elements', () => {
-      const layout = configure()
+    it('preserves the relative stacking order of other elements', async () => {
+      const layout = await configure()
       layout.focus('page.windows.second')
       expect(getZIndexes(layout)).toEqual([1, 4, 2, 3])
       layout.focus('page.stickies.third')
       expect(getZIndexes(layout)).toEqual([1, 3, 4, 2])
     })
-    it('does not reorder window or sticky collections', () => {
-      const layout = configure()
+    it('does not reorder window or sticky collections', async () => {
+      const layout = await configure()
       layout.focus('page.windows.first')
       layout.focus('page.stickies.third')
       expect(layout.state.page.windows.map(window => window.id))
@@ -1284,13 +1328,13 @@ describe('Layout', () => {
       expect(layout.state.page.stickies.map(sticky => sticky.id))
         .toEqual(['third', 'fourth'])
     })
-    it('does not change stacking order when already focused', () => {
-      const layout = configure()
+    it('does not change stacking order when already focused', async () => {
+      const layout = await configure()
       layout.focus('page.stickies.fourth')
       expect(getZIndexes(layout)).toEqual([1, 2, 3, 4])
     })
-    it('keeps zIndexes bounded across repeated focus operations', () => {
-      const layout = configure()
+    it('keeps zIndexes bounded across repeated focus operations', async () => {
+      const layout = await configure()
       for (let i = 0; i < 100; i++) {
         layout.focus('page.windows.first')
         layout.focus('page.windows.second')
@@ -1299,10 +1343,10 @@ describe('Layout', () => {
       }
       expect(getZIndexes(layout)).toEqual([1, 2, 3, 4])
     })
-    it('resets the stacking order when reconfigured', () => {
-      const layout = configure()
+    it('resets the stacking order when reconfigured', async () => {
+      const layout = await configure()
       layout.focus('page.windows.first')
-      layout.configure({
+      await layout.configure({
         page: {
           windows: [{ id: 'first' }, { id: 'second' }],
           stickies: [{ id: 'third' }, { id: 'fourth' }]
@@ -1310,32 +1354,32 @@ describe('Layout', () => {
       })
       expect(getZIndexes(layout)).toEqual([1, 2, 3, 4])
     })
-    it('does not change the current widget', () => {
-      const layout = configure()
+    it('does not change the current widget', async () => {
+      const layout = await configure()
       layout.setCurrent('first', 'b')
       layout.focus('page.windows.first')
       expect(layout.state.page.windows[0].current).toBe('b')
     })
-    it('does not change element visibility', () => {
-      const layout = configure()
+    it('does not change element visibility', async () => {
+      const layout = await configure()
       layout.hide('page.windows.first')
       layout.focus('page.windows.first')
       expect(layout.state.page.windows[0].visible).toBe(false)
     })
-    it('does not change stacking order when visibility changes', () => {
-      const layout = configure()
+    it('does not change stacking order when visibility changes', async () => {
+      const layout = await configure()
       layout.hide('page.windows.first')
       layout.show('page.windows.first')
       layout.toggle('page.stickies.third')
       expect(getZIndexes(layout)).toEqual([1, 2, 3, 4])
     })
-    it('rejects unknown elements', () => {
-      const layout = configure()
+    it('rejects unknown elements', async () => {
+      const layout = await configure()
       expect(() => layout.focus('page.windows.unknown')).toThrow()
       expect(() => layout.focus('page.stickies.unknown')).toThrow()
     })
-    it('rejects elements outside the stacking order', () => {
-      const layout = setupLayout({
+    it('rejects elements outside the stacking order', async () => {
+      const layout = await setupLayout({
         header: {},
         footer: {},
         drawers: {

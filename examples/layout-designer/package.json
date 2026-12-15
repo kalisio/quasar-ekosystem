@@ -20,6 +20,10 @@
     "@kalisio/quasar-layout": "workspace:*",
     "@quasar/extras": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
+    "ajv": "catalog:",
+    "ajv-formats": "catalog:",
+    "ajv-i18n": "catalog:",
+    "ajv-keywords": "catalog:",
     "quasar": "catalog:",
     "vite": "catalog:",
     "vue": "catalog:"

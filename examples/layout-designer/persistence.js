@@ -120,7 +120,7 @@ function loadConfiguration () {
 }
 
 export async function initializeLayout () {
-  const layout = setupLayout({
+  const layout = await setupLayout({
     ...initialLayout,
     persistence: {
       load: loadConfiguration,

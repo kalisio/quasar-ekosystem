@@ -41,27 +41,27 @@ Calling `configure()` changes the live layout. A saved copy changes only when yo
 
 ## Installation
 
-Use Node.js 24 or later. The package declares `vue`, `quasar`, `vue-i18n` and `@kalisio/common-core` as peer dependencies.
+Use Node.js 24 or later. The package declares `vue`, `quasar`, `vue-i18n`, `@kalisio/common-core` and the `ajv`, `ajv-formats`, `ajv-i18n` and `ajv-keywords` packages used by its configuration validation as peer dependencies.
 
 ::: code-group
 
 ```bash [pnpm]
-pnpm add @kalisio/quasar-layout
+pnpm add @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 ```bash [npm]
-npm install @kalisio/quasar-layout
+npm install @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 ```bash [yarn]
-yarn add @kalisio/quasar-layout
+yarn add @kalisio/quasar-layout ajv ajv-formats ajv-i18n ajv-keywords
 ```
 
 :::
 
 ## Usage
 
-Create an element with `id="app"` in your HTML. Register the page and call [setupLayout](./runtime/layout.md#setuplayout) once before mounting.
+Create an element with `id="app"` in your HTML. Register the page and wait for [setupLayout](./runtime/layout.md#setuplayout) once before mounting.
 
 ```js
 import { createApp, h } from 'vue'
@@ -73,7 +73,7 @@ import '@kalisio/quasar-layout/style.css'
 const app = createApp(QeLayout)
 app.use(Quasar)
 app.component('WorkspacePage', { render: () => h('main', 'My workspace') })
-setupLayout({ page: { component: 'WorkspacePage' } })
+await setupLayout({ page: { component: 'WorkspacePage' } })
 app.mount('#app')
 ```
 
@@ -83,7 +83,7 @@ To add a floating window, run this code after initialization. `configure` replac
 import { getLayout } from '@kalisio/quasar-layout'
 
 const layout = getLayout()
-layout.configure({
+await layout.configure({
   page: {
     component: 'WorkspacePage',
     windows: [{
@@ -122,7 +122,7 @@ Choose one initialization example per application. The first uses local storage 
 ```js
 import { setupLayout } from '@kalisio/quasar-layout'
 
-const layout = setupLayout()
+const layout = await setupLayout()
 await layout.save()
 const restored = await layout.load()
 ```
@@ -131,7 +131,7 @@ const restored = await layout.load()
 import { setupLayout } from '@kalisio/quasar-layout'
 
 const preferences = new Map()
-const layout = setupLayout({
+const layout = await setupLayout({
   persistence: {
     load: () => preferences.get('workspace-layout'),
     save: configuration => preferences.set('workspace-layout', configuration)

@@ -174,7 +174,7 @@ describe('layout stacking', () => {
   }
 
   async function mount (configuration = {}, alwaysOnTop = false) {
-    layout.configure({
+    await layout.configure({
       view: 'hHh Lpr fFf',
       page: {
         windows: [createWindow()],
@@ -198,7 +198,7 @@ describe('layout stacking', () => {
   }
 
   beforeAll(async () => {
-    layout = setupLayout()
+    layout = await setupLayout()
     await page.viewport(1000, 800)
   })
 
@@ -265,11 +265,11 @@ describe('layout stacking', () => {
       await mount({ page: { windows: [window], stickies: [sticky] } })
       await expectOnTop(find('.qe-window'))
       const additional = Array.from({ length: 5 }, (_, index) => createSticky({}, `sticky-${index}`))
-      layout.configure({ page: { windows: [window], stickies: [sticky, ...additional] } })
+      await layout.configure({ page: { windows: [window], stickies: [sticky, ...additional] } })
       await nextTick()
       await expectOnTop(find('.qe-window'))
       expect(layout.state.page.windows[0].zIndex).toBe(1)
-      layout.configure({ page: { windows: [createWindow()], stickies: [sticky] } })
+      await layout.configure({ page: { windows: [createWindow()], stickies: [sticky] } })
       await nextTick()
       await expectOnTop(find('.qe-sticky'))
     })

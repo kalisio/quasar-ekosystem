@@ -121,7 +121,7 @@ describe('QeSticky', () => {
   }
 
   async function mount (stickies, windows = []) {
-    layout.configure({
+    await layout.configure({
       page: { stickies, windows }
     })
     app = createApp({
@@ -153,8 +153,8 @@ describe('QeSticky', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  beforeAll(() => {
-    layout = setupLayout({ persistence: 'test-layout-sticky' })
+  beforeAll(async () => {
+    layout = await setupLayout({ persistence: 'test-layout-sticky' })
   })
 
   beforeEach(() => {
@@ -415,7 +415,7 @@ describe('QeSticky', () => {
         expect(displaced.y).toBe(initial.y - 100)
         expect(globalThis.localStorage.getItem('test-layout-sticky')).toBeNull()
         await layout.save()
-        layout.configure({ page: { stickies: [sticky], windows } })
+        await layout.configure({ page: { stickies: [sticky], windows } })
         await expect.poll(getGeometry).toEqual(initial)
         expect(await layout.load()).toBe(true)
         await expect.poll(getGeometry).toEqual(displaced)

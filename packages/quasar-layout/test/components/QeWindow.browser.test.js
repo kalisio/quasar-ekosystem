@@ -100,7 +100,7 @@ describe('QeWindow', () => {
   }
 
   async function mount (windows, fabs = []) {
-    layout.configure({
+    await layout.configure({
       page: { windows, fabs }
     })
     app = createApp({
@@ -132,8 +132,8 @@ describe('QeWindow', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  beforeAll(() => {
-    layout = setupLayout()
+  beforeAll(async () => {
+    layout = await setupLayout()
   })
 
   beforeEach(() => {

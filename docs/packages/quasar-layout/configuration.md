@@ -4,7 +4,7 @@ title: Layout configuration
 
 # Layout configuration
 
-Use plain objects with [setupLayout](./runtime/layout.md#setuplayout) or `layout.configure`. Register hosted components on the Vue app before mounting [QeLayout](./components/QeLayout.md).
+Use plain objects with [setupLayout](./runtime/layout.md#setuplayout) or [layout.configure](./runtime/layout.md#layout-configure), which validate them against a JSON Schema. Register hosted components on the Vue app before mounting [QeLayout](./components/QeLayout.md).
 
 See [workspace stacking](./index.md#workspace-stacking) for the interaction between windows, stickies and FABs.
 
@@ -108,7 +108,9 @@ const history = { id: 'history', component: 'HistoryList', tab: { icon: 'history
 
 ## Presentation
 
-Use a flat object or a set of profiles. The layout selects the presentation matching [screen.profile](./runtime/screen.md). Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation.
+Use a flat object or a set of profiles. The layout selects the presentation matching [screen.profile](./runtime/screen.md). Missing profiles fall back to `desktop`. Each selected profile replaces the entire presentation, so a presentation with profiles cannot hold other fields.
+
+Window, sticky and FAB presentations only accept the options documented below. Validation rejects any other field and any value outside the listed ones.
 
 ### Options
 

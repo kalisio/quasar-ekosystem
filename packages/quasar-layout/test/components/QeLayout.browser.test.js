@@ -31,7 +31,7 @@ describe('QeLayout', () => {
   }
 
   async function mount (configuration = {}) {
-    layout.configure(configuration)
+    await layout.configure(configuration)
     app = createApp(QeLayout)
     app.use(Quasar)
     app.component('TestContent', TestContent)
@@ -47,8 +47,8 @@ describe('QeLayout', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  beforeAll(() => {
-    layout = setupLayout()
+  beforeAll(async () => {
+    layout = await setupLayout()
   })
 
   beforeEach(() => {
@@ -192,7 +192,7 @@ describe('QeLayout', () => {
         page: createContent('Initial')
       })
       expect(findContent('Initial')).not.toBeNull()
-      layout.configure({
+      await layout.configure({
         page: createContent('Updated')
       })
       await nextTick()
@@ -201,7 +201,7 @@ describe('QeLayout', () => {
     })
     it('renders newly configured sections', async () => {
       await mount()
-      layout.configure({
+      await layout.configure({
         header: createContent('Header'),
         footer: createContent('Footer'),
         drawers: {
@@ -221,7 +221,7 @@ describe('QeLayout', () => {
           left: createContent('Left', { behavior: 'desktop' })
         }
       })
-      layout.configure({})
+      await layout.configure({})
       await nextTick()
       expect(host.querySelector('.q-header')).toBeNull()
       expect(host.querySelector('.q-footer')).toBeNull()
@@ -230,7 +230,7 @@ describe('QeLayout', () => {
     it('preserves the layout root when reconfigured', async () => {
       await mount()
       const root = host.querySelector('.q-layout')
-      layout.configure({
+      await layout.configure({
         page: createContent('Updated')
       })
       await nextTick()

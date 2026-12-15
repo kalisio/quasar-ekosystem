@@ -97,7 +97,7 @@ describe('layout resize', () => {
     options = {},
     pageOptions = {}
   ) {
-    layout.configure({
+    await layout.configure({
       page: {
         ...pageOptions,
         windows: [{
@@ -157,7 +157,7 @@ describe('layout resize', () => {
   }
 
   beforeAll(async () => {
-    layout = setupLayout({ persistence: 'test-layout-resize' })
+    layout = await setupLayout({ persistence: 'test-layout-resize' })
     await page.viewport(1000, 800)
   })
 
@@ -430,7 +430,7 @@ describe('layout resize', () => {
       find('.qe-window-widget').style.paddingInline = '24px'
       await expect.poll(widget).toEqual({ breakpoint: 'xs', width: 310, height: 153 })
 
-      layout.configure({
+      await layout.configure({
         page: {
           component: 'TestWidget',
           windows: [{
@@ -459,7 +459,7 @@ describe('layout resize', () => {
         const { page: savedPage } = JSON.parse(globalThis.localStorage.getItem('test-layout-resize'))
         expect(savedPage.windows[0].requestedGeometry).toMatchObject(requested)
         expect(savedPage.windows[0].presentation).toMatchObject({ width: 200, height: 150 })
-        layout.configure({})
+        await layout.configure({})
         await nextTick()
         expect(await layout.load()).toBe(true)
         await expect.poll(getGeometry).toEqual(constrained)

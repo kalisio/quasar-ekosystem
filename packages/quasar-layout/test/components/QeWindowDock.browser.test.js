@@ -93,7 +93,7 @@ describe('QeWindowDock', () => {
   }
 
   async function mount (fabs, windows = []) {
-    layout.configure({
+    await layout.configure({
       page: { fabs, windows }
     })
     app = createApp({
@@ -122,8 +122,8 @@ describe('QeWindowDock', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  beforeAll(() => {
-    layout = setupLayout({ persistence: 'test-layout-dock' })
+  beforeAll(async () => {
+    layout = await setupLayout({ persistence: 'test-layout-dock' })
   })
 
   beforeEach(() => {
@@ -330,10 +330,10 @@ describe('QeWindowDock', () => {
     for (const [width, expected] of [
       ['240px', 240], ['15rem', 240], ['30%', 240], ['min(210px, 30%)', 210], ['max(180px, 35%)', 280]
     ]) {
-      layout.configure({ page: { fabs: [{ ...dock, props: { width } }], windows: [window] } })
+      await layout.configure({ page: { fabs: [{ ...dock, props: { width } }], windows: [window] } })
       await expect.poll(measured).toBe(expected)
     }
-    layout.configure({ page: { fabs: [{ ...dock, props: { width: 156 } }], windows: [window] } })
+    await layout.configure({ page: { fabs: [{ ...dock, props: { width: 156 } }], windows: [window] } })
     await nextTick()
     expect(find('.qe-window-dock-measure-target')).toBeNull()
   })
@@ -381,7 +381,7 @@ describe('QeWindowDock', () => {
       expect(displaced.x).toBe(initial.x - 100)
       expect(displaced.y).toBe(initial.y - 100)
       await layout.save()
-      layout.configure({ page: { fabs: [dock], windows } })
+      await layout.configure({ page: { fabs: [dock], windows } })
       await expect.poll(getGeometry).toEqual(initial)
       expect(await layout.load()).toBe(true)
       await expect.poll(getGeometry).toEqual(displaced)

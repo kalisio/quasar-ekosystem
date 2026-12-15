@@ -64,8 +64,8 @@ async function persist (operation) {
   }
 }
 
-function resetLayout () {
-  layout.configure(initialLayout)
+async function resetLayout () {
+  await layout.configure(initialLayout)
   $q.notify({ type: 'positive', icon: false, message: 'Layout reset.' })
 }
 

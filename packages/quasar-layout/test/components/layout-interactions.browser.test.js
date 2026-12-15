@@ -115,7 +115,7 @@ describe('layout interactions', () => {
   }
 
   async function mount (configuration) {
-    layout.configure({
+    await layout.configure({
       page: configuration
     })
     app = createApp({
@@ -154,7 +154,7 @@ describe('layout interactions', () => {
   }
 
   beforeAll(async () => {
-    layout = setupLayout()
+    layout = await setupLayout()
     await page.viewport(1000, 800)
   })
 

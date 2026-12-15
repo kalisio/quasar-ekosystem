@@ -67,6 +67,10 @@ test('the state editor applies and resets drafts while tracking runtime changes'
     assert.match(await error.innerText(), /^Could not apply layout\. Layout configuration must be a plain object/)
     assert.equal(await editor.inputValue(), '[]')
 
+    await editor.fill(JSON.stringify({ ...initial, page: { ...initial.page, windows: [{ ...initial.page.windows[0], id: ' ' }] } }))
+    await apply.click()
+    assert.match(await error.innerText(), /^Could not apply layout\. Invalid layout configuration: \/page\/windows\/0\/id must match pattern/)
+
     initial.page.windows[0].label = 'Edited release assets'
     await editor.fill(JSON.stringify(initial))
     await apply.click()

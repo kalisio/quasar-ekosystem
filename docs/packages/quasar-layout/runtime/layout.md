@@ -8,7 +8,7 @@ Manage [QeLayout](../components/QeLayout.md) from application code.
 
 ## setupLayout
 
-Initialize the layout once per module instance. Only this call selects the [persistence provider](../index.md#layout-persistence).
+Initialize the layout once per module instance and wait for it before mounting [QeLayout](../components/QeLayout.md). Only this call selects the [persistence provider](../index.md#layout-persistence).
 
 ### Signature
 
@@ -26,18 +26,18 @@ setupLayout(configuration = {})
 
 | Type | Description |
 | --- | --- |
-| `Object` | Shared runtime with a read-only reactive `state` and the methods below. |
+| `Promise<Object>` | Shared runtime with a read-only reactive `state` and the methods below. |
 
 ### Throws
 
-Throws on repeated initialization, invalid configuration, a blank key or a provider without both `load` and `save` functions.
+Rejects on repeated initialization, including while a previous one is pending, an [invalid configuration](#layout-configure), a blank key or a provider without both `load` and `save` functions. A failed initialization can be retried.
 
 ### Examples
 
 ```js
 import { setupLayout } from '@kalisio/quasar-layout'
 
-const layout = setupLayout({ persistence: 'project-layout' })
+const layout = await setupLayout({ persistence: 'project-layout' })
 ```
 
 ## getLayout
@@ -79,6 +79,8 @@ The examples assume an initialized layout with the named elements.
 
 Validate and clone a replacement configuration. This resets stacking order to windows, then stickies, then FABs, each in array order. The persistence provider stays unchanged.
 
+The configuration is validated against a JSON Schema with the `validate` operator of `@kalisio/common-core`. The schema is compiled on the first call. Use trees of plain objects, arrays and JSON values, except for components and props: the schema cannot reject cycles or other objects, such as a `Set`.
+
 #### Signature
 
 ```js
@@ -91,16 +93,22 @@ layout.configure(configuration = {})
 | --- | --- | --- | --- | --- |
 | `configuration` | `Object` | No | `{}` | New [layout](../configuration.md). |
 
+#### Returns
+
+| Type | Description |
+| --- | --- |
+| `Promise<void>` | Resolves once the configuration replaces the state. |
+
 #### Throws
 
-Invalid elements, IDs, widget selection, presentation bindings or requested geometry cause validation to fail before replacement. These checks are development assertions and are skipped in production builds.
+Invalid elements, IDs, widget selection, presentation options and bindings or requested geometry reject before replacement. The message lists each invalid property with its JSON Pointer, along with the unknown field or the allowed values when relevant, for example `Invalid layout configuration: /page/stickies/0/presentation/dragHandle must be equal to one of the allowed values: "always", "hover", "long-press", "auto"`. These checks are development assertions, ignored in production builds.
 
 #### Examples
 
 ```js
 import { getLayout } from '@kalisio/quasar-layout'
 
-getLayout().configure({ page: { windows: [{ id: 'notes' }] } })
+await getLayout().configure({ page: { windows: [{ id: 'notes' }] } })
 ```
 
 ### layout.getPresentation

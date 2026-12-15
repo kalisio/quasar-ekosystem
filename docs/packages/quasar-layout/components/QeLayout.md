@@ -24,6 +24,6 @@ import '@kalisio/quasar-layout/style.css'
 const app = createApp(QeLayout)
 app.use(Quasar)
 app.component('WorkspacePage', { render: () => h('main', 'My workspace') })
-setupLayout({ page: { component: 'WorkspacePage', presentation: { padding: true } } })
+await setupLayout({ page: { component: 'WorkspacePage', presentation: { padding: true } } })
 app.mount('#app')
 ```

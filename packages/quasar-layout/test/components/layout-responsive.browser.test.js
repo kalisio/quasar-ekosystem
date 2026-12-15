@@ -160,7 +160,7 @@ describe('layout responsive', () => {
   }
 
   async function mount (configuration = {}) {
-    layout.configure({
+    await layout.configure({
       view: 'hHh Lpr fFf',
       ...configuration
     })
@@ -210,9 +210,9 @@ describe('layout responsive', () => {
     }
   }
 
-  beforeAll(() => {
+  beforeAll(async () => {
     screen = getScreen()
-    layout = setupLayout({ persistence: 'test-layout-responsive' })
+    layout = await setupLayout({ persistence: 'test-layout-responsive' })
   })
 
   beforeEach(async () => {
@@ -276,7 +276,7 @@ describe('layout responsive', () => {
     expect(find('.qe-sticky').style.zIndex).toBe('4')
 
     await layout.save()
-    layout.configure()
+    await layout.configure()
     expect(await layout.load()).toBe(true)
     await nextTick()
     expect(find('.qe-window').classList.contains('styled')).toBe(true)

@@ -81,7 +81,7 @@ describe('QeFab', () => {
 
   async function mount (configuration) {
     await page.viewport(1000, 800)
-    layout.configure({ page: configuration })
+    await layout.configure({ page: configuration })
     app = createApp({
       setup () {
         return () => h(QLayout, {
@@ -107,8 +107,8 @@ describe('QeFab', () => {
     await new Promise(resolve => globalThis.requestAnimationFrame(resolve))
   }
 
-  beforeAll(() => {
-    layout = setupLayout({ persistence: false })
+  beforeAll(async () => {
+    layout = await setupLayout({ persistence: false })
   })
 
   beforeEach(() => {

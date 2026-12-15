@@ -53,7 +53,7 @@ function reset () {
   copyStatus.value = ''
 }
 
-function apply () {
+async function apply () {
   let configuration
   try {
     configuration = JSON.parse(draft.value)
@@ -63,7 +63,7 @@ function apply () {
   }
 
   try {
-    layout.configure(configuration)
+    await layout.configure(configuration)
     reset()
   } catch (cause) {
     error.value = `Could not apply layout. ${cause.message}`

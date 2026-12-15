@@ -45,7 +45,7 @@ describe('layout styles', () => {
           }]
         : []
     }
-    layout.configure({ page })
+    await layout.configure({ page })
     app = createApp({
       setup () {
         return () => h(QLayout, {
@@ -97,8 +97,8 @@ describe('layout styles', () => {
     }))
   }
 
-  beforeAll(() => {
-    layout = setupLayout()
+  beforeAll(async () => {
+    layout = await setupLayout()
   })
 
   beforeEach(() => {

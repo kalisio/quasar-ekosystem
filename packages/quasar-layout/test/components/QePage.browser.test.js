@@ -82,7 +82,7 @@ describe('QePage', () => {
   }
 
   async function mount (page = {}) {
-    layout.configure({ page })
+    await layout.configure({ page })
     app = createApp({
       setup () {
         return () => h(QLayout, {
@@ -106,8 +106,8 @@ describe('QePage', () => {
     await expect.poll(() => getWorkspace().height).toBeCloseTo(600)
   }
 
-  beforeAll(() => {
-    layout = setupLayout()
+  beforeAll(async () => {
+    layout = await setupLayout()
   })
 
   beforeEach(() => {

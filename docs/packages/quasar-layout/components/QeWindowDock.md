@@ -38,7 +38,7 @@ import '@kalisio/quasar-layout/style.css'
 
 const app = createApp(QeLayout).use(Quasar)
 app.component('QeWindowDock', QeWindowDock)
-setupLayout({
+await setupLayout({
   page: {
     windows: [{
       id: 'notes',

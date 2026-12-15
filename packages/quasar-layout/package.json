@@ -67,6 +67,10 @@
   },
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
+    "ajv": "catalog:",
+    "ajv-formats": "catalog:",
+    "ajv-i18n": "catalog:",
+    "ajv-keywords": "catalog:",
     "quasar": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:"
