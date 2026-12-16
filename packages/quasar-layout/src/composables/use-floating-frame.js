@@ -33,9 +33,8 @@ export function useFloatingFrame (element, presentation, enabled, {
     else localGeometry.value = geometry
   }
 
-  function request (geometry, { live = false } = {}) {
-    if (live) draftGeometry.value = geometry
-    else store(geometry)
+  function preview (geometry) {
+    draftGeometry.value = geometry
   }
 
   function commit () {
@@ -71,18 +70,18 @@ export function useFloatingFrame (element, presentation, enabled, {
     }, contentBounds.value)
   }
 
-  function updatePosition (position, options) {
+  function positionedGeometry (position) {
     const requested = {
       ...requestedGeometry.value,
       ...position
     }
     const { x, y } = constrain(requested)
-    request({ ...requested, x, y }, options)
+    return { ...requested, x, y }
   }
 
   function moveBy (dx, dy) {
     const { x, y } = getGeometry()
-    updatePosition({ x: x + dx, y: y + dy })
+    store(positionedGeometry({ x: x + dx, y: y + dy }))
   }
 
   function updateDimensions (rect, direction) {
@@ -103,7 +102,7 @@ export function useFloatingFrame (element, presentation, enabled, {
     if (direction.includes('top') || direction.includes('bottom')) {
       requested.height = height
     }
-    request(requested, { live: true })
+    preview(requested)
   }
 
   const effectiveGeometry = computed(() => {
@@ -135,7 +134,7 @@ export function useFloatingFrame (element, presentation, enabled, {
     dragging,
     handlers: dragHandlers,
     stop: stopDragging
-  } = useDraggable(getGeometry, position => updatePosition(position, { live: true }), commit)
+  } = useDraggable(getGeometry, position => preview(positionedGeometry(position)), commit)
 
   const {
     resizing,

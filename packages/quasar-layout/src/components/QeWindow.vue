@@ -8,14 +8,13 @@
     @pointerdown.capture="layout.focus(path)"
     @focusin="layout.focus(path)"
   >
-    <div
+    <button
       v-if="sheetResizable"
+      type="button"
       class="qe-sheet-handle"
       :class="[`qe-sheet-handle--${sheetEdge}`, { 'qe-resizing': sheetResizing }]"
-      role="separator"
-      :aria-orientation="type === 'bottom-sheet' ? 'horizontal' : 'vertical'"
-      tabindex="0"
       :aria-label="t('QeWindow.resizeWindow', { label }, 'Resize {label}')"
+      :aria-keyshortcuts="sheetEdge === 'top' ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'"
       v-on="sheetHandlers"
       @keydown="onSheetKeyDown"
     />

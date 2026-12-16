@@ -864,7 +864,9 @@ describe('QeWindow', () => {
     it('resizes a bottom sheet from its handle and saves its height', async () => {
       await mount([bottomSheet()])
       const handle = find('.qe-sheet-handle')
+      expect(handle.tagName).toBe('BUTTON')
       expect(handle.getAttribute('aria-label')).toBe('Resize window')
+      expect(handle.getAttribute('aria-keyshortcuts')).toBe('ArrowUp ArrowDown')
       await dragSheet(handle, 0, -100)
       expect(height()).toBe(300)
       // The layout gets the size once the resize ends
@@ -877,7 +879,8 @@ describe('QeWindow', () => {
     ])('resizes a %s side sheet from the handle on its %s edge', async (placement, edge, dx) => {
       await mount([createWindow({ type: 'side-sheet', placement, width: 300, resizable: true })])
       const handle = find(`.qe-sheet-handle--${edge}`)
-      expect(handle.getAttribute('aria-orientation')).toBe('vertical')
+      expect(handle.getAttribute('aria-keyshortcuts')).toBe('ArrowLeft ArrowRight')
+      expect(handle.getBoundingClientRect().height).toBe(findWindow().clientHeight)
       // The handle sits in a gutter along the free edge, beside the content
       const gutter = globalThis.getComputedStyle(findWindow())[`padding${edge === 'left' ? 'Left' : 'Right'}`]
       expect(gutter).toBe('16px')
