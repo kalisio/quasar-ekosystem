@@ -25,7 +25,7 @@ The [form model](./model.md) coordinates queued edits, dependent fields, schema 
 
 ## Installation
 
-The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode. The manifest also declares `@kalisio/common-core` and `@kalisio/quasar-core` as peers.
+The package requires Node.js 24 or later. Install it in a Vue application configured with Quasar and Vue I18n in composition mode. The manifest also declares `@kalisio/common-core` as a peer.
 
 ::: code-group
 

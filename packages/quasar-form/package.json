@@ -61,7 +61,6 @@
   "devDependencies": {},
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
-    "@kalisio/quasar-core": "workspace:*",
     "ajv": "catalog:",
     "ajv-formats": "catalog:",
     "ajv-i18n": "catalog:",

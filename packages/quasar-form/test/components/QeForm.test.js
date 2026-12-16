@@ -137,7 +137,7 @@ beforeEach(async () => {
   createValidator.mockImplementation(actual.validate)
 })
 
-describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer => {
+describe('QeForm translations', () => {
   beforeEach(() => {
     i18n.global.locale.value = 'fr'
     i18n.global.fallbackLocale.value = 'en'
@@ -147,9 +147,6 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     i18n.global.setLocaleMessage('en', {
       form: { name: 'Name', hint: 'Use your legal name', placeholder: 'Enter your name', emailInvalid: 'Enter a valid {format} address', matches: '{count} match | {count} matches' }
     })
-    if (composer === 'extended') {
-      i18n.global.tie = vi.fn((...args) => i18n.global.t(...args))
-    }
   })
 
   it.each(['flat', 'collapsible', 'tabs'])('translates group labels in the %s layout', layout => {
@@ -160,7 +157,6 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
       ? wrapper.get('.qe-form__title').text()
       : wrapper.getComponent(layout === 'tabs' ? QTab : QExpansionItem).props('label')
     expect(label).toBe('Lieu')
-    if (composer === 'extended') expect(i18n.global.tie).toHaveBeenCalledWith('form.location')
   })
 
   it.each(['flat', 'collapsible', 'tabs'])('reactively merges shared field props in the %s layout', async layout => {
@@ -216,11 +212,6 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     expect(name.vm.$attrs).toEqual({ hint: 'Use your legal name', placeholder: 'Enter your name', maxlength: 30, title: 'form.name' })
     expect(getField(wrapper, 'Literal text').vm.$attrs).toEqual({ hint: 'form.unknown', placeholder: '' })
     expect(wrapper.vm.getSchema('/name').field.props).toEqual(fieldProps)
-    if (composer === 'extended') {
-      for (const key of [fieldProps.label, fieldProps.hint, fieldProps.placeholder]) {
-        expect(i18n.global.tie).toHaveBeenCalledWith(key)
-      }
-    }
 
     i18n.global.locale.value = 'en'
     await nextTick()
@@ -244,11 +235,6 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
       { label: 'Nom', hint: 'Use your legal name', placeholder: 'Enter your name', title: 'form.name' },
       literal.props
     ])
-    if (composer === 'extended') {
-      for (const key of [translated.props.label, translated.props.hint, translated.props.placeholder]) {
-        expect(i18n.global.tie).toHaveBeenCalledWith(key)
-      }
-    }
     i18n.global.locale.value = 'en'
     await nextTick()
     expect(badges().map(({ label }) => label)).toEqual(['Name', 'Literal text'])
@@ -367,11 +353,6 @@ describe.each(['standard', 'extended'])('QeForm with a %s Composer', composer =>
     await wrapper.vm.setValue('/profile/name', 'A')
     await wrapper.vm.validate()
     expect(getField(wrapper, 'name').props('errorMessage')).toBe('Saisissez au moins 2 caractères')
-    if (composer === 'extended') {
-      expect(i18n.global.tie).toHaveBeenCalledWith('form.nameRequired', { missingProperty: 'name' })
-      expect(i18n.global.tie).toHaveBeenCalledWith('form.nameTooShort', { limit: 2 })
-      expect(i18n.global.tie).toHaveBeenCalledWith('form.emailInvalid', { format: 'email' })
-    }
   })
   it('updates the displayed message of the first error through patches and restores it on reset', async () => {
     const schema = createSchema()

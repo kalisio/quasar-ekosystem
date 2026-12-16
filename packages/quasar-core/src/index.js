@@ -1,3 +1,2 @@
-export * from './utilities'
-export * from './composables'
-export { plugin as default } from './plugin.js'
+export * from './composables/index.js'
+export * from './directives/index.js'

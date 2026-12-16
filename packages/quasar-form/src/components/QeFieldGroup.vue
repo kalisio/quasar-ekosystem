@@ -56,19 +56,19 @@ const props = defineProps({
 // Emits
 const emit = defineEmits(['loading'])
 
-const { t, tie = t } = useI18n({ useScope: 'global' })
+const { t } = useI18n({ useScope: 'global' })
 
 // Functions
 function resolveErrorMessage (field) {
   const error = props.form.getErrors(field.path)[0]
   if (!error) return
   const message = field.messages?.[error.keyword]
-  return message === undefined ? error.message : tie(message, error.params)
+  return message === undefined ? error.message : t(message, error.params)
 }
 function resolveComponentProps (props) {
   return Object.fromEntries(Object.entries(props ?? {}).map(([key, value]) => {
     const translated = ['label', 'hint', 'placeholder'].includes(key) && is.nonEmptyString(value)
-      ? tie(value)
+      ? t(value)
       : resolvePropValue(value)
     return [key, translated]
   }))
@@ -81,7 +81,7 @@ function isTranslationDescriptor (value) {
 }
 function resolvePropValue (value) {
   if (isTranslationDescriptor(value)) {
-    return value.params === undefined ? tie(value.$t) : tie(value.$t, { ...value.params })
+    return value.params === undefined ? t(value.$t) : t(value.$t, { ...value.params })
   }
   let resolved
   if (is.array(value)) resolved = value.map(resolvePropValue)

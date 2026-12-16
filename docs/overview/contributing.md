@@ -58,7 +58,7 @@ pnpm audit
 
 ### Testing
 
-The workspace test and build commands run the enabled package scripts. Currently `quasar-core` defines `_test` and `_build` instead of `test` and `build`, so the standard commands skip it.
+The workspace test and build commands run the scripts of every package.
 
 ```bash
 # Test all packages

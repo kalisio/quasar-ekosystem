@@ -22,7 +22,7 @@
             v-for="(group, index) in form.groups"
             :key="index"
             :name="index"
-            :label="is.nonEmptyString(group.label) ? tie(group.label) : group.label"
+            :label="is.nonEmptyString(group.label) ? t(group.label) : group.label"
             :icon="group.icon"
             :class="invalidGroups[index] ? 'text-negative' : undefined"
             :alert="invalidGroups[index] ? 'negative' : false"
@@ -59,7 +59,7 @@
         <q-expansion-item
           v-if="layout === 'collapsible'"
           class="qe-form__group"
-          :label="is.nonEmptyString(group.label) ? tie(group.label) : group.label"
+          :label="is.nonEmptyString(group.label) ? t(group.label) : group.label"
           :icon="group.icon"
           :header-class="invalidGroups[index] ? 'text-negative' : undefined"
           default-opened
@@ -80,7 +80,7 @@
             v-if="group.label !== undefined"
             class="qe-form__title text-subtitle1 q-mb-sm"
           >
-            {{ is.nonEmptyString(group.label) ? tie(group.label) : group.label }}
+            {{ is.nonEmptyString(group.label) ? t(group.label) : group.label }}
           </div>
           <qe-field-group
             :form="form"
@@ -132,7 +132,7 @@ const props = defineProps({
   }
 })
 
-const { t, tie = t } = useI18n({ useScope: 'global' })
+const { t } = useI18n({ useScope: 'global' })
 
 const form = useForm(toRaw(props.schema), toRaw(props.values), {
   fields: toRaw(props.fields),

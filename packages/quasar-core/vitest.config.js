@@ -5,8 +5,7 @@ import { baseConfig } from '../../vitest.base-config.js'
 export default mergeConfig(baseConfig, defineConfig({
   root: import.meta.dirname,
   test: {
-    name: 'quasar-graphics',
-    setupFiles: ['./test/setup.js'],
+    name: 'quasar-core',
     projects: [
       {
         test: {

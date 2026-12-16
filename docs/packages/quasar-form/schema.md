@@ -75,7 +75,7 @@ const emailField = {
 
 ### Internationalization
 
-Group labels and the top-level `label`, `hint`, and `placeholder` props of fields and slot components accept translation keys and literal text. The form translates non-empty strings when it renders, using the global Vue I18n Composer's `tie()` when available and `t()` otherwise. It follows the Composer's locale and fallback settings and preserves the values stored in the schema. Each component in a slot array gets its own translated props, including after a schema patch.
+Group labels and the top-level `label`, `hint`, and `placeholder` props of fields and slot components accept translation keys and literal text. The form translates non-empty strings when it renders, using the global Vue I18n Composer's `t()`. A string that is not a translation key is rendered as is. It follows the Composer's locale and fallback settings and preserves the values stored in the schema. Each component in a slot array gets its own translated props, including after a schema patch.
 
 Use a translation descriptor to localize any prop value, including values nested in objects or arrays. A descriptor is a plain object with a non-empty `$t` string and an optional `params` plain object. These are the only descriptor keys. Each key in `params` supplies a named interpolation value, such as `count` for `{count}`. A numeric `count` also selects the Vue I18n plural form. The form resolves descriptors during rendering, so locale changes update the displayed text without changing the schema, model values, or validation state.
 
@@ -105,7 +105,7 @@ const passwordField = {
 }
 ```
 
-Messages can be literal text or translation keys. The form uses the global Vue I18n Composer's `tie()` when available and `t()` otherwise. The Composer resolves translation keys using its locale and fallback settings. Ajv's error parameters are passed as named interpolation values. For example, the translation for `PROFILE.PASSWORD_TOO_SHORT` can be `The password must contain at least {limit} characters`.
+Messages can be literal text or translation keys. The form translates them with the global Vue I18n Composer's `t()`, which renders a string that is not a translation key as is. The Composer resolves translation keys using its locale and fallback settings. Ajv's error parameters are passed as named interpolation values. For example, the translation for `PROFILE.PASSWORD_TOO_SHORT` can be `The password must contain at least {limit} characters`.
 
 Use [`patchSchema()`](./model.md#dynamic-schema) to add or update entries. Patches merge the supplied entries into the field's current messages, so a displayed error can use the updated message immediately. `reset()` restores the original message definitions.
 

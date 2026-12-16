@@ -1,6 +1,6 @@
 # quasar-core
 
-_Core components for kalisio ekosystem_
+_Core building blocks for the Kalisio Quasar ekosystem_
 
 ---
 

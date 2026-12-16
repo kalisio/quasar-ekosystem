@@ -1,6 +1,6 @@
 {
   "name": "@kalisio/quasar-core",
-  "description": "Core components for kalisio ekosystem",
+  "description": "Core building blocks for the Kalisio Quasar ekosystem",
   "version": "0.0.0",
   "type": "module",
   "exports": {
@@ -30,10 +30,10 @@
     ]
   },
   "scripts": {
-    "_build": "vite build",
-    "_postbuild": "publint",
+    "build": "vite build",
+    "postbuild": "publint",
     "lint": "standard --fix",
-    "_test": "vitest run --coverage"
+    "test": "vitest run --coverage"
   },
   "keywords": [
     "kalisio"
@@ -54,31 +54,11 @@
     "url": "https://github.com/kalisio/quasar-ekosystem/issues"
   },
   "homepage": "https://github.com/kalisio/quasar-ekosystem/tree/main/packages/quasar-core",
-  "dependencies": {
-    "chroma-js": "catalog:",
-    "js-yaml": "catalog:",
-    "lodash-es": "catalog:",
-    "mathjs": "catalog:",
-    "moment": "catalog:",
-    "sanitize-html": "catalog:",
-    "sift": "catalog:"
-  },
-  "devDependencies": {
-    "@quasar/quasar-app-extension-testing-unit-vitest": "catalog:",
-    "@vitest/browser-playwright": "catalog:",
-    "@vue/test-utils": "catalog:",
-    "happy-dom": "catalog:",
-    "sass": "^1.99.0",
-    "sharp": "catalog:",
-    "vue-router-mock": "catalog:"
-  },
+  "dependencies": {},
+  "devDependencies": {},
   "peerDependencies": {
     "@kalisio/common-core": "catalog:",
-    "@kalisio/common-graphics": "catalog:",
-    "quasar": "catalog:",
-    "vue": "catalog:",
-    "vue-i18n": "catalog:",
-    "vue-router": "catalog:"
+    "vue": "catalog:"
   },
   "engines": {
     "node": ">=24"
