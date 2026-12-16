@@ -15,15 +15,15 @@ const shown = ref(false)
 
 // Props
 const props = defineProps({
-  // Element of the anchor that may truncate its text, the anchor itself by default
+  // Show the tooltip only when the anchor truncates its text
+  overflow: {
+    type: Boolean,
+    default: false
+  },
+  // Element of the anchor whose overflow is checked, the anchor itself by default
   selector: {
     type: String,
     default: null
-  },
-  // Show the tooltip even when the text fits, for instance beside an icon or initials
-  always: {
-    type: Boolean,
-    default: false
   }
 })
 
@@ -37,6 +37,6 @@ function isTruncated () {
 
 // The tooltip asks to show when the pointer enters its anchor, and only shows once allowed
 function toggle (value) {
-  shown.value = value && (props.always || isTruncated())
+  shown.value = value && (!props.overflow || isTruncated())
 }
 </script>

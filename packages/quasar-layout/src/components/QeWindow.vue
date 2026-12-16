@@ -26,7 +26,7 @@
       >
         <div class="qe-window-title">
           <q-icon v-if="window.icon" class="qe-window-icon" :name="window.icon" size="16px" />
-          <span class="qe-window-label">{{ label }}<qe-overflow-tooltip>{{ label }}</qe-overflow-tooltip></span>
+          <span class="qe-window-label">{{ label }}<qe-tooltip overflow>{{ label }}</qe-tooltip></span>
         </div>
         <span v-if="draggable" class="qe-window-grip" aria-hidden="true" />
       </div>
@@ -95,9 +95,9 @@
           :name="widget.id"
         >
           <!-- Vertical tabs and tabs without a label show only an icon or initials -->
-          <qe-overflow-tooltip selector=".q-tab__label" :always="verticalTabs || widget.tab?.label === ''">
+          <qe-tooltip :overflow="!verticalTabs && widget.tab?.label !== ''" selector=".q-tab__label">
             {{ verticalTabs ? widgetLabel(widget) : widget.tab?.['aria-label'] ?? (widget.tab?.label || (widget.label ?? widget.id)) }}
-          </qe-overflow-tooltip>
+          </qe-tooltip>
         </q-tab>
       </q-tabs>
       <q-tab-panels
@@ -134,6 +134,7 @@
 <script setup>
 import { is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
+import { QeTooltip } from '@kalisio/quasar-core'
 import { ref, computed } from 'vue'
 import { QBtn, QIcon, QTabs, QTab, QTabPanels, QTooltip } from 'quasar'
 import { useI18n } from 'vue-i18n'
@@ -144,7 +145,6 @@ import { useBreakpoint } from '../composables/use-breakpoint.js'
 import { useFloatingFrame } from '../composables/use-floating-frame.js'
 import { useSheetFrame } from '../composables/use-sheet-frame.js'
 import QeWindowPanel from './QeWindowPanel.vue'
-import QeOverflowTooltip from './QeOverflowTooltip.vue'
 
 // Data
 const { t } = useI18n({ useScope: 'global' })

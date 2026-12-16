@@ -46,9 +46,9 @@
         @click="restoreWindow(window.id)"
       >
         <!-- Horizontal actions show only an icon or initials -->
-        <qe-overflow-tooltip v-if="open" selector=".qe-window-dock-label" :always="horizontal">
+        <qe-tooltip v-if="open" :overflow="!horizontal" selector=".qe-window-dock-label">
           {{ windowTitle(window) }}
-        </qe-overflow-tooltip>
+        </qe-tooltip>
       </q-fab-action>
       <span v-if="is.emptyArray(windows)" class="qe-window-dock-empty">{{ t('QeWindowDock.empty', 'No minimized windows') }}</span>
     </q-fab>
@@ -59,12 +59,12 @@
 import { computed, inject, ref, watch } from 'vue'
 import { assert, is } from '@kalisio/common-core/predicates'
 import { string } from '@kalisio/common-core/utilities'
+import { QeTooltip } from '@kalisio/quasar-core'
 import { QBadge, QFab, QFabAction, useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import '../styles/style.css'
 import { getLayout } from '../runtime/layout.js'
 import { getFab } from '../runtime/fab.js'
-import QeOverflowTooltip from './QeOverflowTooltip.vue'
 import { WORKSPACE_KEY } from '../composables/use-workspace.js'
 
 // Data

@@ -45,7 +45,7 @@ Calling `configure()` changes the live layout, which the layout then saves like 
 
 ## Installation
 
-Use Node.js 24 or later. The package declares `vue`, `quasar`, `vue-i18n`, `@kalisio/common-core` and the `ajv`, `ajv-formats`, `ajv-i18n` and `ajv-keywords` packages used by its configuration validation as peer dependencies.
+Use Node.js 24 or later. The package declares `vue`, `quasar`, `vue-i18n`, `@kalisio/common-core`, `@kalisio/quasar-core` and the `ajv`, `ajv-formats`, `ajv-i18n` and `ajv-keywords` packages used by its configuration validation as peer dependencies.
 
 ::: code-group
 
