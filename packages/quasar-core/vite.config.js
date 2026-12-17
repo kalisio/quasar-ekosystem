@@ -11,7 +11,10 @@ export default mergeConfig(baseConfig, defineConfig({
   root: import.meta.dirname,
   build: {
     lib: {
-      entry: 'src/index.js'
+      entry: {
+        index: 'src/index.js',
+        setup: 'src/setup.js'
+      }
     }
   }
 }))

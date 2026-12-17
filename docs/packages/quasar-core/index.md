@@ -15,6 +15,7 @@ _Core building blocks for the Kalisio Quasar ekosystem_
 - [useRequest](./composables/use-request.md) ties request cancellation to component lifetime.
 - [v-drop-file](./directives/v-drop-file.md) turns an element into a drop zone for files.
 - [v-safe-html](./directives/v-safe-html.md) renders sanitized HTML.
+- [setup](./setup.md) links the Quasar language and Vue I18n to the locales of the application.
 
 ## Installation
 
@@ -40,4 +41,5 @@ yarn add @kalisio/quasar-core
 
 ```js
 import { QeTooltip, useRequest, vDropFile, vSafeHtml } from '@kalisio/quasar-core'
+import { setup } from '@kalisio/quasar-core/setup'
 ```
