@@ -1,15 +1,34 @@
 import { is } from '@kalisio/common-core/predicates'
 import { getLocales } from '@kalisio/common-core/runtime'
+import { locale } from '@kalisio/common-core/utilities'
 import { Lang } from 'quasar'
 
 export const HANDLER_NAMESPACE = 'quasar-core'
 export const QUASAR_NAMESPACE = 'quasar'
 export const I18N_NAMESPACE = 'i18n'
 
-// Quasar language packs supported by default, registered by the setup
-export const QUASAR_RESOURCES = {
-  en: () => import('quasar/lang/en-US.js'),
+// Written as explicit imports rather than a glob, which would be expanded when building quasar-core
+// and copy the packs into its distribution instead of leaving them to the Quasar of the application
+export const DEFAULT_QUASAR_LANGUAGES = {
+  'en-US': () => import('quasar/lang/en-US.js'),
   fr: () => import('quasar/lang/fr.js')
+}
+
+// Keys are locale tags, or file paths as returned by import.meta.glob
+export function toQuasarResources (languages) {
+  const resources = {}
+  for (const [key, loader] of Object.entries(languages)) {
+    const name = key.match(/([^/]+)\.m?js$/)?.[1] ?? key
+    try {
+      resources[locale.normalize(name)] = loader
+    } catch (error) {
+      // Quasar keeps a few packs named after invalid tags for compatibility, such as kur-CKB
+      if (!(error instanceof RangeError)) throw error
+    }
+  }
+  // Quasar has no plain English pack
+  if (resources['en-US'] && !resources.en) resources.en = resources['en-US']
+  return resources
 }
 
 // Quasar language pack prepared for each application locale, if any

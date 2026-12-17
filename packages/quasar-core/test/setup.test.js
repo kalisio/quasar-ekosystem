@@ -93,26 +93,37 @@ describe('setup', () => {
     await getLocales().setCurrent('fr')
     expect(lastPack()).toBe('fr')
   })
-  it('lets the application add a Quasar language', async () => {
-    createApplication({ codes: ['de-DE'], resources: { quasar: { de: () => import('quasar/lang/de.js') } } })
+  it('uses US English for plain English', async () => {
+    createApplication({ locales: { default: 'en-GB', fallback: 'fr' } })
     await setup()
-    await getLocales().setCurrent('de-DE')
+    expect(lastPack()).toBe('en-US')
+  })
+  it('replaces the default languages with the given ones', async () => {
+    createApplication({ locales: { default: 'fr', fallback: 'fr' }, codes: ['de-AT'] })
+    await setup({ quasarLanguages: { de: () => import('quasar/lang/de.js') } })
+    expect(Lang.set).not.toHaveBeenCalled()
+    await getLocales().setCurrent('de-AT')
     expect(lastPack()).toBe('de')
   })
-  it.each([
-    ['before', false],
-    ['after', true]
-  ])('lets the application override a built-in Quasar language registered %s the setup', async (_, after) => {
-    const fr = async () => {
-      const { default: pack } = await import('quasar/lang/fr.js')
-      return { default: { ...pack, nativeName: 'Custom French' } }
+  it('accepts the languages selected with import.meta.glob', async () => {
+    const quasarLanguages = import.meta.glob('/node_modules/quasar/lang/{en-US,de-CH,kur-CKB}.js')
+    expect(Object.keys(quasarLanguages)).toHaveLength(3)
+    createApplication({ locales: { default: 'de-CH' }, codes: ['en-US'] })
+    await setup({ quasarLanguages })
+    expect(lastPack()).toBe('de-CH')
+    await getLocales().setCurrent('en')
+    expect(lastPack()).toBe('en-US')
+    // Invalid tags kept by Quasar for compatibility are ignored
+    expect(getLocales().getResources('quasar', 'kur').map(({ locale }) => locale)).toEqual(['en'])
+  })
+  it('keeps a plain English language given by the application', async () => {
+    const en = async () => {
+      const { default: pack } = await import('quasar/lang/en-GB.js')
+      return { default: pack }
     }
-    createApplication({ codes: ['fr'] })
-    if (!after) getLocales().registerResources('quasar', { fr })
-    await setup()
-    if (after) getLocales().registerResources('quasar', { fr })
-    await getLocales().setCurrent('fr')
-    expect(Lang.set.mock.lastCall[0].nativeName).toBe('Custom French')
+    createApplication()
+    await setup({ quasarLanguages: { en, 'en-US': () => import('quasar/lang/en-US.js') } })
+    expect(lastPack()).toBe('en-GB')
   })
   it('keeps the Quasar language when no pack matches', async () => {
     createApplication({ locales: { default: 'sw', fallback: 'sw' } })
@@ -120,13 +131,27 @@ describe('setup', () => {
     expect(Lang.set).not.toHaveBeenCalled()
   })
   it.each([
-    [{ de: { isoName: 'de' } }, 'Quasar language loader must be a function'],
     [{ de: () => ({ default: null }) }, 'Quasar language loader must return a module whose default export is a language pack'],
     [{ de: () => undefined }, 'Quasar language loader must return a module whose default export is a language pack']
-  ])('rejects an invalid Quasar language %#', async (quasar, message) => {
+  ])('rejects an invalid Quasar language %#', async (quasarLanguages, message) => {
     createApplication({ locales: { default: 'de' } })
-    getLocales().registerResources('quasar', quasar)
-    await expect(setup()).rejects.toThrow(message)
+    await expect(setup({ quasarLanguages })).rejects.toThrow(message)
+  })
+  it('rejects a Quasar language resource that is not a loader', async () => {
+    createApplication({ locales: { default: 'de' }, resources: { quasar: { de: { isoName: 'de' } } } })
+    await expect(setup()).rejects.toThrow('Quasar language loader must be a function')
+  })
+  it('rejects an empty language tag', async () => {
+    createApplication()
+    await expect(setup({ quasarLanguages: { '': () => import('quasar/lang/de.js') } })).rejects.toThrow('locale must be a non-empty string')
+  })
+  it.each([
+    [{ de: { isoName: 'de' } }],
+    [['de']],
+    ['de']
+  ])('rejects invalid languages %j', async (quasarLanguages) => {
+    createApplication()
+    await expect(setup({ quasarLanguages })).rejects.toThrow('quasarLanguages must be an object of loaders')
   })
   it('rejects invalid translations', async () => {
     const i18n = createApplication({ resources: { i18n: { en: () => 'Hello' } } })
