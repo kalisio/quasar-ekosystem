@@ -18,7 +18,8 @@ export const DEFAULT_QUASAR_LANGUAGES = {
 export function toQuasarResources (languages) {
   const resources = {}
   for (const [key, loader] of Object.entries(languages)) {
-    const name = key.match(/([^/]+)\.m?js$/)?.[1] ?? key
+    const filename = key.slice(key.lastIndexOf('/') + 1)
+    const name = filename.match(/^([^/]+)\.m?js$/)?.[1] ?? key
     try {
       resources[locale.normalize(name)] = loader
     } catch (error) {

@@ -105,6 +105,11 @@ describe('setup', () => {
     await getLocales().setCurrent('de-AT')
     expect(lastPack()).toBe('de')
   })
+  it('accepts language packs with an .mjs extension', async () => {
+    createApplication({ locales: { default: 'de' } })
+    await setup({ quasarLanguages: { '/lang/de.mjs': () => import('quasar/lang/de.js') } })
+    expect(lastPack()).toBe('de')
+  })
   it('accepts the languages selected with import.meta.glob', async () => {
     const quasarLanguages = import.meta.glob('/node_modules/quasar/lang/{en-US,de-CH,kur-CKB}.js')
     expect(Object.keys(quasarLanguages)).toHaveLength(3)
