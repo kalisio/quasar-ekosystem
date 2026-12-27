@@ -114,12 +114,12 @@ describe('useRequest', () => {
       expect((await composable.fetch()).status).toBe(200)
       expect(fetchMock).toHaveBeenCalledTimes(2)
     })
-    it('propagates network errors when not aborted', async () => {
+    it('propagates sanitized network errors without aborting the request', async () => {
       const { composable } = mountUseRequest(URL, { retries: 0 })
-      const error = new Error('Network failure')
-      fetchMock.mockRejectedValue(error)
-      await expect(composable.fetch()).rejects.toBe(error)
+      fetchMock.mockRejectedValue(new Error('Network failure for ?key=secret'))
+      await expect(composable.fetch()).rejects.toMatchObject({ name: 'Error', message: 'fetch failed' })
       expect(composable.aborted).toBe(false)
+      expect(composable.signal.aborted).toBe(false)
     })
     it('propagates a cancellation from an external fetch signal', async () => {
       const { composable } = mountUseRequest(URL, { retries: 0 })
