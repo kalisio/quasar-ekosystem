@@ -11,6 +11,8 @@ _Core building blocks for the Kalisio Quasar ekosystem_
 
 **quasar-core** is the foundation of the quasar-ekosystem. It only hosts what depends on Vue or Quasar and is shared by several packages of the ekosystem. Everything is imported explicitly: the package has no plugin and registers nothing globally.
 
+- [QeDataView](./components/QeDataView.md) displays loading, error, empty and content states.
+- [useDataLoader](./composables/use-data-loader.md) loads reactive sources and cancels superseded requests.
 - [QeTooltip](./components/QeTooltip.md) is a Quasar tooltip that can show only when its anchor truncates its text.
 - [useRequest](./composables/use-request.md) ties request cancellation to component lifetime.
 - [v-drop-file](./directives/v-drop-file.md) turns an element into a drop zone for files.
